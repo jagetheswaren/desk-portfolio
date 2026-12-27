@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Theme Variables — Single source of truth for colors, fonts, and spacing.
+   Draft palette (Phase 8 swaps only this file).
+   ========================================================================== */
+
+:root {
+  /* Core inks & surfaces */
+  --color-ink: #0b0b0f;
+  --color-ink-muted: #3d3d46;
+  --color-ink-subtle: #666670;
+  --color-paper: #f4f1ea;
+  --color-paper-warm: #ebe6da;
+  --color-paper-edge: #fbfaf7;
+  --color-paper-shadow: rgba(11, 11, 15, 0.28);
+
+  /* Desk cutting mat */
+  --color-mat-blue: #1f4fd8;
+  --color-mat-blue-deep: #15379c;
+  --color-mat-grid: rgba(255, 255, 255, 0.22);
+  --color-mat-grid-major: rgba(255, 255, 255, 0.42);
+  --color-mat-ruler: rgba(255, 255, 255, 0.78);
+
+  /* Object materials */
+  --color-manila: #d4b07e;
+  --color-manila-dark: #b9935f;
+  --color-manila-light: #e2c598;
+  --color-sticky-yellow: #f7e37e;
+  --color-sticky-mint: #c9e6d0;
+  --color-sticky-coral: #f5bfb0;
+  --color-tape: rgba(244, 241, 234, 0.78);
+  --color-tape-blue: #3e6ad8;
+
+  /* One accent per section (draft) */
+  --accent-hero: #9ad12e;
+  --accent-about: #1f4fd8;
+  --accent-projects: #c86d2d;
+  --accent-timeline: #3f6e5c;
+  --accent-scanner: #1d6f8a;
+  --accent-contact: #d1493f;
+
+  /* Focus ring & UI states */
+  --color-focus: #0b0b0f;
+  --color-border-hairline: rgba(11, 11, 15, 0.16);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-poster: 'Archivo Black', Impact, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale */
+  --text-xs: 0.72rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2rem, 4vw, 3.5rem);
+  --text-poster: clamp(4.2rem, 15vw, 15rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Elevation shadows */
+  --shadow-paper-low: 0 2px 6px rgba(11, 11, 15, 0.14), 0 1px 2px rgba(11, 11, 15, 0.08);
+  --shadow-paper-mid: 0 12px 28px rgba(11, 11, 15, 0.2), 0 4px 10px rgba(11, 11, 15, 0.12);
+  --shadow-paper-high: 0 28px 56px rgba(11, 11, 15, 0.28), 0 10px 22px rgba(11, 11, 15, 0.16);
+  --shadow-sticker: 0 6px 14px rgba(11, 11, 15, 0.22);
+
+  /* Z-layers */
+  --z-base: 0;
+  --z-desk: 10;
+  --z-objects: 20;
+  --z-lanyard: 40;
+  --z-hud: 60;
+  --z-toast: 80;
+  --z-loader: 100;
+
+  /* Motion constants */
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-plastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-metal: cubic-bezier(0.65, 0, 0.35, 1);
+}

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: auto; /* Lenis drives scrolling */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Global paper grain & subtle corner vignette (5% opacity, no flat surfaces) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 89;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(11, 11, 15, 0) 62%,
+    rgba(11, 11, 15, 0.14) 100%
+  );
+}
+
+/* Focus visibility for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Utility classes for typography roles */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-poster {
+  font-family: var(--font-poster);
+  letter-spacing: -0.04em;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* Self-healing blue cutting mat surface (CSS procedural baseline, enhanced with texture in Phase 1) */
+.cutting-mat-surface {
+  background-color: var(--color-mat-blue);
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.12), transparent 52%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(11, 18, 46, 0.42) 100%),
+    linear-gradient(to right, var(--color-mat-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-mat-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--color-mat-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-mat-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* Tactile paper sheet base */
+.paper-sheet {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.45), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(11, 11, 15, 0.04), transparent 55%);
+  box-shadow: var(--shadow-paper-mid);
+  color: var(--color-ink);
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis recommended rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
