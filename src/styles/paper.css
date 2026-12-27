@@ -49,10 +49,12 @@ body::after {
   );
 }
 
-/* Focus visibility for keyboard navigation */
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+/* Focus visibility for keyboard navigation (layered so Tailwind focus-visible utilities override cleanly on dark surfaces) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
 }
 
 /* Utility classes for typography roles */
