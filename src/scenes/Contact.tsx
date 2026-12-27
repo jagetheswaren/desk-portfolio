@@ -44,7 +44,7 @@ export function ContactScene() {
     play('click');
   };
 
-  const handleKeyUp = (social: SocialLink) => {
+  const activateSocial = (social: SocialLink) => {
     setPressedId(null);
     if (social.id === 'email') {
       void copyEmail();
@@ -78,7 +78,7 @@ export function ContactScene() {
             play('click');
             void copyEmail();
           }}
-          className="font-display mt-4 cursor-pointer break-all text-[clamp(1.65rem,4.6vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
+          className="font-display mt-4 cursor-pointer whitespace-nowrap text-[clamp(1.22rem,4.5vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
           aria-label={`Copy email address ${profile.email}`}
         >
           {profile.email}
@@ -125,21 +125,14 @@ export function ContactScene() {
                   key={social.id}
                   type="button"
                   onPointerDown={() => handleKeyDown(social.id)}
-                  onPointerUp={() => handleKeyUp(social)}
+                  onPointerUp={() => setPressedId(null)}
+                  onPointerCancel={() => setPressedId(null)}
                   onPointerLeave={() => {
                     if (isDown) setPressedId(null);
                   }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleKeyDown(social.id);
-                    }
-                  }}
-                  onKeyUp={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleKeyUp(social);
-                    }
+                  onClick={() => {
+                    play('click');
+                    activateSocial(social);
                   }}
                   aria-label={
                     social.id === 'email'

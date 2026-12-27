@@ -56,7 +56,11 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
   },
   'lunar-habitat-environmental-control': { order: 6 },
   neurocore: { order: 7 },
-  transform2shape: { order: 8 },
+  transform2shape: {
+    problem:
+      'Transform2Shape turns a single object photograph into a cleaned, real-size 3D mesh (GLB, OBJ, STL) ready to inspect in the browser or slice for 3D printing. It combines a 4-stage pipeline (Photo Coach - Generate - Mesh Doctor - Output) on FastAPI with a Digital Turntable Studio frontend in React and Three.js.',
+    order: 8,
+  },
   'hacksync-ai': {
     problem:
       'AI-powered MERN stack hackathon management platform integrating Gemini AI, Cloudinary media handling, real-time Socket.IO updates, and LiveKit rooms.',

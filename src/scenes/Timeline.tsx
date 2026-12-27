@@ -126,8 +126,7 @@ export function TimelineScene() {
               Education &amp; Milestones
             </h2>
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              Verified academic record so far. Ready for hackathons, game jams, and internships in{' '}
-              <code className="font-mono text-xs text-[var(--color-ink)]">experience.ts</code>.
+              Academic record and milestones arranged on pinned paper slips.
             </p>
 
             {/* Vertical ink rail drawing down with scroll */}

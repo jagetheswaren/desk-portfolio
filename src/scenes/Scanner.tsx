@@ -168,18 +168,18 @@ export function ScannerScene() {
         {/* Industrial flatbed scanner body */}
         <div className="relative w-full rounded-md border-2 border-[#0b0b0f] bg-[#1e222b] p-4 shadow-[0_28px_60px_rgba(6,10,24,0.52)] sm:p-6">
           {/* Scanner top chrome bezel bar */}
-          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
             <div className="flex items-center gap-2.5">
               <span
                 ref={ledRef}
                 aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-[#35c4e6]"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#35c4e6]"
               />
               <span className="font-mono-label text-[0.62rem] text-[#f4f1ea]/80">
                 FLATBED · A4 OPTICAL SCAN
               </span>
             </div>
-            <span className="font-mono-label text-[0.58rem] text-[#f4f1ea]/45">
+            <span className="font-mono-label hidden text-[0.58rem] text-[#f4f1ea]/45 sm:inline-block">
               300 DPI · JK-SCAN
             </span>
           </div>
@@ -221,14 +221,14 @@ export function ScannerScene() {
                 <p className="font-mono-label text-[0.6rem] font-bold text-[var(--accent-scanner)]">
                   Education
                 </p>
-                <ul className="mt-1.5 space-y-1">
+                <ul className="mt-1.5 space-y-2 sm:space-y-1">
                   {experienceEntries.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-baseline justify-between gap-3 text-xs leading-snug"
+                      className="flex flex-col gap-0.5 text-xs leading-snug sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
                     >
                       <span className="font-medium text-[var(--color-ink)]">{item.title}</span>
-                      <span className="shrink-0 text-[0.68rem] text-[var(--color-ink-muted)]">
+                      <span className="text-[0.68rem] text-[var(--color-ink-muted)] sm:shrink-0">
                         {item.organization}
                       </span>
                     </li>
