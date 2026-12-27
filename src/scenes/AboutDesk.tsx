@@ -439,7 +439,7 @@ export function AboutDeskScene() {
               color: '#f4f1ea',
             }}
           >
-            <span className="font-mono-label text-[var(--fs-xs)] font-bold">ABOUT · JK</span>
+            <span className="font-mono-label text-[length:var(--fs-xs)] font-bold">ABOUT · JK</span>
           </div>
 
           {/* Folder back pocket */}

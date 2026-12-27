@@ -92,7 +92,7 @@ export function ProjectsStackScene() {
             onUpdate: (self) => {
               const activeIdx = Math.min(
                 count - 1,
-                Math.floor(self.progress * (liftoffCount + 0.001)),
+                Math.round(self.progress * liftoffCount),
               );
               if (activeIdx !== lastIndexRef.current) {
                 lastIndexRef.current = activeIdx;
@@ -239,16 +239,19 @@ export function ProjectsStackScene() {
       }}
     >
       {/* Top quiet header */}
-      <div className="relative z-[25] flex items-end justify-between px-6 pt-10 sm:px-12">
-        <div>
-          <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-paper)]/75">
+      <div className="relative z-[25] flex items-end justify-between px-6 pt-16 sm:px-12 md:pt-10">
+        <div className="max-w-[70%] md:max-w-none">
+          <p
+            className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/85"
+            style={{ color: 'rgba(244, 241, 234, 0.85)' }}
+          >
             04 · Project Archive
           </p>
           <h2 className="font-display mt-1 text-[clamp(1.75rem,3.4vw,2.75rem)] font-black text-[var(--color-paper)]">
             Selected Folders
           </h2>
         </div>
-        <p className="font-mono-label hidden text-[0.65rem] text-[var(--color-paper)]/70 md:block">
+        <p className="font-mono-label hidden text-[0.65rem] text-[var(--color-paper)]/75 md:block">
           Scroll to flip · Click folder to open
         </p>
       </div>

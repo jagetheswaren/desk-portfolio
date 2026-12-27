@@ -122,7 +122,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
       <span
         ref={yearTagRef}
         aria-hidden="true"
-        className="font-mono-label pointer-events-none absolute right-[8%] top-[9.5vh] z-[14] hidden -rotate-6 text-[var(--fs-lg)] font-bold tracking-[0.06em] text-[var(--color-ink)]/75 sm:inline-block md:right-[10%] md:top-[10vh]"
+        className="font-mono-label pointer-events-none absolute right-[8%] top-[9.5vh] z-[14] hidden -rotate-6 text-[length:var(--fs-lg)] font-bold tracking-[0.06em] text-[var(--color-ink)]/75 sm:inline-block md:right-[10%] md:top-[10vh]"
         style={{ willChange: 'transform, opacity' }}
       >
         &rsquo;26
@@ -168,7 +168,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         <p className="font-display text-[clamp(0.95rem,1.8vw,1.35rem)] font-black leading-tight text-[var(--color-ink)]">
           {profile.heroFactsLeft[0]}
         </p>
-        <p className="font-mono-label mt-1.5 text-[0.65rem] font-medium text-[var(--color-ink)]/82 sm:text-[var(--fs-xs)]">
+        <p className="font-mono-label mt-1.5 text-[0.65rem] font-medium text-[var(--color-ink)]/82 sm:text-[length:var(--fs-xs)]">
           {profile.heroFactsLeft[1]}
         </p>
       </div>

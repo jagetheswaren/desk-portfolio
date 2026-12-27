@@ -37,6 +37,8 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
   // Phase 4 flagship showcase placed first so it sits on top of the folder stack
   'ai-code-review-assistant': {
     name: 'IntelliReview AI',
+    problem:
+      'A modern full-stack developer intelligence platform combining static code analysis, machine learning severity classification, and multi-provider generative AI (Groq with Ollama fallback) to audit Python source code and automate GitHub pull request reviews.',
     order: 0,
   },
   'pulseworks-ai': { order: 1 },

@@ -128,7 +128,7 @@ export function ProjectDetailPage() {
           screenshotRef.current,
           { yPercent: 0 },
           {
-            yPercent: -24,
+            yPercent: -18,
             ease: 'none',
             scrollTrigger: {
               trigger: laptopWrapRef.current,
@@ -231,7 +231,7 @@ export function ProjectDetailPage() {
     return (
       <main className="cutting-mat-surface flex min-h-screen items-center justify-center px-6">
         <div className="paper-sheet max-w-md -rotate-1 p-10 text-center">
-          <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
+          <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-ink-subtle)]">
             Folder Missing
           </p>
           <h1 className="font-display mt-3 text-3xl font-black text-[var(--color-ink)]">
@@ -239,7 +239,7 @@ export function ProjectDetailPage() {
           </h1>
           <Link
             to="/"
-            className="font-mono-label mt-6 inline-block border border-[var(--color-ink)] bg-[var(--color-paper-warm)] px-4 py-2 text-[var(--fs-xs)] text-[var(--color-ink)]"
+            className="font-mono-label mt-6 inline-block border border-[var(--color-ink)] bg-[var(--color-paper-warm)] px-4 py-2 text-[length:var(--fs-xs)] text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
           >
             ← Back to desk
           </Link>
@@ -267,11 +267,12 @@ export function ProjectDetailPage() {
           <Link
             to="/"
             onClick={() => playRef.current('click')}
-            className="font-mono-label inline-flex items-center gap-2 border border-[var(--color-paper)] bg-[var(--color-ink)] px-3.5 py-2 text-[var(--fs-xs)] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-projects)]"
+            className="font-mono-label inline-flex items-center gap-2 border border-[var(--color-paper)] bg-[var(--color-ink)] px-3.5 py-2 text-[length:var(--fs-xs)] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
+            style={{ color: '#f4f1ea' }}
           >
             ← Back to desk
           </Link>
-          <span className="font-mono-label text-[0.68rem] text-[var(--color-paper)]/82">
+          <span className="font-mono-label text-[0.68rem] text-[var(--color-paper)]/85">
             ARCHIVE / {project.repoName}
           </span>
         </nav>
@@ -295,22 +296,22 @@ export function ProjectDetailPage() {
           </div>
         </header>
 
-        {/* Beat 2: Laptop Frame Cover with Scrubbed Scrolling Screenshot */}
+        {/* Beat 2: Laptop Frame Cover with Scrubbed Vertical Screenshot Scroll (no horizontal crop) */}
         <section ref={laptopWrapRef} aria-label="Project preview" className="mt-14">
           <LaptopFrame className="mx-auto max-w-4xl rounded-md">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-paper-warm)]">
+            <div className="relative aspect-[16/8.2] w-full overflow-hidden bg-[var(--color-paper-warm)]">
               {showScreenshot ? (
                 <img
                   ref={screenshotRef}
                   src={project.screenshotUrl}
                   alt={`${project.name} interface screenshot`}
                   onError={() => setImgFailed(true)}
-                  className="block h-[135%] w-full object-cover object-top"
+                  className="block h-auto min-h-full w-full object-top"
                   style={{ willChange: 'transform' }}
                 />
               ) : (
                 <div className="flex h-full w-full flex-col justify-between bg-[var(--color-paper)] p-10 sm:p-14">
-                  <span className="font-mono-label text-[var(--fs-xs)] text-[var(--accent-projects)]">
+                  <span className="font-mono-label text-[length:var(--fs-xs)] text-[var(--accent-projects)]">
                     {project.repoName}
                   </span>
                   <p className="font-display text-[clamp(2rem,5vw,3.6rem)] font-black leading-[1.02] text-[var(--color-ink)]">
@@ -486,7 +487,7 @@ export function ProjectDetailPage() {
                 playRef.current('rustle');
                 navigate(`/projects/${nextProject.slug}`);
               }}
-              className="font-mono-label cursor-pointer rounded-t-md border border-[var(--color-ink)]/40 bg-[var(--color-manila)] px-6 py-3.5 text-xs font-bold text-[#0b0b0f] shadow-[var(--shadow-paper-mid)] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-projects)]"
+              className="font-mono-label cursor-pointer rounded-t-md border border-[var(--color-ink)]/40 bg-[var(--color-manila)] px-6 py-3.5 text-xs font-bold text-[#0b0b0f] shadow-[var(--shadow-paper-mid)] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
             >
               Next, {nextProject.name} →
             </button>
