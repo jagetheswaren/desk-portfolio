@@ -24,3 +24,12 @@
 3. **Icons**: Exported 15 monochrome SVGs from installed `simple-icons@14.5.0`, downloaded `linkedin.svg` from Devicon (since `simple-icons` v14 removed LinkedIn), and fetched 12 full-color Devicon SVGs for desk stickers.
 4. **Audio**: Synthesized 6 lightweight Foley clips (`click`, `peel`, `rustle`, `scanner`, `stamp`, `tear`) encoded at 64 kbps mono MP3 via FFmpeg (**23.5 KB total**), wired into `Howler` inside `src/app/providers.tsx` (muted by default, lazy-loaded on unmute).
 5. **Hero portrait weight**: Noted `hero-portrait.png` is 3,017.7 KB (1500×2000). Preserved unmodified for now — can optimize/convert to WebP in Phase 7 if needed for Lighthouse.
+
+## Phase 2 — Scenes 1 & 2 (Mail Paper, Tear & Hero)
+
+1. **Single seamless pinned stage**: Mounted `TearHeroLayer` directly underneath the incoming mail sheet and split warm-paper curtains inside `MailPaperScene` so the tear reveals the hero with zero seam or scroll jump.
+2. **Wind curve & dynamic shadow**: Used GSAP `MotionPathPlugin` (registered once in `providers.tsx`) with a 3-point curved path + keyframed flutter sway (`+14° → -2°`), `scrub: 1.2`, and an altitude-reactive shadow layer that tightens and darkens as the sheet settles.
+3. **Organic tear seam**: Upgraded `src/utils/tearPath.ts` with seeded S-curve drift, jagged multi-octave spikes, a `0.25%` closed overlap to prevent pre-tear hairline gaps, and protruding lighter cotton-fiber lip polygons rendered behind each clipped half.
+4. **Hero typography & portrait**: Split `PORTFOLIO` into 9 spans with exact prompt offsets/rotations (scaled proportionally by `0.44×` on mobile via `gsap.matchMedia()`). Applied white die-cut sticker outline via stacked CSS `drop-shadow`s around the alpha portrait.
+5. **Tactile sound cue**: Plays `/audio/tear.mp3` once on crossing `progress >= 0.42` (muted by default).
+6. **Reduced motion**: Skips pinned travel and tearing under `prefers-reduced-motion`, showing the static readable hero immediately.

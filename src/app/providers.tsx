@@ -2,12 +2,13 @@ import React, { createContext, useCallback, useEffect, useMemo, useRef, useState
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { MotionConfig } from 'framer-motion';
 import { Howl, Howler } from 'howler';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
-// Single global GSAP ScrollTrigger registration
-gsap.registerPlugin(ScrollTrigger);
+// Single global GSAP plugin registration
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
 export type SoundEffect = 'click' | 'tear' | 'rustle' | 'peel' | 'scanner' | 'stamp';
 
