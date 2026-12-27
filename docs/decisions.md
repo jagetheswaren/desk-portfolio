@@ -33,3 +33,11 @@
 4. **Hero typography & portrait**: Split `PORTFOLIO` into 9 spans with exact prompt offsets/rotations (scaled proportionally by `0.44×` on mobile via `gsap.matchMedia()`). Applied white die-cut sticker outline via stacked CSS `drop-shadow`s around the alpha portrait.
 5. **Tactile sound cue**: Plays `/audio/tear.mp3` once on crossing `progress >= 0.42` (muted by default).
 6. **Reduced motion**: Skips pinned travel and tearing under `prefers-reduced-motion`, showing the static readable hero immediately.
+
+## Phase 3 — Scene 3 (About Desk & Physics Lanyard ID Card)
+
+1. **Exact ID card texture extraction**: Auto-measured the exact CR80 card rectangle inside `id-front.jpg` / `id-back.jpg` (`454×710` / `453×710`), generated crisp `2×` rounded-corner transparent PNGs (`id-front-card.png`, `id-back-card.png`), and measured the exact QR box (`left: 21.41%, top: 28.59%, w: 58.28%, h: 37.32%, bg: #ECE5DB`) and all 4 icon slots so the `360×360` QR and Simple Icons align pixel-perfectly.
+2. **Physics lanyard (`@react-three/rapier`)**: 5-segment rope joint chain (`fixed -> j1..j4 -> card`) with damping and dynamic `CatmullRomCurve3` woven fabric strap ribbon + 3D chrome clasp. Physics pauses until Scene 3 reaches `40%`, then triggers a one-shot drop impulse. Pointer drag switches the card body to `kinematicPosition`; short clicks (< 6 px travel) flip the card 180° via a spring damper.
+3. **Offline Draco decoding & procedural Environment**: Copied Three.js Draco decoder WASM files locally to `/public/draco/` and replaced external HDRI `<Environment preset>` with local `<Lightformer>` panels — zero external CDN fetches.
+4. **Local 3D canvases**: Used only two lazy-loaded canvases (`DeskProps3D` for headphones, mouse, smartphone, keyboard, pen; `LanyardCard` for the physics badge) with DPR capped at `1.5`.
+5. **Accessible keyboard flip & mobile stack**: Included a `"FLIP ID CARD"` button for keyboard users on desktop and a full vertical mobile layout with real QR + clickable social icons on `< 768px`.

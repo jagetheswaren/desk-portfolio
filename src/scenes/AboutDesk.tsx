@@ -1,28 +1,775 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { profile } from '@/data/profile';
+import { experienceEntries } from '@/data/experience';
+import { useAudio } from '@/hooks/useAudio';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { generateQrDataUrl } from '@/utils/qr';
+import { Sticker } from '@/components/Sticker';
+import { StickyNote } from '@/components/StickyNote';
+import { PaperStrip } from '@/components/PaperStrip';
+
+// Lazy-load heavy 3D canvases only when approaching Scene 3 (~2 viewports away)
+const LazyLanyardCard = lazy(() => import('@/three/LanyardCard'));
+const LazyDeskProps3D = lazy(() => import('@/three/DeskProps3D'));
+
+const DESK_STICKERS = [
+  { id: 'python', label: 'Python', icon: '/icons/python-color.svg', tilt: -6 },
+  { id: 'typescript', label: 'TypeScript', icon: '/icons/typescript-color.svg', tilt: 4 },
+  { id: 'react', label: 'React', icon: '/icons/react-color.svg', tilt: -3 },
+  { id: 'nodejs', label: 'Node.js', icon: '/icons/nodejs-color.svg', tilt: 5 },
+  { id: 'threejs', label: 'Three.js', icon: '/icons/threejs-color.svg', tilt: -5 },
+  { id: 'git', label: 'Git', icon: '/icons/git-color.svg', tilt: 3 },
+] as const;
 
 /**
- * Scene 3 — About desk and lanyard ID card (Phase 0 scaffold; built in Phase 3).
+ * Crisp white printed ruler ticks & centimeter numbers along all 4 edges
+ * of the self-healing blue cutting mat.
+ */
+function CuttingMatRulers() {
+  const ticksX = Array.from({ length: 61 }, (_, i) => i);
+  const ticksY = Array.from({ length: 37 }, (_, i) => i);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Top ruler */}
+      <svg className="absolute inset-x-0 top-0 h-8 w-full" preserveAspectRatio="none" viewBox="0 0 600 32">
+        {ticksX.map((i) => {
+          const major = i % 5 === 0;
+          const x = i * 10;
+          return (
+            <g key={`t-${i}`}>
+              <line
+                x1={x}
+                y1={0}
+                x2={x}
+                y2={major ? 14 : 7}
+                stroke="rgba(255,255,255,0.72)"
+                strokeWidth={major ? 1.1 : 0.7}
+              />
+              {major && i > 0 && i < 60 && (
+                <text
+                  x={x}
+                  y={25}
+                  textAnchor="middle"
+                  fill="rgba(255,255,255,0.68)"
+                  fontSize="7"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {i}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Bottom ruler */}
+      <svg className="absolute inset-x-0 bottom-0 h-7 w-full" preserveAspectRatio="none" viewBox="0 0 600 28">
+        {ticksX.map((i) => {
+          const major = i % 5 === 0;
+          const x = i * 10;
+          return (
+            <line
+              key={`b-${i}`}
+              x1={x}
+              y1={28}
+              x2={x}
+              y2={major ? 14 : 21}
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth={major ? 1.1 : 0.7}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Left ruler */}
+      <svg className="absolute inset-y-0 left-0 h-full w-7" preserveAspectRatio="none" viewBox="0 0 28 360">
+        {ticksY.map((i) => {
+          const major = i % 5 === 0;
+          const y = i * 10;
+          return (
+            <line
+              key={`l-${i}`}
+              x1={0}
+              y1={y}
+              x2={major ? 13 : 6}
+              y2={y}
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth={major ? 1.1 : 0.7}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Right ruler */}
+      <svg className="absolute inset-y-0 right-0 h-full w-7" preserveAspectRatio="none" viewBox="0 0 28 360">
+        {ticksY.map((i) => {
+          const major = i % 5 === 0;
+          const y = i * 10;
+          return (
+            <line
+              key={`r-${i}`}
+              x1={28}
+              y1={y}
+              x2={major ? 15 : 22}
+              y2={y}
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth={major ? 1.1 : 0.7}
+            />
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Scene 3 — The cutting-mat desk, manila folder that hinges open to slide out the About sheet,
+ * die-cut software stickers, 3D desk props (headphones, mouse, phone, keyboard, pen),
+ * and the physics lanyard ID card (drops at 40%, drag + click-to-flip + real QR + 4 social links).
  */
 export function AboutDeskScene() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const matRef = useRef<HTMLDivElement | null>(null);
+  const clipboardRef = useRef<HTMLDivElement | null>(null);
+  const folderGroupRef = useRef<HTMLDivElement | null>(null);
+  const folderFlapRef = useRef<HTMLDivElement | null>(null);
+  const aboutSheetRef = useRef<HTMLDivElement | null>(null);
+  const aboutLinesRef = useRef<Array<HTMLElement | null>>([]);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
+  const stackLabelRef = useRef<HTMLDivElement | null>(null);
+  const stickersRef = useRef<Array<HTMLDivElement | null>>([]);
+  const cablePathRef = useRef<SVGPathElement | null>(null);
+  const dimOverlayRef = useRef<HTMLDivElement | null>(null);
+  const lanyardWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const progressRef = useRef(0);
+  const didDropRef = useRef(false);
+
+  const [mount3D, setMount3D] = useState(false);
+  const [lanyardDropped, setLanyardDropped] = useState(false);
+  const [cardFlipped, setCardFlipped] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    void generateQrDataUrl(profile.contactHubUrl, {
+      size: 360,
+      darkColor: '#0B0B0F',
+      lightColor: '#ECE5DB',
+    }).then(setQrDataUrl);
+  }, []);
+
+  const reducedMotion = useReducedMotion();
+  const { play } = useAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
+
+  const handleToggleFlip = useCallback(() => {
+    setCardFlipped((prev) => !prev);
+  }, []);
+
+  // Lazy-mount 3D canvases when Scene 3 is within ~2 viewports
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMount3D(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setMount3D(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '180% 0px 180% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      if (reducedMotion) {
+        setLanyardDropped(true);
+        didDropRef.current = true;
+        return;
+      }
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 768px)', () => {
+        const clipboard = clipboardRef.current;
+        const folderGroup = folderGroupRef.current;
+        const folderFlap = folderFlapRef.current;
+        const aboutSheet = aboutSheetRef.current;
+        const sticky = stickyRef.current;
+        const stackLabel = stackLabelRef.current;
+        const dimOverlay = dimOverlayRef.current;
+        const mat = matRef.current;
+        const lanyardWrap = lanyardWrapRef.current;
+
+        // Initial resting positions off-edge / closed before Scene 3 timeline starts
+        if (mat) gsap.set(mat, { yPercent: 0 });
+        if (clipboard) gsap.set(clipboard, { y: 90, x: -40, rotation: -8, opacity: 0 });
+        if (folderGroup) gsap.set(folderGroup, { y: 120, rotation: 4, scale: 0.96, opacity: 0 });
+        if (folderFlap) gsap.set(folderFlap, { rotateX: 0, transformOrigin: '50% 0%' });
+        if (aboutSheet) gsap.set(aboutSheet, { yPercent: 24, opacity: 0 });
+        aboutLinesRef.current.forEach((el) => {
+          if (el) gsap.set(el, { y: 16, opacity: 0 });
+        });
+        if (sticky) gsap.set(sticky, { x: 110, y: 20, rotation: 6, opacity: 0 });
+        if (stackLabel) gsap.set(stackLabel, { y: 36, rotation: -5, opacity: 0 });
+        stickersRef.current.forEach((el, idx) => {
+          if (el) {
+            gsap.set(el, {
+              scale: 0.6,
+              opacity: 0,
+              rotation: DESK_STICKERS[idx].tilt * 2.4,
+            });
+          }
+        });
+        if (dimOverlay) gsap.set(dimOverlay, { opacity: 0 });
+        if (lanyardWrap) gsap.set(lanyardWrap, { opacity: 1 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=440%',
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              progressRef.current = self.progress;
+              // Drop lanyard card physically ONCE when crossing 40%
+              if (self.progress >= 0.4 && !didDropRef.current) {
+                didDropRef.current = true;
+                setLanyardDropped(true);
+              }
+            },
+          },
+        });
+
+        // Slow mat parallax (moves 4% across entire scroll)
+        if (mat) {
+          tl.to(mat, { yPercent: -4, duration: 1, ease: 'none' }, 0);
+        }
+
+        // 0.00 -> 0.12: Objects arrive staggered from edges with overshoot easing
+        if (clipboard) {
+          tl.to(
+            clipboard,
+            { y: 0, x: 0, rotation: -3.5, opacity: 1, duration: 0.12, ease: 'power3.out' },
+            0.01,
+          );
+        }
+        if (folderGroup) {
+          tl.to(
+            folderGroup,
+            { y: 0, rotation: 1.5, scale: 1, opacity: 1, duration: 0.12, ease: 'power3.out' },
+            0.03,
+          );
+        }
+        if (sticky) {
+          tl.to(
+            sticky,
+            { x: 0, y: 0, rotation: -3, opacity: 1, duration: 0.1, ease: 'power3.out' },
+            0.08,
+          );
+        }
+
+        // 0.10 -> 0.25: Cable sways subtly, tape label lands, software stickers peel in one by one
+        if (cablePathRef.current) {
+          tl.to(
+            cablePathRef.current,
+            { attr: { d: 'M 140 620 C 165 655, 225 650, 270 705' }, duration: 0.15, ease: 'sine.inOut' },
+            0.1,
+          );
+        }
+        if (stackLabel) {
+          tl.to(
+            stackLabel,
+            { y: 0, rotation: -2, opacity: 1, duration: 0.08, ease: 'power2.out' },
+            0.12,
+          );
+        }
+        stickersRef.current.forEach((el, idx) => {
+          if (!el) return;
+          tl.to(
+            el,
+            {
+              scale: 1,
+              opacity: 1,
+              rotation: DESK_STICKERS[idx].tilt,
+              duration: 0.06,
+              ease: 'back.out(1.6)',
+            },
+            0.13 + idx * 0.02,
+          );
+        });
+
+        // 0.25 -> 0.45: Manila folder cover hinges open (rotateX around top edge), About sheet slides out line by line
+        if (folderFlap) {
+          tl.to(
+            folderFlap,
+            {
+              rotateX: -148,
+              duration: 0.16,
+              ease: 'power2.inOut',
+            },
+            0.25,
+          );
+        }
+        if (aboutSheet) {
+          tl.to(
+            aboutSheet,
+            {
+              yPercent: -6,
+              opacity: 1,
+              duration: 0.14,
+              ease: 'power2.out',
+            },
+            0.3,
+          );
+        }
+        aboutLinesRef.current.forEach((el, idx) => {
+          if (!el) return;
+          tl.to(
+            el,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.06,
+              ease: 'power2.out',
+            },
+            0.34 + idx * 0.025,
+          );
+        });
+
+        // 0.80 -> 1.00: Desk dims softly, folder closes halfway, lanyard fades cleanly for Projects handover
+        if (folderFlap) {
+          tl.to(folderFlap, { rotateX: -52, duration: 0.18, ease: 'power2.inOut' }, 0.82);
+        }
+        if (aboutSheet) {
+          tl.to(aboutSheet, { yPercent: 14, opacity: 0.65, duration: 0.16, ease: 'power2.in' }, 0.82);
+        }
+        if (dimOverlay) {
+          tl.to(dimOverlay, { opacity: 0.34, duration: 0.18, ease: 'none' }, 0.82);
+        }
+        if (lanyardWrap) {
+          tl.to(lanyardWrap, { opacity: 0, duration: 0.14, ease: 'power1.in' }, 0.86);
+        }
+
+        ScrollTrigger.refresh();
+      });
+
+      // Mobile (< 768px): vertical stack, reveal ID card immediately when visible
+      mm.add('(max-width: 767px)', () => {
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 65%',
+          once: true,
+          onEnter: () => {
+            didDropRef.current = true;
+            setLanyardDropped(true);
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] },
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="scene-about-desk"
-      aria-label="Scene 3: About desk"
-      className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-6 py-24"
+      aria-label="About desk and hanging ID card"
+      className="cutting-mat-surface relative min-h-screen w-full overflow-hidden md:h-screen"
     >
-      <div className="paper-sheet w-full max-w-2xl rotate-[0.8deg] p-8 sm:p-12">
-        <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
-          Scene 03 · About Desk &amp; ID Card
-        </p>
-        <h2 className="font-display mt-3 text-[var(--fs-2xl)] font-black text-[var(--color-ink)]">
-          {profile.name}
-        </h2>
-        <p className="mt-4 max-w-prose text-[var(--fs-base)] leading-relaxed text-[var(--color-ink-muted)]">
-          {profile.aboutBody}
-        </p>
-        <p className="font-mono-label mt-6 text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
-          Phase 3 target · Manila folder, desk props &amp; physics lanyard
-        </p>
+      {/* Layer 1: Self-healing blue cutting mat with crisp grid + ruler ticks (4% parallax) */}
+      <div
+        ref={matRef}
+        className="cutting-mat-surface pointer-events-none absolute inset-x-0 top-[-4%] h-[108%] w-full"
+        style={{ willChange: 'transform' }}
+      >
+        <CuttingMatRulers />
+      </div>
+
+      {/* Subtle curved mouse cable SVG on lower-left desk surface */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1200 760"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+      >
+        <path
+          ref={cablePathRef}
+          d="M 140 620 C 175 645, 220 675, 265 710"
+          fill="none"
+          stroke="rgba(18, 22, 34, 0.52)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Lazy-loaded 3D desk props canvas (headphones, mouse, smartphone, keyboard, pen) */}
+      {mount3D && !reducedMotion && (
+        <div className="hidden md:block">
+          <Suspense fallback={null}>
+            <LazyDeskProps3D progressRef={progressRef} />
+          </Suspense>
+        </div>
+      )}
+
+      {/* Layer 2: Desktop tactile desk composition (percent-based coordinates) */}
+      <div className="relative z-[var(--z-objects)] hidden h-full w-full md:block">
+        {/* Backing clipboard tilted slightly behind manila folder */}
+        <div
+          ref={clipboardRef}
+          aria-hidden="true"
+          className="absolute left-[31%] top-[10%] h-[72%] w-[44%] rounded-sm border border-[#6e4c2a]/50 shadow-[var(--shadow-paper-high)]"
+          style={{
+            backgroundColor: '#a87d4f',
+            backgroundImage: "url('/textures/paper-kraft-color.jpg')",
+            backgroundBlendMode: 'multiply',
+            backgroundSize: 'cover',
+            willChange: 'transform, opacity',
+          }}
+        >
+          {/* Metallic clipboard top clip */}
+          <div className="absolute -top-3 left-1/2 h-8 w-28 -translate-x-1/2 rounded-sm border border-[#2c303a] bg-gradient-to-b from-[#d2d7df] to-[#8a919e] shadow-[0_6px_12px_rgba(11,11,15,0.35)]" />
+        </div>
+
+        {/* Manila Kraft File Folder + hinged 3D cover flap + sliding About sheet */}
+        <div
+          ref={folderGroupRef}
+          className="absolute left-[33%] top-[13%] h-[62%] w-[42%]"
+          style={{ perspective: '1200px', willChange: 'transform, opacity' }}
+        >
+          {/* Folder back tab */}
+          <div
+            className="absolute -top-8 left-[6%] flex h-9 items-center rounded-t-md border border-b-0 border-[#8f6c40]/50 px-5 shadow-[var(--shadow-paper-low)]"
+            style={{
+              backgroundColor: 'var(--accent-about)',
+              color: '#f4f1ea',
+            }}
+          >
+            <span className="font-mono-label text-[var(--fs-xs)] font-bold">ABOUT · JK</span>
+          </div>
+
+          {/* Folder back pocket */}
+          <div
+            className="relative h-full w-full rounded-sm border border-[#8f6c40]/45 shadow-[var(--shadow-paper-high)]"
+            style={{
+              backgroundColor: 'var(--color-manila-dark)',
+              backgroundImage: "url('/textures/paper-kraft-color.jpg')",
+              backgroundBlendMode: 'multiply',
+              backgroundSize: 'cover',
+            }}
+          >
+            {/* White About Sheet sliding out of the opened folder */}
+            <article
+              ref={aboutSheetRef}
+              className="paper-sheet absolute inset-[5%] z-[2] flex flex-col justify-between p-[6%] shadow-[var(--shadow-paper-mid)]"
+              style={{
+                backgroundImage: `
+                  radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.65), transparent 55%),
+                  url('/textures/paper-crumpled-color.jpg')
+                `,
+                backgroundBlendMode: 'normal, multiply',
+                backgroundSize: '100% 100%, cover',
+                willChange: 'transform, opacity',
+              }}
+            >
+              <div>
+                <p
+                  ref={(el) => {
+                    aboutLinesRef.current[0] = el;
+                  }}
+                  className="font-mono-label text-[0.65rem] text-[var(--accent-about)]"
+                >
+                  DOSSIER 01 · ABOUT
+                </p>
+                <h2
+                  ref={(el) => {
+                    aboutLinesRef.current[1] = el;
+                  }}
+                  className="font-display mt-2 text-[clamp(1.35rem,2.1vw,1.95rem)] font-black leading-[1.08] text-[var(--color-ink)]"
+                >
+                  {profile.aboutHeading}
+                </h2>
+                <p
+                  ref={(el) => {
+                    aboutLinesRef.current[2] = el;
+                  }}
+                  className="mt-3 text-[clamp(0.82rem,1.02vw,0.95rem)] leading-relaxed text-[var(--color-ink-muted)]"
+                >
+                  {profile.aboutBody}
+                </p>
+              </div>
+
+              <div
+                ref={(el) => {
+                  aboutLinesRef.current[3] = el;
+                }}
+                className="mt-4 border-t border-[var(--color-ink)]/14 pt-3"
+              >
+                <p className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink-subtle)]">
+                  Education
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {experienceEntries.map((item) => (
+                    <li key={item.id} className="flex items-baseline justify-between gap-3 text-[0.78rem]">
+                      <span className="font-medium text-[var(--color-ink)]">{item.organization}</span>
+                      <span className="font-mono-label shrink-0 text-[0.58rem] text-[var(--color-ink-subtle)]">
+                        {item.date}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+
+            {/* Hinged manila folder front cover (rotates open along its top edge) */}
+            <div
+              ref={folderFlapRef}
+              aria-hidden="true"
+              className="absolute inset-0 z-[4] flex flex-col justify-between rounded-sm border border-[#9d7a4c]/60 p-[7%] shadow-[var(--shadow-paper-mid)]"
+              style={{
+                backgroundColor: 'var(--color-manila)',
+                backgroundImage: "url('/textures/paper-kraft-color.jpg')",
+                backgroundBlendMode: 'multiply',
+                backgroundSize: 'cover',
+                backfaceVisibility: 'hidden',
+                transformStyle: 'preserve-3d',
+                willChange: 'transform',
+              }}
+            >
+              <div className="flex items-center justify-between border-b border-[#0b0b0f]/15 pb-2">
+                <span className="font-mono-label text-[0.65rem] font-bold text-[#0b0b0f]/75">
+                  FILE · JK-2026
+                </span>
+                <span className="font-mono-label text-[0.58rem] text-[#0b0b0f]/55">
+                  CONFIDENTIAL
+                </span>
+              </div>
+              <p className="font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-black tracking-tight text-[#0b0b0f]/80">
+                About Me
+              </p>
+              <p className="font-mono-label text-[0.62rem] text-[#0b0b0f]/60">
+                Scroll to open folder ↕
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Yellow sticky note with translucent tape strip */}
+        <div
+          ref={stickyRef}
+          className="absolute right-[9%] top-[16%] w-[16%] min-w-[165px] max-w-[220px]"
+          style={{ willChange: 'transform, opacity' }}
+        >
+          {/* Torn translucent masking tape strip */}
+          <div
+            aria-hidden="true"
+            className="mx-auto -mb-2.5 h-5 w-14 rotate-2 bg-[var(--color-tape)] shadow-[0_2px_4px_rgba(11,11,15,0.14)]"
+          />
+          <StickyNote tone="yellow" className="p-4">
+            <p className="font-mono-label text-[0.6rem] font-bold text-[var(--color-ink)]/70">
+              NOTE
+            </p>
+            <p className="font-display mt-1.5 text-[0.95rem] font-bold leading-snug text-[var(--color-ink)]">
+              Click the ID badge to flip &amp; scan QR.
+            </p>
+            <p className="font-mono-label mt-2 text-[0.58rem] text-[var(--color-ink)]/75">
+              Drag it — real rope physics.
+            </p>
+          </StickyNote>
+        </div>
+
+        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers */}
+        <div className="absolute bottom-[11%] left-[33%] z-[22] max-w-[44%]">
+          <div ref={stackLabelRef} className="mb-3" style={{ willChange: 'transform, opacity' }}>
+            <PaperStrip className="font-mono-label px-3 py-1 text-[0.68rem] font-bold text-[var(--color-ink)]">
+              THE STACK
+            </PaperStrip>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {DESK_STICKERS.map((s, idx) => (
+              <div
+                key={s.id}
+                ref={(el) => {
+                  stickersRef.current[idx] = el;
+                }}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <Sticker className="rounded-sm px-2.5 py-1.5">
+                  <img
+                    src={s.icon}
+                    alt={s.label}
+                    width={20}
+                    height={20}
+                    className="h-5 w-5 shrink-0"
+                  />
+                  <span className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink)]">
+                    {s.label}
+                  </span>
+                </Sticker>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Accessible keyboard control for flipping the 3D ID card */}
+        <div className="absolute bottom-[5%] left-[6%] z-[45] flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              handleToggleFlip();
+              playRef.current('click');
+            }}
+            className="font-mono-label cursor-pointer border border-[var(--color-paper)]/80 bg-[var(--color-ink)]/90 px-3 py-1.5 text-[0.65rem] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5"
+          >
+            {cardFlipped ? 'SHOW ID FRONT' : 'FLIP ID CARD'}
+          </button>
+        </div>
+      </div>
+
+      {/* Layer 3: Fixed transparent R3F canvas hosting the physics Lanyard ID Card */}
+      <div
+        ref={lanyardWrapRef}
+        className="pointer-events-none absolute inset-0 z-[var(--z-lanyard)] hidden md:block"
+      >
+        {mount3D && (
+          <Suspense fallback={null}>
+            <LazyLanyardCard
+              dropped={lanyardDropped}
+              flipped={cardFlipped}
+              onToggleFlip={handleToggleFlip}
+              onPlaySound={(s) => playRef.current(s)}
+            />
+          </Suspense>
+        )}
+      </div>
+
+      {/* Soft dim overlay used during 80 -> 100% handover to Projects */}
+      <div
+        ref={dimOverlayRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[35] bg-[#0b0b0f] opacity-0"
+      />
+
+      {/* Real Mobile (< 768px) Vertical Stack Layout */}
+      <div className="relative z-[var(--z-objects)] flex flex-col gap-6 px-5 py-16 md:hidden">
+        <div className="relative mx-auto w-[224px] overflow-hidden rounded-lg border-2 border-[var(--color-paper)]/30 shadow-[var(--shadow-paper-high)]">
+          <img
+            src={cardFlipped ? '/images/id-back-card.png' : '/images/id-front-card.png'}
+            alt={cardFlipped ? 'ID card back with QR code' : 'Jagetheswaren K. ID card front'}
+            className="block h-auto w-full"
+          />
+          {cardFlipped && qrDataUrl && (
+            <>
+              <img
+                src={qrDataUrl}
+                alt="QR code to contact hub"
+                style={{
+                  position: 'absolute',
+                  left: '23.4%',
+                  top: '30.5%',
+                  width: '54.2%',
+                  aspectRatio: '1 / 1',
+                }}
+              />
+              {(
+                [
+                  { id: 'linkedin', left: '19.43%', icon: '/icons/linkedin.svg' },
+                  { id: 'github', left: '36.2%', icon: '/icons/github.svg' },
+                  { id: 'instagram', left: '52.76%', icon: '/icons/instagram.svg' },
+                  { id: 'x', left: '69.54%', icon: '/icons/x.svg' },
+                ] as const
+              ).map((slot) => {
+                const social = profile.socials.find((s) => s.id === slot.id);
+                if (!social) return null;
+                return (
+                  <a
+                    key={slot.id}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    style={{
+                      position: 'absolute',
+                      left: slot.left,
+                      top: '82.54%',
+                      width: '11.4%',
+                      height: '7.6%',
+                    }}
+                    className="flex items-center justify-center rounded-sm"
+                  >
+                    <img
+                      src={slot.icon}
+                      alt=""
+                      className="h-[58%] w-[58%] invert brightness-200"
+                    />
+                  </a>
+                );
+              })}
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            handleToggleFlip();
+            playRef.current('click');
+          }}
+          className="font-mono-label mx-auto cursor-pointer border border-[var(--color-paper)] bg-[var(--color-ink)] px-4 py-2 text-[0.68rem] text-[var(--color-paper)]"
+        >
+          {cardFlipped ? 'SHOW FRONT' : 'FLIP ID CARD'}
+        </button>
+
+        <article className="paper-sheet rounded-sm p-6 shadow-[var(--shadow-paper-mid)]">
+          <p className="font-mono-label text-[0.62rem] text-[var(--accent-about)]">
+            DOSSIER 01 · ABOUT
+          </p>
+          <h2 className="font-display mt-2 text-2xl font-black leading-tight text-[var(--color-ink)]">
+            {profile.aboutHeading}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            {profile.aboutBody}
+          </p>
+          <ul className="mt-4 space-y-2 border-t border-[var(--color-ink)]/14 pt-3">
+            {experienceEntries.map((item) => (
+              <li key={item.id} className="text-xs">
+                <span className="font-mono-label block text-[0.58rem] text-[var(--color-ink-subtle)]">
+                  {item.date}
+                </span>
+                <span className="font-semibold text-[var(--color-ink)]">{item.organization}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <div className="flex flex-wrap justify-center gap-2">
+          {DESK_STICKERS.map((s) => (
+            <Sticker key={s.id} className="rounded-sm px-2.5 py-1.5">
+              <img src={s.icon} alt={s.label} width={18} height={18} className="h-[18px] w-[18px]" />
+              <span className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink)]">
+                {s.label}
+              </span>
+            </Sticker>
+          ))}
+        </div>
       </div>
     </section>
   );
