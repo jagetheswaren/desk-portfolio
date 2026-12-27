@@ -16,3 +16,11 @@
    - Seeded deterministic SVG/clip-path tear helper (`src/utils/tearPath.ts`)
    - Reduced motion hook (`useReducedMotion`) + CSS `@media (prefers-reduced-motion: reduce)`
    - Accessible focus outlines, semantic landmarks, and keyboard-friendly route structure
+
+## Phase 1 — Assets
+
+1. **3D models**: Downloaded 4 models from `vinish.dev` (CC BY 4.0) and 6 models from `mint.gg` (CC0 1.0). Compressed all 10 GLBs via `scripts/optimize-models.mjs` (`@gltf-transform/cli` Draco + 1024px WebP), reducing total payload from ~9.3 MB to **974.6 KB** (every file 24.5–149.7 KB).
+2. **Paper textures**: Replaced Vecteezy scraping with direct CC0 PBR scans from `ambientCG` (`Paper003` creased white, `Paper004` kraft brown) plus two locally generated transparent torn-edge PNGs (`torn-edge-bottom.png`, `torn-edge-slip.png`) with lighter cotton-fiber lips.
+3. **Icons**: Exported 15 monochrome SVGs from installed `simple-icons@14.5.0`, downloaded `linkedin.svg` from Devicon (since `simple-icons` v14 removed LinkedIn), and fetched 12 full-color Devicon SVGs for desk stickers.
+4. **Audio**: Synthesized 6 lightweight Foley clips (`click`, `peel`, `rustle`, `scanner`, `stamp`, `tear`) encoded at 64 kbps mono MP3 via FFmpeg (**23.5 KB total**), wired into `Howler` inside `src/app/providers.tsx` (muted by default, lazy-loaded on unmute).
+5. **Hero portrait weight**: Noted `hero-portrait.png` is 3,017.7 KB (1500×2000). Preserved unmodified for now — can optimize/convert to WebP in Phase 7 if needed for Lighthouse.

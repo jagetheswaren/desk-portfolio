@@ -3,12 +3,22 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'framer-motion';
+import { Howl, Howler } from 'howler';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 // Single global GSAP ScrollTrigger registration
 gsap.registerPlugin(ScrollTrigger);
 
 export type SoundEffect = 'click' | 'tear' | 'rustle' | 'peel' | 'scanner' | 'stamp';
+
+const SOUND_FILES: Record<SoundEffect, { src: string; volume: number }> = {
+  click: { src: '/audio/click.mp3', volume: 0.45 },
+  rustle: { src: '/audio/rustle.mp3', volume: 0.35 },
+  tear: { src: '/audio/tear.mp3', volume: 0.5 },
+  peel: { src: '/audio/peel.mp3', volume: 0.38 },
+  scanner: { src: '/audio/scanner.mp3', volume: 0.28 },
+  stamp: { src: '/audio/stamp.mp3', volume: 0.5 },
+};
 
 export interface AudioContextValue {
   muted: boolean;
@@ -26,14 +36,18 @@ export const AudioContext = createContext<AudioContextValue>({
 /**
  * Global application providers:
  * - Single Lenis smooth-scroll instance wired to GSAP ScrollTrigger via one ticker
- * - Audio controller (muted by default, ready for CC0 audio clips in Phase 1)
+ * - Howler audio controller (muted by default; clips lazy-load on first unmute)
  * - Framer Motion reduced-motion respect
  */
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const reducedMotion = useReducedMotion();
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const [muted, setMuted] = useState(true);
-  const audioCtxRef = useRef<globalThis.AudioContext | null>(null);
+  const soundsRef = useRef<Partial<Record<SoundEffect, Howl>>>({});
+
+  useEffect(() => {
+    Howler.mute(muted);
+  }, [muted]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -64,27 +78,45 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     };
   }, [reducedMotion]);
 
+  const getSound = useCallback((sound: SoundEffect): Howl => {
+    const existing = soundsRef.current[sound];
+    if (existing) return existing;
+    const cfg = SOUND_FILES[sound];
+    const howl = new Howl({
+      src: [cfg.src],
+      volume: cfg.volume,
+      preload: true,
+    });
+    soundsRef.current[sound] = howl;
+    return howl;
+  }, []);
+
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
       const next = !prev;
-      if (!next && typeof window !== 'undefined' && !audioCtxRef.current) {
-        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof globalThis.AudioContext }).webkitAudioContext;
-        if (Ctx) audioCtxRef.current = new Ctx();
-      }
-      if (!next && audioCtxRef.current?.state === 'suspended') {
-        void audioCtxRef.current.resume();
+      Howler.mute(next);
+      if (!next) {
+        // Give crisp immediate feedback when enabling sound
+        getSound('click').play();
       }
       return next;
     });
-  }, []);
+  }, [getSound]);
 
   const play = useCallback(
-    (_sound: SoundEffect) => {
+    (sound: SoundEffect) => {
       if (muted) return;
-      // Full Howler/WebAudio sound playback wired in Phase 1 once CC0 clips are fetched.
+      getSound(sound).play();
     },
-    [muted],
+    [muted, getSound],
   );
+
+  useEffect(() => {
+    const sounds = soundsRef.current;
+    return () => {
+      Object.values(sounds).forEach((howl) => howl?.unload());
+    };
+  }, []);
 
   const audioValue = useMemo<AudioContextValue>(
     () => ({ muted, toggleMute, play }),
