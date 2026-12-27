@@ -51,6 +51,7 @@ All third-party 3D models, textures, icons, and audio clips stored in `/public` 
 - `hero-portrait.png` — Provided by Jagetheswaren K. (1500×2000 transparent PNG, 3,017.7 KB)
 - `hero-portrait-clean.png` — Derived crop from `hero-portrait.png` removing baked white edge border and bottom-right corner mark (1434×1966 PNG; original untouched)
 - `portrait-dark.jpg` — Provided by Jagetheswaren K. (410×512 JPG, 22.5 KB)
+- `og-image.jpg` — Derived 1200×630 Open Graph share card composited from `portrait-dark.jpg` (82.8 KB)
 - `id-front.jpg` — Provided by Jagetheswaren K. (832×1248 JPG, 74.2 KB)
 - `id-back.jpg` — Provided by Jagetheswaren K. (832×1248 JPG, 58.1 KB)
 - `id-front-card.png` — Derived rounded-corner card crop from `id-front.jpg` (908×1420 PNG, originals untouched)

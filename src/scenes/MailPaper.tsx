@@ -366,19 +366,19 @@ export function MailPaperScene() {
             tl.to(sheetShadow, { opacity: 0, duration: 0.14, ease: 'power2.out' }, 0.42);
           }
 
-          // Warm outer paper curtains part cleanly AND dissolve gently so no harsh vertical stripe cuts above/below the sheet
+          // Warm outer paper curtains slide cleanly past edges with slight delay so no harsh vertical slit shows above/below the card mid-rip
           if (leftCurtain) {
             tl.to(
               leftCurtain,
-              { xPercent: -102, opacity: 0, duration: 0.24, ease: 'power2.inOut' },
-              0.42,
+              { xPercent: -102, opacity: 0, duration: 0.22, ease: 'power2.inOut' },
+              0.45,
             );
           }
           if (rightCurtain) {
             tl.to(
               rightCurtain,
-              { xPercent: 102, opacity: 0, duration: 0.24, ease: 'power2.inOut' },
-              0.42,
+              { xPercent: 102, opacity: 0, duration: 0.22, ease: 'power2.inOut' },
+              0.45,
             );
           }
 
@@ -511,7 +511,7 @@ export function MailPaperScene() {
         <div
           ref={leftCurtainRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-[8] w-[50.5%] bg-[var(--color-paper-warm)]"
+          className="pointer-events-none absolute inset-y-0 left-0 z-[8] w-[51.5%] bg-[var(--color-paper-warm)]"
           style={{
             backgroundImage: 'radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.34), transparent 65%)',
             willChange: 'transform',
@@ -520,7 +520,7 @@ export function MailPaperScene() {
         <div
           ref={rightCurtainRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-[8] w-[50.5%] bg-[var(--color-paper-warm)]"
+          className="pointer-events-none absolute inset-y-0 right-0 z-[8] w-[51.5%] bg-[var(--color-paper-warm)]"
           style={{
             backgroundImage: 'radial-gradient(ellipse at 70% 20%, rgba(255,255,255,0.22), transparent 65%)',
             willChange: 'transform',

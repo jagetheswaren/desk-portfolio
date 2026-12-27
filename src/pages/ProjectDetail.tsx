@@ -12,6 +12,7 @@ import { StickyNote } from '@/components/StickyNote';
 import { Sticker } from '@/components/Sticker';
 import { KeyCap } from '@/components/KeyCap';
 import { PaperStrip } from '@/components/PaperStrip';
+import { SoundToggle } from '@/components/SoundToggle';
 
 /** Maps real GitHub languages/topics to local Simple Icons / Devicon SVGs. */
 const TECH_ICON_MAP: Record<string, string> = {
@@ -261,6 +262,7 @@ export function ProjectDetailPage() {
       ref={pageRef}
       className="cutting-mat-surface min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
     >
+      <SoundToggle />
       <div className="mx-auto max-w-5xl">
         {/* Top desk return navigation */}
         <nav aria-label="Project navigation" className="flex flex-wrap items-center justify-between gap-4">

@@ -431,9 +431,9 @@ export function AboutDeskScene() {
           className="absolute left-[33%] top-[11%] h-[66%] w-[42%]"
           style={{ perspective: '1200px', willChange: 'transform, opacity' }}
         >
-          {/* Folder back tab */}
+          {/* Folder back tab lifted clear above the open dossier sheet */}
           <div
-            className="absolute -top-8 left-[6%] flex h-9 items-center rounded-t-md border border-b-0 border-[#8f6c40]/50 px-5 shadow-[var(--shadow-paper-low)]"
+            className="absolute -top-9 left-[6%] z-[5] flex h-9 items-center rounded-t-md border border-b-0 border-[#8f6c40]/50 px-5 shadow-[var(--shadow-paper-low)]"
             style={{
               backgroundColor: 'var(--accent-about)',
               color: '#f4f1ea',
@@ -572,14 +572,14 @@ export function AboutDeskScene() {
           </StickyNote>
         </div>
 
-        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers */}
-        <div className="absolute bottom-[7%] left-[33%] z-[22] max-w-[40%]">
-          <div ref={stackLabelRef} className="mb-4" style={{ willChange: 'transform, opacity' }}>
+        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers on one crisp row */}
+        <div className="absolute bottom-[7%] left-[31%] z-[22] max-w-[46%]">
+          <div ref={stackLabelRef} className="mb-3.5" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="font-mono-label px-3 py-1 text-[0.68rem] font-bold text-[var(--color-ink)]">
               THE STACK
             </PaperStrip>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {DESK_STICKERS.map((s, idx) => (
               <div
                 key={s.id}
@@ -588,15 +588,15 @@ export function AboutDeskScene() {
                 }}
                 style={{ willChange: 'transform, opacity' }}
               >
-                <Sticker className="rounded-sm px-2.5 py-1.5">
+                <Sticker className="rounded-sm px-2 py-1">
                   <img
                     src={s.icon}
                     alt={s.label}
-                    width={20}
-                    height={20}
-                    className="h-5 w-5 shrink-0"
+                    width={17}
+                    height={17}
+                    className="h-[17px] w-[17px] shrink-0"
                   />
-                  <span className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink)]">
+                  <span className="font-mono-label text-[0.58rem] font-semibold text-[var(--color-ink)]">
                     {s.label}
                   </span>
                 </Sticker>

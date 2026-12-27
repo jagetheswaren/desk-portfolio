@@ -55,3 +55,11 @@
 2. **Scene 5 (`Timeline.tsx`)**: Left-pinned paper ledger card + vertical ink rail drawing down with scroll while verified education entries slide in from the right as torn-top paper slips (`/textures/torn-edge-slip.png`), one per `60vh`. Zero invented awards.
 3. **Scene 6 (`Scanner.tsx`)**: Flatbed scanner resting on the blue cutting mat. Pinned ScrollTrigger sweeps a horizontal optical light bar across the glass, revealing a live resume summary sheet via `clip-path` and playing `/audio/scanner.mp3` once on enter. `Download resume (PDF)` safely checks `HEAD /images/resume.pdf` before downloading so missing uploads show a crisp toast instead of saving a 404 HTML page.
 4. **Scene 7 (`Contact.tsx`)**: Large clickable email headline above an angled mechanical keyboard chassis with decorative key rows framing the 5 real interactive keycaps (`Email`, `LinkedIn`, `GitHub`, `Instagram`, `X`). `pointerdown` depresses each key `6px` with `/audio/click.mp3`; `pointerup` copies the email (`Copied` toast) or opens verified links in a new tab (X warns cleanly if unconfigured).
+
+## Phase 6 — Polish
+
+1. **Scene 0 Loader (`Loader.tsx`)**: Plain tilted paper strip typing `LOADING DESK...` character by character once per tab session (`sessionStorage`), waiting for `document.fonts.ready` capped at `850ms` max so LCP stays fast, then sliding upward off the desk. Skipped under `prefers-reduced-motion`.
+2. **Shared `SoundToggle` component**: Extracted with a crisp monochrome speaker SVG (no emoji) and mounted across `Home`, `ProjectDetail`, and `NotFound` so audio stays controllable everywhere.
+3. **Open Graph & SEO meta tags**: Generated `public/images/og-image.jpg` (`1200×630`, 82.8 KB) from real `portrait-dark.jpg` and wired `og:*`, `twitter:card`, `theme-color`, `apple-touch-icon`, and `favicon.svg` in `index.html`.
+4. **404 polish (`NotFound.tsx`)**: Added translucent tape strip, `404` accent label, tactile key-shadow return link, and high-contrast yellow focus ring.
+5. **Minor visual tweaks**: Tightened Scene 2 mid-tear curtain timing (`w-[51.5%]`, `0.45`), brought Scene 3's `ABOUT · JK` blue tab above the open dossier sheet, and tightened sticker spacing so all 6 Devicon stickers fit on one row on desktop.
