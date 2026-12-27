@@ -41,21 +41,44 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
       'A modern full-stack developer intelligence platform combining static code analysis, machine learning severity classification, and multi-provider generative AI (Groq with Ollama fallback) to audit Python source code and automate GitHub pull request reviews.',
     order: 0,
   },
-  'pulseworks-ai': { order: 1 },
+  'pulseworks-ai': {
+    problem:
+      'Secure full-stack MERN team collaboration platform with RBAC, real-time Socket.IO chat and notifications, Cloudinary attachments, and Gemini AI summarization with PDF Q&A.',
+    order: 1,
+  },
   'nexora-ops': { order: 2 },
   'vel-studio-web': { order: 3 },
   bloodbank: { order: 4 },
-  playforge: { order: 5 },
+  playforge: {
+    problem:
+      'A modular gaming ecosystem built around an independent, reusable TypeScript game engine, declarative SDK, 13 playable games, Classic Hangman plugin, AI Game Studio 2.0, and GitHub Game Remix Engine.',
+    order: 5,
+  },
   'lunar-habitat-environmental-control': { order: 6 },
   neurocore: { order: 7 },
   transform2shape: { order: 8 },
-  'hacksync-ai': { order: 9 },
+  'hacksync-ai': {
+    problem:
+      'AI-powered MERN stack hackathon management platform integrating Gemini AI, Cloudinary media handling, real-time Socket.IO updates, and LiveKit rooms.',
+    order: 9,
+  },
   'border-safety-alert-system': { order: 10 },
-  tidewatch: { order: 11 },
+  tidewatch: {
+    problem:
+      '3D browser beach-rescue game and god simulator with optional webcam motion controls, mobile QR controller, Socket.IO multiplayer sync, AI director, and optional ESP32 hardware adapter.',
+    order: 11,
+  },
   'livemorph-ai': { order: 12 },
-  popai: { order: 13 },
+  popai: {
+    problem: 'Public repository on GitHub — details and documentation are hosted directly in the source repo.',
+    order: 13,
+  },
   'online-event-ai': { order: 14 },
-  'full-stack-internship': { order: 15 },
+  'full-stack-internship': {
+    problem:
+      'Hands-on full-stack learning portfolio covering React, Node.js, MongoDB, PulseWorks AI, and Gemini + Pinecone RAG projects.',
+    order: 15,
+  },
   springbootapp: { order: 16 },
 };
 

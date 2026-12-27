@@ -1,24 +1,289 @@
+import { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { profile } from '@/data/profile';
+import { experienceEntries } from '@/data/experience';
+import { projects } from '@/data/projects';
+import { useAudio } from '@/hooks/useAudio';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { Toast } from '@/components/Toast';
+
 /**
- * Scene 6 — Flatbed resume scanner (Phase 0 scaffold; built in Phase 5).
+ * Scene 6 — Flatbed resume scanner lying on the blue cutting mat.
+ * Scrolling sweeps a bright horizontal light bar top-to-bottom across the glass,
+ * revealing the resume sheet behind it via clip-path. Plays /audio/scanner.mp3 once on enter.
+ * Button downloads /images/resume.pdf (safely checks existence first so no 404 HTML saves as PDF).
  */
 export function ScannerScene() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const scanBarRef = useRef<HTMLDivElement | null>(null);
+  const resumeMaskRef = useRef<HTMLDivElement | null>(null);
+  const ledRef = useRef<HTMLSpanElement | null>(null);
+  const playedRef = useRef(false);
+
+  const [toast, setToast] = useState<string | null>(null);
+
+  const reducedMotion = useReducedMotion();
+  const { play } = useAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
+  };
+
+  const handleDownload = async () => {
+    playRef.current('click');
+    try {
+      const res = await fetch(profile.resumePath, { method: 'HEAD' });
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!res.ok || !contentType.includes('pdf')) {
+        showToast('Drop public/images/resume.pdf to enable download');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = profile.resumePath;
+      a.download = 'Jagetheswaren-K-Resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      showToast('Drop public/images/resume.pdf to enable download');
+    }
+  };
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const bar = scanBarRef.current;
+      const mask = resumeMaskRef.current;
+      if (!section || !bar || !mask) return;
+
+      if (reducedMotion) {
+        gsap.set(mask, { clipPath: 'inset(0% 0% 0% 0%)' });
+        gsap.set(bar, { opacity: 0 });
+        return;
+      }
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 768px)', () => {
+        gsap.set(mask, { clipPath: 'inset(0% 0% 100% 0%)' });
+        gsap.set(bar, { top: '0%', opacity: 0.95 });
+
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 65%',
+          onEnter: () => {
+            if (!playedRef.current) {
+              playedRef.current = true;
+              playRef.current('scanner');
+            }
+          },
+        });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=150%',
+            pin: true,
+            scrub: 0.95,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const p = self.progress;
+              mask.style.clipPath = `inset(0% 0% ${Math.max(0, 100 - p * 100).toFixed(2)}% 0%)`;
+              if (ledRef.current) {
+                ledRef.current.style.backgroundColor = p > 0.96 ? '#65d87e' : '#35c4e6';
+              }
+            },
+          },
+        });
+
+        tl.to(bar, { top: '100%', ease: 'none', duration: 0.96 }, 0);
+        tl.to(bar, { opacity: 0, duration: 0.04, ease: 'power1.out' }, 0.96);
+
+        ScrollTrigger.refresh();
+      });
+
+      mm.add('(max-width: 767px)', () => {
+        gsap.set(mask, { clipPath: 'inset(0% 0% 100% 0%)' });
+        gsap.set(bar, { top: '0%', opacity: 0.9 });
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 55%',
+          once: true,
+          onEnter: () => {
+            playRef.current('scanner');
+            gsap.to(bar, { top: '100%', duration: 1.4, ease: 'power2.inOut', onComplete: () => { gsap.to(bar, { opacity: 0, duration: 0.25 }); } });
+            const obj = { p: 0 };
+            gsap.to(obj, {
+              p: 100,
+              duration: 1.4,
+              ease: 'power2.inOut',
+              onUpdate: () => {
+                mask.style.clipPath = `inset(0% 0% ${(100 - obj.p).toFixed(2)}% 0%)`;
+              },
+            });
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] },
+  );
+
+  const featuredProjects = projects.slice(0, 4);
+
   return (
     <section
+      ref={sectionRef}
       id="scene-scanner"
-      aria-label="Scene 6: Resume scanner"
-      className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-6 py-24"
+      aria-label="Flatbed resume scanner"
+      className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-5 py-20 md:h-screen md:py-12"
     >
-      <div className="paper-sheet w-full max-w-xl p-8 sm:p-12">
-        <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--accent-scanner)]">
-          Scene 06 · Resume Scanner
-        </p>
-        <h2 className="font-display mt-2 text-[length:var(--fs-2xl)] font-black text-[var(--color-ink)]">
-          Resume
-        </h2>
-        <p className="mt-3 text-[length:var(--fs-base)] text-[var(--color-ink-muted)]">
-          Flatbed scanner sweep and PDF download built in Phase 5 once <code>public/images/resume.pdf</code> is provided.
-        </p>
+      <div className="flex w-full max-w-3xl flex-col items-center">
+        {/* Quiet top label */}
+        <div className="mb-5 flex w-full items-end justify-between px-1">
+          <div>
+            <p
+              className="font-mono-label text-[length:var(--fs-xs)] font-bold"
+              style={{ color: 'rgba(244, 241, 234, 0.85)' }}
+            >
+              06 · Resume Scanner
+            </p>
+            <h2 className="font-display mt-1 text-[clamp(1.75rem,3vw,2.4rem)] font-black text-[var(--color-paper)]">
+              Scan &amp; Download
+            </h2>
+          </div>
+          <span className="font-mono-label hidden text-[0.64rem] text-[var(--color-paper)]/72 sm:inline-block">
+            Scroll to run scan carriage
+          </span>
+        </div>
+
+        {/* Industrial flatbed scanner body */}
+        <div className="relative w-full rounded-md border-2 border-[#0b0b0f] bg-[#1e222b] p-4 shadow-[0_28px_60px_rgba(6,10,24,0.52)] sm:p-6">
+          {/* Scanner top chrome bezel bar */}
+          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                ref={ledRef}
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 rounded-full bg-[#35c4e6]"
+              />
+              <span className="font-mono-label text-[0.62rem] text-[#f4f1ea]/80">
+                FLATBED · A4 OPTICAL SCAN
+              </span>
+            </div>
+            <span className="font-mono-label text-[0.58rem] text-[#f4f1ea]/45">
+              300 DPI · JK-SCAN
+            </span>
+          </div>
+
+          {/* Glass platen bed */}
+          <div className="relative overflow-hidden border border-[#0b0b0f] bg-[#0f131b] p-3 sm:p-5">
+            {/* Dark interior glass surface visible before light bar passes */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(255,255,255,0.03) 100%)',
+              }}
+            />
+
+            {/* Resume A4 preview sheet revealed by clip-path trailing the light bar */}
+            <div
+              ref={resumeMaskRef}
+              className="paper-sheet relative z-[2] mx-auto w-full max-w-[560px] p-6 text-[var(--color-ink)] sm:p-8"
+              style={{ willChange: 'clip-path' }}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-[var(--color-ink)] pb-3">
+                <div>
+                  <h3 className="font-display text-2xl font-black leading-none text-[var(--color-ink)]">
+                    {profile.name}
+                  </h3>
+                  <p className="font-mono-label mt-1.5 text-[0.62rem] text-[var(--color-ink-muted)]">
+                    {profile.role} · {profile.focus}
+                  </p>
+                </div>
+                <div className="text-right text-[0.7rem] leading-snug text-[var(--color-ink-muted)]">
+                  <p>{profile.email}</p>
+                  <p>{profile.location}</p>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <p className="font-mono-label text-[0.6rem] font-bold text-[var(--accent-scanner)]">
+                  Education
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  {experienceEntries.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-baseline justify-between gap-3 text-xs leading-snug"
+                    >
+                      <span className="font-medium text-[var(--color-ink)]">{item.title}</span>
+                      <span className="shrink-0 text-[0.68rem] text-[var(--color-ink-muted)]">
+                        {item.organization}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 border-t border-[var(--color-ink)]/14 pt-3">
+                <p className="font-mono-label text-[0.6rem] font-bold text-[var(--accent-scanner)]">
+                  Selected Repositories (GitHub)
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  {featuredProjects.map((p) => (
+                    <li key={p.slug} className="text-xs leading-snug text-[var(--color-ink)]">
+                      <span className="font-semibold">{p.name}</span>
+                      {p.languages[0] && (
+                        <span className="ml-2 font-mono text-[0.64rem] text-[var(--color-ink-subtle)]">
+                          ({p.languages[0].name} {p.languages[0].percent}%)
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Bright horizontal optical scanner light bar */}
+            <div
+              ref={scanBarRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-1.5 -translate-y-1/2"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(53,196,230,0.45) 0%, #e9fbff 20%, #ffffff 50%, #e9fbff 80%, rgba(53,196,230,0.45) 100%)',
+                boxShadow:
+                  '0 0 18px 6px rgba(53,196,230,0.75), 0 8px 28px 2px rgba(29,111,138,0.45)',
+                willChange: 'top, opacity',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Download resume action */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            className="font-mono-label inline-flex cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-3 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
+          >
+            Download resume (PDF)
+          </button>
+        </div>
       </div>
+
+      <Toast message={toast} />
     </section>
   );
 }

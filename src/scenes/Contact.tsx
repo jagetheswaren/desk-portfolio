@@ -1,36 +1,201 @@
-import { profile } from '@/data/profile';
+import { useState } from 'react';
+import { profile, type SocialLink } from '@/data/profile';
+import { useAudio } from '@/hooks/useAudio';
+import { Toast } from '@/components/Toast';
+
+const ICON_BY_ID: Record<SocialLink['id'], string> = {
+  email: '/icons/gmail.svg',
+  linkedin: '/icons/linkedin.svg',
+  github: '/icons/github.svg',
+  instagram: '/icons/instagram.svg',
+  x: '/icons/x.svg',
+};
+
+// Muted background keys framing the 5 interactive hero keycaps so the chassis reads as a real keyboard
+const TOP_ROW_BLANKS = ['ESC', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'DEL'];
+const BOTTOM_ROW_BLANKS = ['CTRL', 'OPT', 'SPACE', 'CMD', '←', '↓', '→'];
 
 /**
- * Scene 7 — Contact keyboard (Phase 0 scaffold; built in Phase 5).
+ * Scene 7 — Contact keyboard occupying the bottom third of the screen.
+ * Pressing a real keycap (pointer down) depresses it with /audio/click.mp3.
+ * On pointer up: Email copies to clipboard + shows 'Copied' toast; other links open in new tab.
  */
 export function ContactScene() {
+  const { play } = useAudio();
+  const [pressedId, setPressedId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2200);
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      showToast('Copied');
+    } catch {
+      showToast(profile.email);
+    }
+  };
+
+  const handleKeyDown = (id: string) => {
+    setPressedId(id);
+    play('click');
+  };
+
+  const handleKeyUp = (social: SocialLink) => {
+    setPressedId(null);
+    if (social.id === 'email') {
+      void copyEmail();
+      return;
+    }
+    if (!social.isConfigured) {
+      showToast('Set X handle in src/data/profile.ts');
+      return;
+    }
+    window.open(social.href, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <footer
       id="scene-contact"
-      aria-label="Scene 7: Contact"
-      className="relative flex min-h-[70vh] w-full flex-col justify-between bg-[var(--color-ink)] px-6 py-20 text-[var(--color-paper)] sm:px-12"
+      aria-label="Contact keyboard"
+      className="relative flex min-h-[82vh] w-full flex-col justify-between overflow-hidden bg-[#12141a] px-6 pt-20 pb-8 text-[var(--color-paper)] sm:px-12"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse at 25% 15%, rgba(255,255,255,0.05), transparent 52%), radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.45) 100%)',
+      }}
     >
-      <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/60">
-        Scene 07 · Contact Keyboard
-      </p>
-      <div>
-        <p className="font-display text-[clamp(1.75rem,4vw,3.25rem)] font-black">
-          {profile.email}
+      {/* Top quiet heading & large clickable email */}
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center pb-14 text-center">
+        <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/65">
+          07 · Contact
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {profile.socials.map((social) => (
-            <span
-              key={social.id}
-              className="font-mono-label border border-[var(--color-paper)]/30 px-3 py-1.5 text-[length:var(--fs-xs)]"
-            >
-              {social.label}
-            </span>
-          ))}
+        <button
+          type="button"
+          onClick={() => {
+            play('click');
+            void copyEmail();
+          }}
+          className="font-display mt-4 cursor-pointer break-all text-[clamp(1.65rem,4.6vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
+          aria-label={`Copy email address ${profile.email}`}
+        >
+          {profile.email}
+        </button>
+        <p className="font-mono-label mt-4 text-[0.65rem] text-[var(--color-paper)]/55">
+          Press any key below to reach out · Email copies to clipboard
+        </p>
+      </div>
+
+      {/* Mechanical keyboard deck filling the bottom third */}
+      <div className="mx-auto w-full max-w-5xl">
+        <div
+          className="rounded-t-xl border border-b-0 border-white/12 bg-[#1c202a] p-4 shadow-[0_-18px_48px_rgba(0,0,0,0.5)] sm:p-6"
+          style={{
+            backgroundImage: 'linear-gradient(180deg, #252a36 0%, #171a22 100%)',
+          }}
+        >
+          {/* Decorative muted top function row */}
+          <div aria-hidden="true" className="mb-3 hidden grid-cols-10 gap-2 sm:grid">
+            {TOP_ROW_BLANKS.map((key) => (
+              <div
+                key={key}
+                className={`flex h-9 items-center justify-center rounded-[4px] border border-white/8 font-mono text-[0.58rem] shadow-[0_3px_0_#0b0d12] ${
+                  key === 'ESC'
+                    ? 'bg-[var(--accent-contact)] text-[#fbfaf7]'
+                    : 'bg-[#2a2f3d] text-[#f4f1ea]/45'
+                }`}
+              >
+                {key}
+              </div>
+            ))}
+          </div>
+
+          {/* Primary interactive contact row: 5 tactile keycaps */}
+          <div
+            role="group"
+            aria-label="Contact links"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4"
+          >
+            {profile.socials.map((social) => {
+              const isDown = pressedId === social.id;
+              return (
+                <button
+                  key={social.id}
+                  type="button"
+                  onPointerDown={() => handleKeyDown(social.id)}
+                  onPointerUp={() => handleKeyUp(social)}
+                  onPointerLeave={() => {
+                    if (isDown) setPressedId(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleKeyDown(social.id);
+                    }
+                  }}
+                  onKeyUp={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleKeyUp(social);
+                    }
+                  }}
+                  aria-label={
+                    social.id === 'email'
+                      ? `Copy email ${profile.email}`
+                      : `Open ${social.label}`
+                  }
+                  style={{
+                    transform: isDown ? 'translateY(6px)' : 'translateY(0px)',
+                    boxShadow: isDown
+                      ? '0 0px 0 #0a0c10, inset 0 2px 4px rgba(0,0,0,0.22)'
+                      : '0 6px 0 #0a0c10, 0 10px 18px rgba(0,0,0,0.35)',
+                  }}
+                  className={`group flex h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-[#0b0b0f]/40 bg-[var(--color-paper)] px-3 text-[var(--color-ink)] transition-[transform,box-shadow] duration-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2 sm:h-28 ${
+                    social.id === 'email' ? 'col-span-2 sm:col-span-1' : ''
+                  }`}
+                >
+                  <img
+                    src={ICON_BY_ID[social.id]}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 shrink-0"
+                  />
+                  <span className="font-mono-label text-[0.66rem] font-bold text-[var(--color-ink)]">
+                    {social.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Decorative muted bottom spacebar row */}
+          <div aria-hidden="true" className="mt-3 hidden grid-cols-10 gap-2 sm:grid">
+            {BOTTOM_ROW_BLANKS.map((key) => (
+              <div
+                key={key}
+                className={`flex h-9 items-center justify-center rounded-[4px] border border-white/8 bg-[#2a2f3d] font-mono text-[0.55rem] text-[#f4f1ea]/35 shadow-[0_3px_0_#0b0d12] ${
+                  key === 'SPACE' ? 'col-span-4' : ''
+                }`}
+              >
+                {key === 'SPACE' ? '' : key}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Small minimal footer line */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5 text-[var(--color-paper)]/55">
+          <p className="font-mono-label text-[0.62rem]">
+            {profile.name} · {profile.college}
+          </p>
+          <p className="font-mono-label text-[0.62rem]">{profile.location}</p>
         </div>
       </div>
-      <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/50">
-        {profile.name} · {profile.location}
-      </p>
+
+      <Toast message={toast} />
     </footer>
   );
 }
