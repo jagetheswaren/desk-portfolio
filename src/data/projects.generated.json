@@ -1,1 +1,916 @@
-[]
+[
+  {
+    "slug": "pulseworks-ai",
+    "name": "pulseworks-ai",
+    "repoName": "pulseworks-ai",
+    "description": "Secure full-stack MERN team collaboration platform with RBAC, real-time Socket.IO chat & notifications, Cloudinary attachments, and Gemini AI summarization & PDF Q&A.",
+    "problem": "PulseWorks AI is a secure, full-stack MERN team collaboration and intelligent task management platform with role-based access control (RBAC), real-time Socket. IO communication, cloud file attachments, and Gemini AI task summarization & document Q&A.",
+    "features": [],
+    "topics": [
+      "cloudinary",
+      "express",
+      "gemini-ai",
+      "jwt-authentication",
+      "mern-stack",
+      "mongodb",
+      "nodejs",
+      "rbac",
+      "react",
+      "socketio",
+      "tailwindcss",
+      "task-management"
+    ],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 280663,
+        "percent": 99.3
+      },
+      {
+        "name": "HTML",
+        "bytes": 717,
+        "percent": 0.3
+      },
+      {
+        "name": "CSS",
+        "bytes": 603,
+        "percent": 0.2
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 588,
+        "percent": 0.2
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/pulseworks-ai",
+    "liveUrl": "https://pulseworks-ai-eight.vercel.app",
+    "screenshotUrl": "https://raw.githubusercontent.com/jagetheswaren/pulseworks-ai/main/docs/screenshots/login.png",
+    "hasReadme": true,
+    "pushedAt": "2026-12-09T06:37:16Z",
+    "priority": 0,
+    "stars": 2
+  },
+  {
+    "slug": "nexora-ops",
+    "name": "nexora-ops",
+    "repoName": "nexora-ops",
+    "description": "Autonomous Enterprise Operations platform with multi-agent debate, 1,000-run Monte Carlo Digital Twin, and Earned Autonomy (L0-L4).",
+    "problem": "Modern enterprises process hundreds of recurring operational exceptions every day—supplier shipment delays, customer support ticket spikes, budget variance checks, staffing shortages, and compliance approvals.  Most AI tools stop at single-turn chat interfaces with no persistent state, no risk simulation, and no accountability.",
+    "features": [],
+    "topics": [
+      "agentic-ai",
+      "autonomous-agents",
+      "digital-twin",
+      "fastapi",
+      "monte-carlo",
+      "multi-agent-systems",
+      "react",
+      "typescript",
+      "workflow-automation"
+    ],
+    "languages": [
+      {
+        "name": "Python",
+        "bytes": 235544,
+        "percent": 63.7
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 129215,
+        "percent": 35
+      },
+      {
+        "name": "CSS",
+        "bytes": 2607,
+        "percent": 0.7
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 709,
+        "percent": 0.2
+      },
+      {
+        "name": "Mako",
+        "bytes": 608,
+        "percent": 0.2
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 535,
+        "percent": 0.1
+      },
+      {
+        "name": "HTML",
+        "bytes": 362,
+        "percent": 0.1
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/nexora-ops",
+    "liveUrl": "https://jagetheswaren.github.io/nexora-ops/",
+    "hasReadme": true,
+    "pushedAt": "2026-12-02T06:59:00Z",
+    "priority": 1,
+    "stars": 1
+  },
+  {
+    "slug": "vel-studio-web",
+    "name": "vel-studio-web",
+    "repoName": "vel-studio-web",
+    "description": "Unified visual design, 3D scenes, animation, coding and AI studio with a Windows desktop shell.",
+    "problem": "A local, full-stack creative studio: visual UI designer, 3D scene editor, animation authoring, Monaco code editor, persistent workspaces, AI assistant and HTTP tools.  The same . vel Studio document connects the canvas, scene, code and exported runtime.  Version 0.",
+    "features": [
+      "src/main.jsx, src/styles.css: React UI and Monaco worker integration, all served locally.",
+      "server/app.js: Express API, workspace operations and plugin/AI routes.",
+      "server/preview.js: preview parser, HTML rendering and animation runtime.",
+      "server/providers.js: Ollama/OpenAI-compatible transport, timeout/error handling.",
+      "server/store.js: persistence, secret encryption and file path boundaries.",
+      "server/index.js: loopback server, Vite development middleware or production assets.",
+      "shared/studio.js: the unified schema, edit helpers, animation sampler and button actions.",
+      "shared/engine.js, src/studio/: the 3D engine, designer, scene inspector and animation authoring."
+    ],
+    "topics": [],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 326559,
+        "percent": 71.2
+      },
+      {
+        "name": "CSS",
+        "bytes": 130711,
+        "percent": 28.5
+      },
+      {
+        "name": "Batchfile",
+        "bytes": 1091,
+        "percent": 0.2
+      },
+      {
+        "name": "HTML",
+        "bytes": 575,
+        "percent": 0.1
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/vel-studio-web",
+    "hasReadme": true,
+    "pushedAt": "2026-10-26T06:32:36Z",
+    "priority": 2,
+    "stars": 1
+  },
+  {
+    "slug": "bloodbank",
+    "name": "bloodbank",
+    "repoName": "bloodbank",
+    "description": "",
+    "problem": "BloodBank is an enterprise-grade medical inventory management system designed for regional blood centers, hospital transfusion departments, and voluntary donor registries.  It replaces vulnerable paper-based ledgers and unverified spreadsheets with an automated, transactional Spring Boot system backed by MySQL and an integrated human-designed responsive web interface.  The system manages the complete lifecycle of blood donation: donor profile management, automated 90-day donation interval calculations, physical blood unit generation with 42-day shelf lives, real-time inventory aggregation across all 8 human blood groups, continuous near-expiry auto-flagging, and patient-safe FEFO (First Expire, First Out) blood allocation.",
+    "features": [
+      "Donor Management: Full CRUD with soft-deactivation (preserving historical clinical records).",
+      "90-Day Eligibility Guard: Strict service-layer validation enforcing the mandatory 90-day recovery interval before accepting blood units.",
+      "Configurable 42-Day Shelf Life: Automatically computes expiration dates (default: 42 days from collection).",
+      "Real-Time Stock Counter: Returns live counts for all 8 blood groups (A+, A-, B+, B-, AB+, AB-, O+, O-), ignoring unusable units.",
+      "7-Day Expiry Auto-Flagging: Proactively transitions safe AVAILABLE units to NEAREXPIRY when within 7 days of expiry.",
+      "FEFO Blood Issuing: Selects the earliest-expiring safe units first to minimize inventory spoilage.",
+      "Duplicate Issuing Prevention: Database unique constraints (UNIQUE (bloodunitid)) guarantee no blood unit can ever be issued twice.",
+      "Centralized Error Handling: Standardized @RestControllerAdvice error responses with zero stack-trace leakage."
+    ],
+    "topics": [],
+    "languages": [
+      {
+        "name": "Java",
+        "bytes": 197348,
+        "percent": 41.5
+      },
+      {
+        "name": "HTML",
+        "bytes": 144966,
+        "percent": 30.5
+      },
+      {
+        "name": "CSS",
+        "bytes": 65044,
+        "percent": 13.7
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 61536,
+        "percent": 12.9
+      },
+      {
+        "name": "PowerShell",
+        "bytes": 7067,
+        "percent": 1.5
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/bloodbank",
+    "hasReadme": true,
+    "pushedAt": "2026-09-29T08:54:37Z",
+    "priority": 3,
+    "stars": 1
+  },
+  {
+    "slug": "playforge",
+    "name": "PLAYFORGE",
+    "repoName": "PLAYFORGE",
+    "description": "PLAYFORGE — Modular Game Engine, 13 Playable Games, Classic Hangman Plugin, AI Game Studio 2.0 & GitHub Game Remix Engine",
+    "problem": "A modular gaming ecosystem built around an independent, reusable TypeScript game engine, declarative SDK, AI Game Studio 2. 0, GitHub Game Remix Engine 3. 0, real-time Socket. IO multiplayer, and an SMS/WhatsApp Messaging Bridge.",
+    "features": [],
+    "topics": [],
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 1158431,
+        "percent": 99.6
+      },
+      {
+        "name": "CSS",
+        "bytes": 2462,
+        "percent": 0.2
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 1328,
+        "percent": 0.1
+      },
+      {
+        "name": "HTML",
+        "bytes": 998,
+        "percent": 0.1
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 392,
+        "percent": 0
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/PLAYFORGE",
+    "hasReadme": true,
+    "pushedAt": "2026-12-22T07:04:23Z",
+    "priority": 4,
+    "stars": 0
+  },
+  {
+    "slug": "lunar-habitat-environmental-control",
+    "name": "lunar-habitat-environmental-control",
+    "repoName": "lunar-habitat-environmental-control",
+    "description": "Full-stack lunar habitat mission-control platform with realtime environmental telemetry, automated life-support monitoring, 3D Digital Twin, ERP workflows and double-entry accounting",
+    "problem": "The Autonomous Lunar Habitat Environmental Control & Resource Reclamation Infrastructure is an enterprise-grade ERP, life-support monitoring, and resource accounting platform purpose-built for lunar surface installations (such as Shackleton Basin Dome Alpha).  Operating in an off-world closed-loop biosphere presents mission-critical challenges where environmental safety, consumable inventory, and financial sustainability are inextricably linked.  The system bridges hardware-level life-support actuators with enterprise financial management to guarantee that life-support utilities are monitored, billed, and accounted for with audit-proof double-entry rigor.",
+    "features": [],
+    "topics": [
+      "digital-twin",
+      "environmental-monitoring",
+      "full-stack",
+      "java",
+      "jwt",
+      "mission-control",
+      "mysql",
+      "react",
+      "spring-boot",
+      "sse",
+      "threejs",
+      "typescript",
+      "websocket"
+    ],
+    "languages": [
+      {
+        "name": "Java",
+        "bytes": 629761,
+        "percent": 46.5
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 395161,
+        "percent": 29.2
+      },
+      {
+        "name": "HTML",
+        "bytes": 182506,
+        "percent": 13.5
+      },
+      {
+        "name": "Python",
+        "bytes": 126159,
+        "percent": 9.3
+      },
+      {
+        "name": "CSS",
+        "bytes": 16473,
+        "percent": 1.2
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 2855,
+        "percent": 0.2
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 1280,
+        "percent": 0.1
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/lunar-habitat-environmental-control",
+    "hasReadme": true,
+    "pushedAt": "2026-12-20T12:52:08Z",
+    "priority": 5,
+    "stars": 1
+  },
+  {
+    "slug": "neurocore",
+    "name": "NEUROCORE",
+    "repoName": "NEUROCORE",
+    "description": "Local-first personal AI operating layer with Ollama, a Textual Command Deck, shared agents, memory, knowledge, tools, voice, and verification.",
+    "problem": "NEUROCORE is an experimental, local-first AI assistant and extensible workspace designed around a \"One Brain → Many Faces\" architecture: a single core orchestrator serving CLI, Web UI, FastAPI gateway, and optional voice interfaces.  Transparency note: NEUROCORE currently connects to language models served locally through Ollama.  It does not yet include an original, independently trained NEUROCORE foundation model.  Training a small custom transformer from random weights is a planned research track (Track B), not a completed feature.",
+    "features": [],
+    "topics": [
+      "ai-agents",
+      "local-first-ai",
+      "ollama",
+      "personal-ai",
+      "python",
+      "rag",
+      "terminal-ui",
+      "textual"
+    ],
+    "languages": [
+      {
+        "name": "Python",
+        "bytes": 145071,
+        "percent": 95
+      },
+      {
+        "name": "CSS",
+        "bytes": 3564,
+        "percent": 2.3
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 3457,
+        "percent": 2.3
+      },
+      {
+        "name": "HTML",
+        "bytes": 667,
+        "percent": 0.4
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/NEUROCORE",
+    "liveUrl": "https://github.com/jagetheswaren/NEUROCORE",
+    "hasReadme": true,
+    "pushedAt": "2026-12-27T09:21:53Z",
+    "priority": 6,
+    "stars": 1
+  },
+  {
+    "slug": "popai",
+    "name": "POPAI",
+    "repoName": "POPAI",
+    "description": "",
+    "problem": "",
+    "features": [],
+    "topics": [],
+    "languages": [],
+    "githubUrl": "https://github.com/jagetheswaren/POPAI",
+    "hasReadme": true,
+    "pushedAt": "2026-09-16T16:25:31Z",
+    "priority": 8,
+    "stars": 1
+  },
+  {
+    "slug": "hacksync-ai",
+    "name": "hacksync-ai",
+    "repoName": "hacksync-ai",
+    "description": "HackSync AI: AI-Powered MERN Stack Hackathon Management Platform with Gemini AI, Cloudinary, Socket.IO, and LiveKit",
+    "problem": "HackSync AI is a full-stack MERN hackathon collaboration and management platform styled with a Bauhaus editorial design system (F4F4F0 paper surface, 403E3F structural ink, C9261F / E0322D accent, geometric tiles, split-curtain drawer navigation, and spinning circular typography rings).  Live GitHub Pages Showcase: https://jagetheswaren. github. io/hacksync-ai/ Responsive UI preview: The red circle mark, outlined page frame, and route transitions now carry across the app screens.",
+    "features": [],
+    "topics": [
+      "cloudinary",
+      "gemini-ai",
+      "hackathon",
+      "livekit",
+      "mern-stack",
+      "mongodb",
+      "nodejs",
+      "react",
+      "socketio"
+    ],
+    "languages": [
+      {
+        "name": "HTML",
+        "bytes": 3442641,
+        "percent": 83.4
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 657139,
+        "percent": 15.9
+      },
+      {
+        "name": "CSS",
+        "bytes": 28050,
+        "percent": 0.7
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/hacksync-ai",
+    "liveUrl": "https://jagetheswaren.github.io/hacksync-ai/",
+    "screenshotUrl": "https://raw.githubusercontent.com/jagetheswaren/hacksync-ai/main/docs/assets/design-frame-desktop.png",
+    "hasReadme": true,
+    "pushedAt": "2026-12-15T11:55:02Z",
+    "priority": 10,
+    "stars": 2
+  },
+  {
+    "slug": "border-safety-alert-system",
+    "name": "Border-Safety-Alert-System",
+    "repoName": "Border-Safety-Alert-System",
+    "description": "AI-Based Universal Border Safety & Alert System — Offline Geo-Fencing, Edge AI (LSTM + Random Forest), Flutter Mobile, FastAPI Backend, Next.js Operations Dashboard",
+    "problem": "AI-Based Universal Border Safety & Alert System — Offline Geo-Fencing, Edge AI (LSTM + Random Forest), Flutter Mobile, FastAPI Backend, Next.js Operations Dashboard",
+    "features": [],
+    "topics": [],
+    "languages": [
+      {
+        "name": "Dart",
+        "bytes": 903167,
+        "percent": 53.7
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 407669,
+        "percent": 24.2
+      },
+      {
+        "name": "Python",
+        "bytes": 158772,
+        "percent": 9.4
+      },
+      {
+        "name": "HTML",
+        "bytes": 139922,
+        "percent": 8.3
+      },
+      {
+        "name": "C++",
+        "bytes": 26970,
+        "percent": 1.6
+      },
+      {
+        "name": "CMake",
+        "bytes": 20036,
+        "percent": 1.2
+      },
+      {
+        "name": "PowerShell",
+        "bytes": 8531,
+        "percent": 0.5
+      },
+      {
+        "name": "CSS",
+        "bytes": 3992,
+        "percent": 0.2
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 3760,
+        "percent": 0.2
+      },
+      {
+        "name": "Kotlin",
+        "bytes": 3653,
+        "percent": 0.2
+      },
+      {
+        "name": "Swift",
+        "bytes": 3284,
+        "percent": 0.2
+      },
+      {
+        "name": "C",
+        "bytes": 1488,
+        "percent": 0.1
+      },
+      {
+        "name": "Mako",
+        "bytes": 541,
+        "percent": 0
+      },
+      {
+        "name": "Batchfile",
+        "bytes": 160,
+        "percent": 0
+      },
+      {
+        "name": "Objective-C",
+        "bytes": 38,
+        "percent": 0
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/Border-Safety-Alert-System",
+    "hasReadme": true,
+    "pushedAt": "2026-10-31T08:39:07Z",
+    "priority": 11,
+    "stars": 1
+  },
+  {
+    "slug": "tidewatch",
+    "name": "TideWatch",
+    "repoName": "TideWatch",
+    "description": "TideWatch: God Simulation — Rescue Squad. 3D browser beach-rescue game & god simulator with optional webcam motion, mobile QR controller, Socket.IO, AI director, and optional ESP32 hardware.",
+    "problem": "Live Demo (Standalone 3D Web Game): https://jagetheswaren. github. io/TideWatch/ Your body is the controller.  Your phone is the control tower.",
+    "features": [
+      "Optional ESP32 Hardware — HardwareAdapter defaults to SoftwareAdapter. The full game runs without any external hardware attached."
+    ],
+    "topics": [
+      "ai-director",
+      "beach-safety",
+      "esp32",
+      "game-development",
+      "god-simulation",
+      "mobile-controller",
+      "react",
+      "socketio",
+      "threejs",
+      "typescript"
+    ],
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 95233,
+        "percent": 79.5
+      },
+      {
+        "name": "HTML",
+        "bytes": 9263,
+        "percent": 7.7
+      },
+      {
+        "name": "CSS",
+        "bytes": 5965,
+        "percent": 5
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 4376,
+        "percent": 3.7
+      },
+      {
+        "name": "C++",
+        "bytes": 3983,
+        "percent": 3.3
+      },
+      {
+        "name": "PowerShell",
+        "bytes": 761,
+        "percent": 0.6
+      },
+      {
+        "name": "Batchfile",
+        "bytes": 264,
+        "percent": 0.2
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/TideWatch",
+    "liveUrl": "https://jagetheswaren.github.io/TideWatch/",
+    "hasReadme": true,
+    "pushedAt": "2026-12-23T04:42:10Z",
+    "priority": 999,
+    "stars": 0
+  },
+  {
+    "slug": "full-stack-internship",
+    "name": "full-stack-internship",
+    "repoName": "full-stack-internship",
+    "description": "Hands-on full-stack learning portfolio with React, Node.js, MongoDB, PulseWorks AI, and Gemini + Pinecone RAG projects.",
+    "problem": "This repository documents an ongoing full-stack internship learning journey through practical projects and incremental development.  Browse the day folders for the code and notes associated with each topic.  Repository: github.",
+    "features": [],
+    "topics": [
+      "express",
+      "full-stack-development",
+      "gemini",
+      "generative-ai",
+      "internship",
+      "mongodb",
+      "nodejs",
+      "pinecone",
+      "rag",
+      "react"
+    ],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 451100,
+        "percent": 92.6
+      },
+      {
+        "name": "CSS",
+        "bytes": 30616,
+        "percent": 6.3
+      },
+      {
+        "name": "HTML",
+        "bytes": 4710,
+        "percent": 1
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 588,
+        "percent": 0.1
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/full-stack-internship",
+    "liveUrl": "https://jagetheswaren.github.io/full-stack-internship/",
+    "hasReadme": true,
+    "pushedAt": "2026-12-11T09:47:22Z",
+    "priority": 999,
+    "stars": 2
+  },
+  {
+    "slug": "jagetheswaren",
+    "name": "Jagetheswaren",
+    "repoName": "Jagetheswaren",
+    "description": "",
+    "problem": "I build AI-powered applications, intelligent developer tools, local AI systems, full-stack products, robotics concepts, and interactive 3D experiences.  AI &amp; Data Science Developer 📍 Pollachi, Tamil Nadu, India B. Tech AI &amp; Data Science — Sri Eshwar College of Engineering Diploma in CSE — P. A.",
+    "features": [],
+    "topics": [],
+    "languages": [],
+    "githubUrl": "https://github.com/jagetheswaren/Jagetheswaren",
+    "screenshotUrl": "https://opengraph.githubassets.com/1/jagetheswaren/springbootapp",
+    "hasReadme": true,
+    "pushedAt": "2026-12-10T04:51:46Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "livemorph-ai",
+    "name": "livemorph-ai",
+    "repoName": "livemorph-ai",
+    "description": "Real-time virtual garment try-on widget and generative video platform powered by WebRTC and Decart SDK.",
+    "problem": "LiveMorph lets shoppers and creators open their camera, try on dresses, tops, jackets, or eyewear live in the browser, compare before/after feeds, record clips, and embed the try-on experience into any storefront with a single tag.",
+    "features": [],
+    "topics": [],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 678145,
+        "percent": 66.4
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 341633,
+        "percent": 33.4
+      },
+      {
+        "name": "CSS",
+        "bytes": 1243,
+        "percent": 0.1
+      },
+      {
+        "name": "HTML",
+        "bytes": 438,
+        "percent": 0
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/livemorph-ai",
+    "hasReadme": true,
+    "pushedAt": "2026-12-03T06:34:57Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "transform2shape",
+    "name": "transform2shape",
+    "repoName": "transform2shape",
+    "description": "Photo to Print Studio: single-image 3D model generation with Photo Coach, TripoSR, Mesh Doctor, and Three.js viewer",
+    "problem": "Transform2Shape turns a single object photograph into a cleaned, real-size 3D mesh (GLB, OBJ, STL) ready to inspect in the browser or slice for 3D printing.  It combines a 4-stage pipeline (Photo Coach - Generate - Mesh Doctor - Output) on FastAPI with a Digital Turntable Studio frontend in React and Three. js.",
+    "features": [],
+    "topics": [
+      "3d-printing",
+      "3d-reconstruction",
+      "computer-vision",
+      "fastapi",
+      "react-three-fiber",
+      "threejs",
+      "triposr"
+    ],
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 115210,
+        "percent": 50.3
+      },
+      {
+        "name": "Python",
+        "bytes": 97292,
+        "percent": 42.5
+      },
+      {
+        "name": "CSS",
+        "bytes": 13556,
+        "percent": 5.9
+      },
+      {
+        "name": "HTML",
+        "bytes": 1800,
+        "percent": 0.8
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 1328,
+        "percent": 0.6
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/transform2shape",
+    "screenshotUrl": "https://raw.githubusercontent.com/jagetheswaren/transform2shape/main/docs/screenshots/chair_3d.png",
+    "hasReadme": true,
+    "pushedAt": "2026-11-28T10:05:32Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "resume",
+    "name": "Resume",
+    "repoName": "Resume",
+    "description": "",
+    "problem": "",
+    "features": [],
+    "topics": [],
+    "languages": [
+      {
+        "name": "HTML",
+        "bytes": 6440,
+        "percent": 71.3
+      },
+      {
+        "name": "CSS",
+        "bytes": 2592,
+        "percent": 28.7
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/Resume",
+    "hasReadme": false,
+    "pushedAt": "2026-11-24T14:19:55Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "ai-code-review-assistant",
+    "name": "AI-Code-Review-Assistant",
+    "repoName": "AI-Code-Review-Assistant",
+    "description": "AI-powered code review tool with security analysis (Bandit), code smell detection (Pylint/astroid), complexity metrics (Radon), and AI explanations (Ollama) — with GitHub PR webhook integration and a React dashboard.",
+    "problem": "AI-Powered Intelligent Code Review & Secure Pull Request Analysis Platform A modern full-stack developer intelligence platform combining Static Code Analysis, Machine Learning Severity Classification, and Multi-Provider Generative AI (Groq with Ollama fallback) to audit Python source code and automate GitHub pull request reviews.",
+    "features": [
+      "Smell & Quality (Pylint / Astroid): Unused imports, missing docstrings, bad naming conventions, low comment density.",
+      "Complexity Diagnostics (Radon): Cyclomatic Complexity (CC) grading, Maintainability Index (MI), and Halstead metrics.",
+      "Scikit-learn Random Forest model trained on leakage-free v2 feature vectors (hasfixsuggestion, normalized metrics).",
+      "Predicts confidence scores and calibrated severity labels (critical, high, medium, low, info).",
+      "Primary: Ultra-fast Groq API (openai/gpt-oss-120b or Llama 3.3).",
+      "Local Fallback: Ollama (qwen2.5-coder:7b).",
+      "Offline Safety Net: Automated static rule-based review so scans never fail even without an active internet connection.",
+      "Personal Access Token (PAT) and OAuth 2.0 connection."
+    ],
+    "topics": [
+      "ai",
+      "bandit",
+      "ci-cd",
+      "code-review",
+      "docker",
+      "flask",
+      "mongodb",
+      "ollama",
+      "pylint",
+      "python",
+      "radon",
+      "react",
+      "security",
+      "static-analysis"
+    ],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 493005,
+        "percent": 52.6
+      },
+      {
+        "name": "Python",
+        "bytes": 324491,
+        "percent": 34.6
+      },
+      {
+        "name": "HTML",
+        "bytes": 37890,
+        "percent": 4
+      },
+      {
+        "name": "CSS",
+        "bytes": 36159,
+        "percent": 3.9
+      },
+      {
+        "name": "Shell",
+        "bytes": 17439,
+        "percent": 1.9
+      },
+      {
+        "name": "PowerShell",
+        "bytes": 16923,
+        "percent": 1.8
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 10108,
+        "percent": 1.1
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 1828,
+        "percent": 0.2
+      },
+      {
+        "name": "Procfile",
+        "bytes": 48,
+        "percent": 0
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/AI-Code-Review-Assistant",
+    "screenshotUrl": "https://raw.githubusercontent.com/jagetheswaren/AI-Code-Review-Assistant/main/docs/screenshots/dashboard_screen.png",
+    "hasReadme": true,
+    "pushedAt": "2026-10-11T16:10:52Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "springbootapp",
+    "name": "springbootapp",
+    "repoName": "springbootapp",
+    "description": "",
+    "problem": "A Project LEAP Spring Boot application for managing tasks through both a responsive Thymeleaf web interface and a REST API.  It demonstrates controller-to-service-to-repository architecture with JPA/Hibernate and MySQL.",
+    "features": [
+      "Create, view, update, and delete tasks",
+      "Status workflow: PENDING, INPROGRESS, COMPLETED",
+      "Thymeleaf dashboard, task list, add, and edit pages",
+      "REST CRUD API at /api/tasks",
+      "Validation and structured JSON errors",
+      "JUnit, Spring Boot Test, MockMvc, and H2 test profile"
+    ],
+    "topics": [],
+    "languages": [
+      {
+        "name": "HTML",
+        "bytes": 36453,
+        "percent": 56.4
+      },
+      {
+        "name": "Java",
+        "bytes": 27680,
+        "percent": 42.8
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 524,
+        "percent": 0.8
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/springbootapp",
+    "hasReadme": true,
+    "pushedAt": "2026-09-17T10:32:04Z",
+    "priority": 999,
+    "stars": 1
+  },
+  {
+    "slug": "online-event-ai",
+    "name": "Online-Event-AI",
+    "repoName": "Online-Event-AI",
+    "description": "The EventAI platform is designed to simplify the entire event planning process by integrating AI-driven suggestions, budget estimation, vendor management, booking systems, and AI-based room transformation. ",
+    "problem": "The EventAI platform is designed to simplify the entire event planning process by integrating AI-driven suggestions, budget estimation, vendor management, booking systems, and AI-based room transformation.",
+    "features": [
+      "Build command: npx expo export --platform web --output-dir web-build",
+      "Publish folder: web-build",
+      "Live site: https://jagetheswaren.github.io/Online-Event-AI/"
+    ],
+    "topics": [],
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 532526,
+        "percent": 90.4
+      },
+      {
+        "name": "Dart",
+        "bytes": 39211,
+        "percent": 6.7
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 15861,
+        "percent": 2.7
+      },
+      {
+        "name": "PLpgSQL",
+        "bytes": 1275,
+        "percent": 0.2
+      }
+    ],
+    "githubUrl": "https://github.com/jagetheswaren/Online-Event-AI",
+    "hasReadme": true,
+    "pushedAt": "2026-06-12T16:40:59Z",
+    "priority": 999,
+    "stars": 1
+  }
+]

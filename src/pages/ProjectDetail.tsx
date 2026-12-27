@@ -1,33 +1,497 @@
-import { Link, useParams } from 'react-router-dom';
-import { projects } from '@/data/projects';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { getNextProject, getProjectBySlug } from '@/data/projects';
+import { useAudio } from '@/hooks/useAudio';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { createSeededRandom } from '@/utils/seededRandom';
+import { LaptopFrame } from '@/components/LaptopFrame';
+import { StickyNote } from '@/components/StickyNote';
+import { Sticker } from '@/components/Sticker';
+import { KeyCap } from '@/components/KeyCap';
+import { PaperStrip } from '@/components/PaperStrip';
+
+/** Maps real GitHub languages/topics to local Simple Icons / Devicon SVGs. */
+const TECH_ICON_MAP: Record<string, string> = {
+  python: '/icons/python-color.svg',
+  javascript: '/icons/javascript-color.svg',
+  typescript: '/icons/typescript-color.svg',
+  react: '/icons/react-color.svg',
+  nodejs: '/icons/nodejs-color.svg',
+  'node.js': '/icons/nodejs-color.svg',
+  docker: '/icons/docker-color.svg',
+  dockerfile: '/icons/docker-color.svg',
+  postgresql: '/icons/postgresql-color.svg',
+  git: '/icons/git-color.svg',
+  threejs: '/icons/threejs-color.svg',
+  fastapi: '/icons/fastapi-color.svg',
+  pytorch: '/icons/pytorch-color.svg',
+  tailwindcss: '/icons/tailwindcss.svg',
+  vite: '/icons/vite.svg',
+};
+
+const LANG_COLORS = [
+  '#1F4FD8',
+  '#C86D2D',
+  '#3F6E5C',
+  '#D1493F',
+  '#6B4C9A',
+  '#1D6F8A',
+  '#7A7A86',
+];
 
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const project = projects.find((item) => item.slug === slug);
+  const navigate = useNavigate();
+  const project = getProjectBySlug(slug);
+  const nextProject = getNextProject(slug);
+
+  const pageRef = useRef<HTMLElement | null>(null);
+  const stampRef = useRef<HTMLDivElement | null>(null);
+  const laptopWrapRef = useRef<HTMLDivElement | null>(null);
+  const screenshotRef = useRef<HTMLImageElement | null>(null);
+  const problemRef = useRef<HTMLDivElement | null>(null);
+  const featuresRef = useRef<HTMLDivElement | null>(null);
+  const featureLineRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const stickerRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const reducedMotion = useReducedMotion();
+  const { play } = useAudio();
+  const playRef = useRef(play);
+  playRef.current = play;
+
+  // Reset image fallback and scroll position when navigating between projects
+  useEffect(() => {
+    setImgFailed(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [slug]);
+
+  const techStickers = useMemo(() => {
+    if (!project) return [];
+    const rand = createSeededRandom(slug?.length ? slug.length * 913 : 101);
+    const seen = new Set<string>();
+    const items: Array<{ label: string; icon?: string; tilt: number }> = [];
+
+    const add = (label: string) => {
+      const key = label.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      items.push({
+        label,
+        icon: TECH_ICON_MAP[key],
+        tilt: Number(((rand() - 0.5) * 9).toFixed(1)),
+      });
+    };
+
+    project.languages.slice(0, 5).forEach((l) => add(l.name));
+    project.topics.slice(0, 10).forEach((t) => add(t));
+    return items.slice(0, 12);
+  }, [project, slug]);
+
+  useGSAP(
+    () => {
+      const root = pageRef.current;
+      if (!root || !project) return;
+
+      if (reducedMotion) return;
+
+      // 1. Title ink stamp fall + 2-frame shake + stamp sound on mount
+      if (stampRef.current) {
+        const tlStamp = gsap.timeline();
+        tlStamp.fromTo(
+          stampRef.current,
+          { scale: 1.25, opacity: 0, rotation: -4 },
+          {
+            scale: 1,
+            opacity: 1,
+            rotation: -1.5,
+            duration: 0.34,
+            ease: 'power3.in',
+            onComplete: () => {
+              playRef.current('stamp');
+            },
+          },
+        );
+        // Subtle 2-frame ink impact micro-shake
+        tlStamp.to(stampRef.current, { x: -3, y: 2, duration: 0.032, ease: 'none' });
+        tlStamp.to(stampRef.current, { x: 2, y: -1, duration: 0.032, ease: 'none' });
+        tlStamp.to(stampRef.current, { x: 0, y: 0, duration: 0.05, ease: 'power2.out' });
+      }
+
+      // 2. Laptop cover screenshot scrolls slowly inside overflow-hidden mask tied to scrub
+      if (screenshotRef.current && laptopWrapRef.current) {
+        gsap.fromTo(
+          screenshotRef.current,
+          { yPercent: 0 },
+          {
+            yPercent: -24,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: laptopWrapRef.current,
+              start: 'top 75%',
+              end: 'bottom 15%',
+              scrub: 1,
+            },
+          },
+        );
+      }
+
+      // 3. Yellow sticky note peels in from the right edge (-2deg tilt)
+      if (problemRef.current) {
+        gsap.fromTo(
+          problemRef.current,
+          { x: 96, rotation: 5, opacity: 0 },
+          {
+            x: 0,
+            rotation: -2,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: problemRef.current,
+              start: 'top 84%',
+              once: true,
+              onEnter: () => playRef.current('peel'),
+            },
+          },
+        );
+      }
+
+      // 4. Second sticky note + mask-wipe reveal per feature line
+      if (featuresRef.current) {
+        gsap.fromTo(
+          featuresRef.current,
+          { y: 40, rotation: -3, opacity: 0 },
+          {
+            y: 0,
+            rotation: 1.5,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: featuresRef.current,
+              start: 'top 85%',
+              once: true,
+            },
+          },
+        );
+
+        featureLineRefs.current.forEach((line, idx) => {
+          if (!line) return;
+          gsap.fromTo(
+            line,
+            { clipPath: 'inset(0 100% 0 0)', opacity: 0.2 },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              opacity: 1,
+              duration: 0.45,
+              delay: idx * 0.07,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: featuresRef.current,
+                start: 'top 78%',
+                once: true,
+              },
+            },
+          );
+        });
+      }
+
+      // 5. Software stickers land one by one with plastic bounce
+      if (stickerRefs.current.length > 0) {
+        gsap.fromTo(
+          stickerRefs.current.filter(Boolean),
+          { scale: 0.55, y: -20, opacity: 0 },
+          {
+            scale: 1,
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.06,
+            ease: 'back.out(1.6)',
+            scrollTrigger: {
+              trigger: stickerRefs.current[0],
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      ScrollTrigger.refresh();
+    },
+    { scope: pageRef, dependencies: [slug, reducedMotion, Boolean(project)] },
+  );
+
+  if (!project) {
+    return (
+      <main className="cutting-mat-surface flex min-h-screen items-center justify-center px-6">
+        <div className="paper-sheet max-w-md -rotate-1 p-10 text-center">
+          <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
+            Folder Missing
+          </p>
+          <h1 className="font-display mt-3 text-3xl font-black text-[var(--color-ink)]">
+            Project not found
+          </h1>
+          <Link
+            to="/"
+            className="font-mono-label mt-6 inline-block border border-[var(--color-ink)] bg-[var(--color-paper-warm)] px-4 py-2 text-[var(--fs-xs)] text-[var(--color-ink)]"
+          >
+            ← Back to desk
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const showScreenshot = Boolean(project.screenshotUrl) && !imgFailed;
+  const featureItems =
+    project.features.length > 0
+      ? project.features
+      : project.description
+        ? [project.description]
+        : ['Details available in the repository README on GitHub.'];
 
   return (
-    <main className="cutting-mat-surface min-h-screen px-6 py-12 text-[var(--color-paper)]">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          to="/"
-          className="font-mono-label inline-block border border-[var(--color-paper)] bg-[var(--color-ink)] px-3 py-1.5 text-[var(--fs-xs)] text-[var(--color-paper)]"
-        >
-          ← Back to desk
-        </Link>
+    <main
+      ref={pageRef}
+      className="cutting-mat-surface min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
+    >
+      <div className="mx-auto max-w-5xl">
+        {/* Top desk return navigation */}
+        <nav aria-label="Project navigation" className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/"
+            onClick={() => playRef.current('click')}
+            className="font-mono-label inline-flex items-center gap-2 border border-[var(--color-paper)] bg-[var(--color-ink)] px-3.5 py-2 text-[var(--fs-xs)] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-projects)]"
+          >
+            ← Back to desk
+          </Link>
+          <span className="font-mono-label text-[0.68rem] text-[var(--color-paper)]/82">
+            ARCHIVE / {project.repoName}
+          </span>
+        </nav>
 
-        <section className="paper-sheet mt-8 p-8 sm:p-12">
-          <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
-            Project Folder · {slug ?? 'untitled'}
-          </p>
-          <h1 className="font-display mt-3 text-[var(--fs-2xl)] font-black text-[var(--color-ink)]">
-            {project ? project.name : `Project: ${slug ?? 'pending fetch'}`}
-          </h1>
-          <p className="mt-4 max-w-prose text-[var(--fs-base)] text-[var(--color-ink-muted)]">
-            {project
-              ? project.problem
-              : 'Project data will be populated from GitHub in Phase 4 via scripts/fetch-projects.mjs.'}
-          </p>
+        {/* Beat 1: Title Ink Stamp on Paper Strip */}
+        <header className="mt-12 flex flex-col items-start">
+          <div ref={stampRef} style={{ willChange: 'transform, opacity' }}>
+            <PaperStrip className="border border-[var(--color-ink)]/18 px-6 py-5 shadow-[var(--shadow-paper-high)] sm:px-10 sm:py-7">
+              <p className="font-mono-label text-[0.65rem] font-bold text-[var(--accent-projects)]">
+                PROJECT DOSSIER · {project.pushedAt?.slice(0, 10) ?? 'PUBLIC'}
+              </p>
+              <h1 className="font-display mt-2 text-[clamp(2.2rem,6vw,4.6rem)] font-black leading-[0.98] text-[var(--color-ink)]">
+                {project.name}
+              </h1>
+              {project.description && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
+                  {project.description}
+                </p>
+              )}
+            </PaperStrip>
+          </div>
+        </header>
+
+        {/* Beat 2: Laptop Frame Cover with Scrubbed Scrolling Screenshot */}
+        <section ref={laptopWrapRef} aria-label="Project preview" className="mt-14">
+          <LaptopFrame className="mx-auto max-w-4xl rounded-md">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-paper-warm)]">
+              {showScreenshot ? (
+                <img
+                  ref={screenshotRef}
+                  src={project.screenshotUrl}
+                  alt={`${project.name} interface screenshot`}
+                  onError={() => setImgFailed(true)}
+                  className="block h-[135%] w-full object-cover object-top"
+                  style={{ willChange: 'transform' }}
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col justify-between bg-[var(--color-paper)] p-10 sm:p-14">
+                  <span className="font-mono-label text-[var(--fs-xs)] text-[var(--accent-projects)]">
+                    {project.repoName}
+                  </span>
+                  <p className="font-display text-[clamp(2rem,5vw,3.6rem)] font-black leading-[1.02] text-[var(--color-ink)]">
+                    {project.name}
+                  </p>
+                  <p className="font-mono-label text-[0.65rem] text-[var(--color-ink-subtle)]">
+                    No README screenshot · Source code &amp; docs on GitHub
+                  </p>
+                </div>
+              )}
+            </div>
+          </LaptopFrame>
         </section>
+
+        {/* Beats 3 & 4: Two contrasting Sticky Notes on the desk */}
+        <section
+          aria-label="Project problem and features"
+          className="mt-16 grid gap-10 md:grid-cols-12 md:items-start"
+        >
+          {/* Beat 3: Yellow Sticky Note — What problem this solves */}
+          <div ref={problemRef} className="md:col-span-5" style={{ willChange: 'transform, opacity' }}>
+            <div
+              aria-hidden="true"
+              className="mx-auto -mb-3 h-6 w-20 rotate-2 bg-[var(--color-tape)] shadow-[0_2px_4px_rgba(11,11,15,0.16)]"
+            />
+            <StickyNote tone="yellow" className="p-7 shadow-[var(--shadow-paper-high)]">
+              <p className="font-mono-label text-[0.65rem] font-bold text-[var(--color-ink)]/70">
+                What problem this solves
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink)]/90 sm:text-[0.95rem]">
+                {project.problem || project.description || 'Built and documented directly in the repository README.'}
+              </p>
+            </StickyNote>
+          </div>
+
+          {/* Beat 4: Mint Sticky Note — Real feature list with mask wipes */}
+          <div ref={featuresRef} className="md:col-span-7" style={{ willChange: 'transform, opacity' }}>
+            <div
+              aria-hidden="true"
+              className="mx-auto -mb-3 h-6 w-24 -rotate-1 bg-[var(--color-tape)] shadow-[0_2px_4px_rgba(11,11,15,0.16)]"
+            />
+            <StickyNote tone="mint" className="p-7 shadow-[var(--shadow-paper-high)]">
+              <p className="font-mono-label text-[0.65rem] font-bold text-[var(--color-ink)]/70">
+                Features from README
+              </p>
+              <ul className="mt-4 space-y-2.5">
+                {featureItems.map((feat, idx) => (
+                  <li
+                    key={`${idx}-${feat.slice(0, 16)}`}
+                    ref={(el) => {
+                      featureLineRefs.current[idx] = el;
+                    }}
+                    className="flex items-start gap-2.5 text-sm leading-snug text-[var(--color-ink)]"
+                    style={{ willChange: 'clip-path, opacity' }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[var(--color-ink)]"
+                    />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </StickyNote>
+          </div>
+        </section>
+
+        {/* Beat 5: Tech Stack Die-Cut Stickers + Exact GitHub Language Shares */}
+        <section aria-label="Tech stack and language breakdown" className="mt-16">
+          <div className="paper-sheet rounded-sm p-7 shadow-[var(--shadow-paper-high)] sm:p-9">
+            <p className="font-mono-label text-[0.68rem] font-bold text-[var(--color-ink-subtle)]">
+              Tech Stack &amp; Topics
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {techStickers.map((item, idx) => (
+                <div
+                  key={item.label}
+                  ref={(el) => {
+                    stickerRefs.current[idx] = el;
+                  }}
+                  style={{
+                    transform: `rotate(${item.tilt}deg)`,
+                    willChange: 'transform, opacity',
+                  }}
+                >
+                  <Sticker className="rounded-sm px-3 py-1.5">
+                    {item.icon && (
+                      <img
+                        src={item.icon}
+                        alt=""
+                        width={18}
+                        height={18}
+                        className="h-[18px] w-[18px] shrink-0"
+                      />
+                    )}
+                    <span className="font-mono-label text-[0.64rem] font-semibold text-[var(--color-ink)]">
+                      {item.label}
+                    </span>
+                  </Sticker>
+                </div>
+              ))}
+            </div>
+
+            {project.languages.length > 0 && (
+              <div className="mt-8 border-t border-[var(--color-ink)]/14 pt-6">
+                <p className="font-mono-label text-[0.65rem] font-bold text-[var(--color-ink-subtle)]">
+                  Language Share (GitHub Languages API)
+                </p>
+                {/* Stacked bar */}
+                <div className="mt-3 flex h-4 w-full overflow-hidden border border-[var(--color-ink)]/20 bg-[var(--color-paper-warm)]">
+                  {project.languages.map((lang, idx) => (
+                    <div
+                      key={lang.name}
+                      style={{
+                        width: `${Math.max(lang.percent, 0.4)}%`,
+                        backgroundColor: LANG_COLORS[idx % LANG_COLORS.length],
+                      }}
+                      title={`${lang.name}: ${lang.percent}%`}
+                    />
+                  ))}
+                </div>
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                  {project.languages.map((lang, idx) => (
+                    <li key={lang.name} className="flex items-center gap-2 text-xs">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-2.5 w-2.5"
+                        style={{ backgroundColor: LANG_COLORS[idx % LANG_COLORS.length] }}
+                      />
+                      <span className="font-medium text-[var(--color-ink)]">{lang.name}</span>
+                      <span className="font-mono text-[0.7rem] text-[var(--color-ink-muted)]">
+                        {lang.percent}%
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Beat 6: Keycap Links (GitHub + Live when available) */}
+        <section aria-label="Project links" className="mt-12 flex flex-wrap items-center gap-4">
+          <KeyCap
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onPress={() => playRef.current('click')}
+            className="gap-2 px-6 py-3 text-sm"
+          >
+            <img src="/icons/github.svg" alt="" width={16} height={16} className="h-4 w-4" />
+            GitHub
+          </KeyCap>
+          {project.liveUrl && (
+            <KeyCap
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onPress={() => playRef.current('click')}
+              className="gap-2 bg-[var(--accent-projects)] px-6 py-3 text-sm text-[#fbfaf7]"
+            >
+              Live Demo ↗
+            </KeyCap>
+          )}
+        </section>
+
+        {/* Beat 7: Next Project Folder Tab at bottom edge */}
+        {nextProject && nextProject.slug !== project.slug && (
+          <footer className="mt-20 flex justify-end border-t border-[var(--color-paper)]/25 pt-10">
+            <button
+              type="button"
+              onClick={() => {
+                playRef.current('rustle');
+                navigate(`/projects/${nextProject.slug}`);
+              }}
+              className="font-mono-label cursor-pointer rounded-t-md border border-[var(--color-ink)]/40 bg-[var(--color-manila)] px-6 py-3.5 text-xs font-bold text-[#0b0b0f] shadow-[var(--shadow-paper-mid)] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-projects)]"
+            >
+              Next, {nextProject.name} →
+            </button>
+          </footer>
+        )}
       </div>
     </main>
   );

@@ -1,3 +1,5 @@
+import generated from './projects.generated.json';
+
 export interface ProjectLanguageShare {
   name: string;
   bytes: number;
@@ -16,13 +18,67 @@ export interface ProjectItem {
   githubUrl: string;
   liveUrl?: string;
   screenshotUrl?: string;
+  hasReadme?: boolean;
+  pushedAt?: string;
+  stars?: number;
   hidden?: boolean;
   order?: number;
 }
 
 /**
- * Hand-edited project registry. Populated from scripts/fetch-projects.mjs
- * (src/data/projects.generated.json) in Phase 4.
- * Never invent projects, metrics, or screenshots.
+ * Hand-edited overrides — edit here to reorder, rename, add screenshots,
+ * refine descriptions, or hide non-project repos without touching components.
  */
-export const projects: ProjectItem[] = [];
+const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
+  // Meta / non-project repos hidden from the folder stack by default
+  jagetheswaren: { hidden: true },
+  resume: { hidden: true },
+
+  // Phase 4 flagship showcase placed first so it sits on top of the folder stack
+  'ai-code-review-assistant': {
+    name: 'IntelliReview AI',
+    order: 0,
+  },
+  'pulseworks-ai': { order: 1 },
+  'nexora-ops': { order: 2 },
+  'vel-studio-web': { order: 3 },
+  bloodbank: { order: 4 },
+  playforge: { order: 5 },
+  'lunar-habitat-environmental-control': { order: 6 },
+  neurocore: { order: 7 },
+  transform2shape: { order: 8 },
+  'hacksync-ai': { order: 9 },
+  'border-safety-alert-system': { order: 10 },
+  tidewatch: { order: 11 },
+  'livemorph-ai': { order: 12 },
+  popai: { order: 13 },
+  'online-event-ai': { order: 14 },
+  'full-stack-internship': { order: 15 },
+  springbootapp: { order: 16 },
+};
+
+const rawItems = generated as ProjectItem[];
+
+export const allProjects: ProjectItem[] = rawItems.map((item) => ({
+  ...item,
+  ...(OVERRIDES[item.slug] ?? {}),
+}));
+
+/**
+ * Visible, ordered project list rendered in Scene 4 (ProjectsStack) and Next-Project navigation.
+ */
+export const projects: ProjectItem[] = allProjects
+  .filter((item) => !item.hidden)
+  .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+export function getProjectBySlug(slug: string | undefined): ProjectItem | undefined {
+  if (!slug) return undefined;
+  return allProjects.find((p) => p.slug === slug);
+}
+
+export function getNextProject(slug: string | undefined): ProjectItem | undefined {
+  if (!slug || projects.length === 0) return undefined;
+  const idx = projects.findIndex((p) => p.slug === slug);
+  if (idx === -1) return projects[0];
+  return projects[(idx + 1) % projects.length];
+}
