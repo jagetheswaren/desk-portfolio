@@ -144,11 +144,11 @@ export function ScannerScene() {
       ref={sectionRef}
       id="scene-scanner"
       aria-label="Flatbed resume scanner"
-      className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-5 py-20 md:h-screen md:py-12"
+      className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-5 py-20 md:h-screen md:items-start md:pt-20 md:pb-8"
     >
       <div className="flex w-full max-w-3xl flex-col items-center">
         {/* Quiet top label + direct download bypass for recruiters */}
-        <div className="mb-5 flex w-full flex-wrap items-end justify-between gap-3 px-1">
+        <div className="mb-3.5 flex w-full flex-wrap items-end justify-between gap-3 px-1">
           <div>
             <p
               className="font-mono-label text-[length:var(--fs-xs)] font-bold"
@@ -207,7 +207,7 @@ export function ScannerScene() {
             {/* Resume A4 preview sheet revealed by clip-path trailing the light bar */}
             <div
               ref={resumeMaskRef}
-              className="paper-sheet relative z-[2] mx-auto w-full max-w-[560px] p-6 text-[var(--color-ink)] sm:p-8"
+              className="paper-sheet relative z-[2] mx-auto w-full max-w-[560px] p-5 text-[var(--color-ink)] sm:px-7 sm:py-5"
               style={{ willChange: 'clip-path' }}
             >
               <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-[var(--color-ink)] pb-3">

@@ -239,7 +239,7 @@ export function ProjectsStackScene() {
       }}
     >
       {/* Top quiet header + Featured quick-jump strip for instant recruiter access */}
-      <div className="relative z-[25] flex flex-col gap-3 px-6 pt-16 sm:px-12 md:flex-row md:items-end md:justify-between md:pt-14">
+      <div className="relative z-[25] flex flex-col gap-3 px-6 pt-16 sm:px-12 md:flex-row md:items-end md:justify-between md:pt-20">
         <div className="max-w-[74%] md:max-w-none">
           <p
             className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/85"
