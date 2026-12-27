@@ -41,10 +41,10 @@ export function LoaderScene() {
     };
     tickType(1);
 
-    // Wait for fonts + critical hero texture, capped at 750ms so LCP stays snappy
+    // Wait for fonts, capped tight so typewriter reads cleanly without delaying LCP
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    const minDisplay = new Promise<void>((r) => window.setTimeout(r, 480));
-    const maxCap = new Promise<void>((r) => window.setTimeout(r, 850));
+    const minDisplay = new Promise<void>((r) => window.setTimeout(r, 280));
+    const maxCap = new Promise<void>((r) => window.setTimeout(r, 620));
 
     Promise.race([Promise.all([fontsReady, minDisplay]), maxCap]).then(() => {
       if (cancelled) return;

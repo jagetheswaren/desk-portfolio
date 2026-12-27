@@ -11,7 +11,7 @@ export function SoundToggle() {
       type="button"
       onClick={toggleMute}
       aria-pressed={!muted}
-      aria-label={muted ? 'Unmute desk sound effects' : 'Mute desk sound effects'}
+      aria-label={muted ? 'Sound: Off, unmute desk effects' : 'Sound: On, mute desk effects'}
       className="font-mono-label fixed right-5 top-5 z-[var(--z-hud)] inline-flex cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[length:var(--fs-xs)] font-medium text-[var(--color-ink)] shadow-[var(--shadow-paper-low)] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-about)] focus-visible:outline-offset-2"
     >
       <svg

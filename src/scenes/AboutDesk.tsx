@@ -170,24 +170,47 @@ export function AboutDeskScene() {
     setCardFlipped((prev) => !prev);
   }, []);
 
-  // Lazy-mount 3D canvases when Scene 3 is within ~2 viewports
+  // Lazy-mount 3D canvases only AFTER first scroll intent (or when Scene 3 scrolls near viewport),
+  // keeping initial load TBT near 0ms and Three.js/Rapier WASM completely off the critical path.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setMount3D(true);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setMount3D(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '180% 0px 180% 0px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+
+    let io: IntersectionObserver | null = null;
+    const startObserving = () => {
+      if (io) return;
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            setMount3D(true);
+            io?.disconnect();
+          }
+        },
+        { rootMargin: '120% 0px 120% 0px' },
+      );
+      io.observe(el);
+    };
+
+    // If user lands already scrolled down (e.g. anchor/back-navigation), mount immediately
+    if (window.scrollY > 120) {
+      startObserving();
+      return () => io?.disconnect();
+    }
+
+    const onFirstScroll = () => {
+      if (window.scrollY > 80) {
+        startObserving();
+        window.removeEventListener('scroll', onFirstScroll);
+      }
+    };
+    window.addEventListener('scroll', onFirstScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onFirstScroll);
+      io?.disconnect();
+    };
   }, []);
 
   useGSAP(
@@ -572,8 +595,8 @@ export function AboutDeskScene() {
           </StickyNote>
         </div>
 
-        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers on one crisp row down to 1280px */}
-        <div className="absolute bottom-[7%] left-[30%] z-[22] max-w-[50%]">
+        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers on one crisp row clear of keyboard */}
+        <div className="absolute bottom-[7%] left-[25%] z-[22] max-w-[49%]">
           <div ref={stackLabelRef} className="mb-3.5" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="font-mono-label px-3 py-1 text-[0.68rem] font-bold text-[var(--color-ink)]">
               THE STACK
