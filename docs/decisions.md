@@ -74,3 +74,11 @@
    - Removed overriding `aria-label` prefix mismatch on Scene 4 folder buttons so accessible names match visible folder text.
    - Widened Scene 3 sticker strip so all 6 stickers sit cleanly on one row down to `1280px`.
 3. **Browser matrix note**: Verified in Chrome at `1280×720` and `390×844` (zero horizontal overflow, 0 console errors). Firefox is not installed locally on this machine — noted for manual cross-browser check.
+
+## Portfolio V2 Refinement (Review Feedback)
+
+1. **Quiet `SectionNav` + Hero actions**: Added a compact archival top-left section nav (`About · Projects · Timeline · Resume · Contact`) via Lenis smooth scrolling, a grounded 1-line engineering statement in the hero, and restrained `Explore Projects →` / `Resume ↓` buttons on the lower accent band.
+2. **About focus areas & honest X guard**: Added a concise `AI Engineering · Full-Stack Systems · 3D Web · Developer Tooling` line inside the dossier sheet, and guarded unconfigured `X` links on both the 3D ID card back and mobile ID card back so nothing navigates to a generic homepage.
+3. **3-tier project hierarchy (`src/data/projects.ts`)**: Classified all 17 visible repos into **Featured (4)**: `PLAYFORGE`, `NEUROCORE`, `TideWatch`, `HackSync AI`; **Engineering (5)**: `IntelliReview AI`, `Border Safety Alert System`, `Nexora Ops`, `Transform2Shape`, `PulseWorks AI`; and **Archive (8)**. Added tier badges, `Updated YYYY-MM` / `LIVE` markers, and a one-click Featured quick-jump strip above the folder stack.
+4. **Case study metadata ledger (`ProjectDetail.tsx`)**: Added real GitHub API metadata (`Tier`, `Primary Language`, `Status: Public Repository`, `Updated`, `Stars`) below the ink-stamp title.
+5. **Scanner & Contact polish**: Expanded the A4 scanner preview to show the top 6 prioritized repos (4 Featured + 2 Engineering), added `L` paper alignment crop marks and a `Direct PDF ↓` header action, tightened Timeline slip spacing to `50vh`, and added a clear Contact invitation, plain accessible link row, `Desk Edition v2.0`, and `Back to top ↑`.

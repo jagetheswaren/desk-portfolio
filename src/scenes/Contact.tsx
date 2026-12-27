@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { profile, type SocialLink } from '@/data/profile';
 import { useAudio } from '@/hooks/useAudio';
+import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
@@ -22,8 +23,15 @@ const BOTTOM_ROW_BLANKS = ['CTRL', 'OPT', 'SPACE', 'CMD', '←', '↓', '→'];
  */
 export function ContactScene() {
   const { play } = useAudio();
+  const lenis = useLenis();
   const [pressedId, setPressedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const scrollToTop = () => {
+    play('click');
+    if (lenis) lenis.scrollTo(0, { duration: 1.1 });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -68,9 +76,12 @@ export function ContactScene() {
       }}
     >
       {/* Top quiet heading & large clickable email */}
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center pb-14 text-center">
-        <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/65">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center pb-12 text-center">
+        <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/72">
           07 · Contact
+        </p>
+        <p className="mt-2 max-w-md text-sm text-[var(--color-paper)]/78">
+          Open to software engineering internships, AI projects, and collaborations.
         </p>
         <button
           type="button"
@@ -78,13 +89,13 @@ export function ContactScene() {
             play('click');
             void copyEmail();
           }}
-          className="font-display mt-4 cursor-pointer whitespace-nowrap text-[clamp(1.22rem,4.5vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
+          className="font-display mt-3 cursor-pointer whitespace-nowrap text-[clamp(1.22rem,4.5vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
           aria-label={`Copy email address ${profile.email}`}
         >
           {profile.email}
         </button>
-        <p className="font-mono-label mt-4 text-[0.65rem] text-[var(--color-paper)]/55">
-          Press any key below to reach out · Email copies to clipboard
+        <p className="font-mono-label mt-3 text-[0.65rem] text-[var(--color-paper)]/65">
+          Press any keycap below · Click email above to copy
         </p>
       </div>
 
@@ -179,12 +190,35 @@ export function ContactScene() {
           </div>
         </div>
 
-        {/* Small minimal footer line */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5 text-[var(--color-paper)]/55">
-          <p className="font-mono-label text-[0.62rem]">
-            {profile.name} · {profile.college}
-          </p>
-          <p className="font-mono-label text-[0.62rem]">{profile.location}</p>
+        {/* Plain accessible contact links + back-to-top + Desk Edition version */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[var(--color-paper)]/72">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="font-mono-label text-[0.62rem]">
+              {profile.name} · Desk Edition v2.0
+            </p>
+            <div className="hidden items-center gap-3 sm:flex">
+              {profile.socials
+                .filter((s) => s.isConfigured && s.id !== 'email')
+                .map((s) => (
+                  <a
+                    key={`plain-${s.id}`}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono-label text-[0.6rem] underline decoration-white/30 underline-offset-4 hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+                  >
+                    {s.label}
+                  </a>
+                ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="font-mono-label cursor-pointer text-[0.62rem] text-[var(--color-paper)]/82 underline decoration-white/30 underline-offset-4 hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+          >
+            Back to top ↑
+          </button>
         </div>
       </div>
 

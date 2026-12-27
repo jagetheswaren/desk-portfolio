@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { profile } from '@/data/profile';
+import { useLenis } from '@/hooks/useLenis';
 import { generateHorizontalTearPath } from '@/utils/tearPath';
 
 /**
@@ -43,6 +44,14 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
   const yearTagRef = useRef<HTMLSpanElement | null>(null);
 
   const bottomTear = useMemo(() => generateHorizontalTearPath(77112, 108, 1.45), []);
+  const lenis = useLenis();
+
+  const jumpTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { duration: 1.05 });
+    else el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   useImperativeHandle(ref, () => ({
     get letters() {
@@ -162,7 +171,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
       {/* Small side facts — left side (stacked cleanly above portrait shoulders on mobile) */}
       <div
         ref={factsLeftRef}
-        className="absolute left-5 top-[34vh] z-[16] max-w-[44%] sm:left-10 sm:top-[52vh] sm:max-w-[14rem] md:left-[7%] md:top-[56vh]"
+        className="absolute left-5 top-[34vh] z-[16] max-w-[44%] sm:left-10 sm:top-[50vh] sm:max-w-[16rem] md:left-[7%] md:top-[54vh]"
         style={{ willChange: 'transform, opacity' }}
       >
         <p className="font-display text-[clamp(0.95rem,1.8vw,1.35rem)] font-black leading-tight text-[var(--color-ink)]">
@@ -170,6 +179,9 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         </p>
         <p className="font-mono-label mt-1.5 text-[0.65rem] font-medium text-[var(--color-ink)]/82 sm:text-[length:var(--fs-xs)]">
           {profile.heroFactsLeft[1]}
+        </p>
+        <p className="mt-2.5 hidden max-w-[24ch] text-xs leading-relaxed text-[var(--color-ink)]/80 sm:block">
+          Building intelligent software, AI tools, and interactive 3D web experiences.
         </p>
       </div>
 
@@ -219,17 +231,27 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         </div>
       </div>
 
-      {/* Quiet bottom index markers flanking the portrait on the green strip */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 bottom-4 z-[17] hidden items-center justify-between text-[var(--color-ink)]/85 sm:flex sm:inset-x-10"
-      >
-        <span className="font-mono-label text-[0.65rem] font-semibold">
-          01 / DESK EDITION
+      {/* Restrained direct archival actions flanking the portrait on the green strip */}
+      <div className="absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10">
+        <span className="font-mono-label text-[0.64rem] font-semibold">
+          01 / DESK EDITION · V2
         </span>
-        <span className="font-mono-label text-[0.65rem] font-semibold">
-          SCROLL TO OPEN DESK ↓
-        </span>
+        <div className="pointer-events-auto flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => jumpTo('scene-projects')}
+            className="font-mono-label cursor-pointer border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-ink)] shadow-[0_2px_0_var(--color-ink)] transition-transform active:translate-y-[2px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
+          >
+            Explore Projects →
+          </button>
+          <button
+            type="button"
+            onClick={() => jumpTo('scene-scanner')}
+            className="font-mono-label cursor-pointer border border-[var(--color-ink)] bg-[var(--color-ink)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-paper)] transition-transform active:translate-y-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
+          >
+            Resume ↓
+          </button>
+        </div>
       </div>
     </div>
   );

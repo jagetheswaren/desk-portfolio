@@ -514,6 +514,9 @@ export function AboutDeskScene() {
                 >
                   {profile.aboutBody}
                 </p>
+                <p className="font-mono-label mt-2.5 text-[0.58rem] font-semibold tracking-[0.08em] text-[var(--accent-about)]">
+                  AI Engineering · Full-Stack Systems · 3D Web · Developer Tooling
+                </p>
               </div>
 
               <div
@@ -703,7 +706,7 @@ export function AboutDeskScene() {
                 ] as const
               ).map((slot) => {
                 const social = profile.socials.find((s) => s.id === slot.id);
-                if (!social) return null;
+                if (!social || !social.isConfigured) return null;
                 return (
                   <a
                     key={slot.id}

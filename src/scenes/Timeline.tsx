@@ -37,8 +37,8 @@ export function TimelineScene() {
 
       mm.add('(min-width: 768px)', () => {
         const count = experienceEntries.length;
-        // One paper slip per 60% of viewport height
-        const endPct = count * 60;
+        // Compact pinned cadence (50vh per slip) so projects stay the centerpiece
+        const endPct = count * 50;
 
         slipRefs.current.forEach((el, idx) => {
           if (!el) return;

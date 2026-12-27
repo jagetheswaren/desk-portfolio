@@ -294,6 +294,46 @@ export function ProjectDetailPage() {
                   {project.description}
                 </p>
               )}
+
+              {/* Honest Case Study Metadata Ledger (sourced strictly from GitHub API) */}
+              <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-2 border-t border-[var(--color-ink)]/14 pt-4">
+                <div>
+                  <dt className="font-mono-label text-[0.55rem] text-[var(--color-ink-subtle)]">Tier</dt>
+                  <dd className="font-mono-label mt-0.5 text-[0.68rem] font-bold text-[var(--color-ink)]">
+                    {project.tier.toUpperCase()}
+                  </dd>
+                </div>
+                {project.languages[0] && (
+                  <div>
+                    <dt className="font-mono-label text-[0.55rem] text-[var(--color-ink-subtle)]">Primary</dt>
+                    <dd className="font-mono-label mt-0.5 text-[0.68rem] font-bold text-[var(--color-ink)]">
+                      {project.languages[0].name} ({project.languages[0].percent}%)
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="font-mono-label text-[0.55rem] text-[var(--color-ink-subtle)]">Status</dt>
+                  <dd className="font-mono-label mt-0.5 text-[0.68rem] font-bold text-[var(--color-ink)]">
+                    Public Repository
+                  </dd>
+                </div>
+                {project.pushedAt && (
+                  <div>
+                    <dt className="font-mono-label text-[0.55rem] text-[var(--color-ink-subtle)]">Updated</dt>
+                    <dd className="font-mono-label mt-0.5 text-[0.68rem] font-bold text-[var(--color-ink)]">
+                      {project.pushedAt.slice(0, 10)}
+                    </dd>
+                  </div>
+                )}
+                {typeof project.stars === 'number' && (
+                  <div>
+                    <dt className="font-mono-label text-[0.55rem] text-[var(--color-ink-subtle)]">Stars</dt>
+                    <dd className="font-mono-label mt-0.5 text-[0.68rem] font-bold text-[var(--color-ink)]">
+                      {project.stars}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </PaperStrip>
           </div>
         </header>

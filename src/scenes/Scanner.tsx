@@ -137,7 +137,7 @@ export function ScannerScene() {
     { scope: sectionRef, dependencies: [reducedMotion] },
   );
 
-  const featuredProjects = projects.slice(0, 4);
+  const featuredProjects = projects.slice(0, 6);
 
   return (
     <section
@@ -147,8 +147,8 @@ export function ScannerScene() {
       className="cutting-mat-surface relative flex min-h-screen w-full items-center justify-center px-5 py-20 md:h-screen md:py-12"
     >
       <div className="flex w-full max-w-3xl flex-col items-center">
-        {/* Quiet top label */}
-        <div className="mb-5 flex w-full items-end justify-between px-1">
+        {/* Quiet top label + direct download bypass for recruiters */}
+        <div className="mb-5 flex w-full flex-wrap items-end justify-between gap-3 px-1">
           <div>
             <p
               className="font-mono-label text-[length:var(--fs-xs)] font-bold"
@@ -160,9 +160,13 @@ export function ScannerScene() {
               Scan &amp; Download
             </h2>
           </div>
-          <span className="font-mono-label hidden text-[0.64rem] text-[var(--color-paper)]/72 sm:inline-block">
-            Scroll to run scan carriage
-          </span>
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            className="font-mono-label cursor-pointer border border-[var(--color-paper)]/55 bg-[var(--color-ink)]/70 px-3 py-1.5 text-[0.62rem] font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+          >
+            Direct PDF ↓
+          </button>
         </div>
 
         {/* Industrial flatbed scanner body */}
@@ -184,8 +188,12 @@ export function ScannerScene() {
             </span>
           </div>
 
-          {/* Glass platen bed */}
+          {/* Glass platen bed with physical L registration corner crop marks */}
           <div className="relative overflow-hidden border border-[#0b0b0f] bg-[#0f131b] p-3 sm:p-5">
+            <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-4 w-4 border-l-2 border-t-2 border-white/25" />
+            <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r-2 border-t-2 border-white/25" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-white/25" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 border-b-2 border-r-2 border-white/25" />
             {/* Dark interior glass surface visible before light bar passes */}
             <div
               aria-hidden="true"

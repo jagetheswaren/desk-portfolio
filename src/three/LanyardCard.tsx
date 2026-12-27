@@ -574,7 +574,7 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
               >
                 {ICON_SLOTS.map((slot) => {
                   const social = socialById[slot.id];
-                  if (!social) return null;
+                  if (!social || !social.isConfigured) return null;
                   return (
                     <a
                       key={slot.id}

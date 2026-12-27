@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { projects, type ProjectItem } from '@/data/projects';
+import { featuredProjects, projects, type ProjectItem } from '@/data/projects';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createSeededRandom } from '@/utils/seededRandom';
@@ -238,22 +238,38 @@ export function ProjectsStackScene() {
         backgroundSize: '100% 100%, 100% 100%, 60px 60px, 60px 60px',
       }}
     >
-      {/* Top quiet header */}
-      <div className="relative z-[25] flex items-end justify-between px-6 pt-16 sm:px-12 md:pt-10">
-        <div className="max-w-[70%] md:max-w-none">
+      {/* Top quiet header + Featured quick-jump strip for instant recruiter access */}
+      <div className="relative z-[25] flex flex-col gap-3 px-6 pt-16 sm:px-12 md:flex-row md:items-end md:justify-between md:pt-14">
+        <div className="max-w-[74%] md:max-w-none">
           <p
             className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-paper)]/85"
             style={{ color: 'rgba(244, 241, 234, 0.85)' }}
           >
-            04 · Project Archive
+            04 · Project Archive ({projects.length} Public Repos)
           </p>
           <h2 className="font-display mt-1 text-[clamp(1.75rem,3.4vw,2.75rem)] font-black text-[var(--color-paper)]">
             Selected Folders
           </h2>
         </div>
-        <p className="font-mono-label hidden text-[0.65rem] text-[var(--color-paper)]/75 md:block">
-          Scroll to flip · Click folder to open
-        </p>
+
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Featured projects">
+          <span className="font-mono-label mr-1 text-[0.58rem] text-[var(--color-paper)]/72">
+            Featured:
+          </span>
+          {featuredProjects.map((fp) => (
+            <button
+              key={fp.slug}
+              type="button"
+              onClick={() => {
+                playRef.current('click');
+                navigate(`/projects/${fp.slug}`);
+              }}
+              className="font-mono-label cursor-pointer border border-[var(--color-paper)]/35 bg-[var(--color-paper)]/12 px-2.5 py-1 text-[0.6rem] font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+            >
+              {fp.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Desktop pinned folder stack + thin mono index counter */}
@@ -345,12 +361,26 @@ export function ProjectsStackScene() {
                   }}
                   className="relative flex h-full w-full flex-col justify-between rounded-sm border border-[#8e6c40]/65 p-9 shadow-[0_22px_48px_rgba(6,10,24,0.38)]"
                 >
-                  <div className="flex items-start justify-between border-b border-[#0b0b0f]/18 pb-4">
-                    <span className="font-mono-label text-[0.68rem] font-bold text-[#0b0b0f]/75">
-                      FILE {String(idx + 1).padStart(2, '0')} / {totalLabel}
-                    </span>
-                    <span className="font-mono-label text-[0.62rem] text-[#0b0b0f]/60">
-                      {p.hasReadme ? 'README INCLUDED' : 'SOURCE REPO'}
+                  <div className="flex items-start justify-between gap-2 border-b border-[#0b0b0f]/18 pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono-label text-[0.68rem] font-bold text-[#0b0b0f]/80">
+                        FILE {String(idx + 1).padStart(2, '0')} / {totalLabel}
+                      </span>
+                      <span
+                        className={`font-mono-label px-1.5 py-0.5 text-[0.55rem] font-bold ${
+                          p.tier === 'featured'
+                            ? 'bg-[#0b0b0f] text-[#f4f1ea]'
+                            : p.tier === 'engineering'
+                              ? 'border border-[#0b0b0f]/45 bg-[#f4f1ea]/70 text-[#0b0b0f]'
+                              : 'border border-[#0b0b0f]/25 text-[#0b0b0f]/70'
+                        }`}
+                      >
+                        {p.tier.toUpperCase()}
+                      </span>
+                    </div>
+                    <span className="font-mono-label shrink-0 text-[0.6rem] text-[#0b0b0f]/68">
+                      {p.pushedAt ? p.pushedAt.slice(0, 7) : p.hasReadme ? 'README' : 'SOURCE'}
+                      {p.liveUrl ? ' · LIVE' : ''}
                     </span>
                   </div>
 
