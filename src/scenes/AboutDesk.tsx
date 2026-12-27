@@ -142,7 +142,6 @@ export function AboutDeskScene() {
   const stickyRef = useRef<HTMLDivElement | null>(null);
   const stackLabelRef = useRef<HTMLDivElement | null>(null);
   const stickersRef = useRef<Array<HTMLDivElement | null>>([]);
-  const cablePathRef = useRef<SVGPathElement | null>(null);
   const dimOverlayRef = useRef<HTMLDivElement | null>(null);
   const lanyardWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -286,14 +285,7 @@ export function AboutDeskScene() {
           );
         }
 
-        // 0.10 -> 0.25: Cable sways subtly, tape label lands, software stickers peel in one by one
-        if (cablePathRef.current) {
-          tl.to(
-            cablePathRef.current,
-            { attr: { d: 'M 140 620 C 165 655, 225 650, 270 705' }, duration: 0.15, ease: 'sine.inOut' },
-            0.1,
-          );
-        }
+        // 0.10 -> 0.25: Tape label lands, software stickers peel in one by one
         if (stackLabel) {
           tl.to(
             stackLabel,
@@ -405,23 +397,6 @@ export function AboutDeskScene() {
         <CuttingMatRulers />
       </div>
 
-      {/* Subtle curved mouse cable SVG on lower-left desk surface */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 760"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
-      >
-        <path
-          ref={cablePathRef}
-          d="M 140 620 C 175 645, 220 675, 265 710"
-          fill="none"
-          stroke="rgba(18, 22, 34, 0.52)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-      </svg>
-
       {/* Lazy-loaded 3D desk props canvas (headphones, mouse, smartphone, keyboard, pen) */}
       {mount3D && !reducedMotion && (
         <div className="hidden md:block">
@@ -437,7 +412,7 @@ export function AboutDeskScene() {
         <div
           ref={clipboardRef}
           aria-hidden="true"
-          className="absolute left-[31%] top-[10%] h-[72%] w-[44%] rounded-sm border border-[#6e4c2a]/50 shadow-[var(--shadow-paper-high)]"
+          className="absolute left-[31%] top-[9%] h-[73%] w-[44%] rounded-sm border border-[#6e4c2a]/50 shadow-[var(--shadow-paper-high)]"
           style={{
             backgroundColor: '#a87d4f',
             backgroundImage: "url('/textures/paper-kraft-color.jpg')",
@@ -453,7 +428,7 @@ export function AboutDeskScene() {
         {/* Manila Kraft File Folder + hinged 3D cover flap + sliding About sheet */}
         <div
           ref={folderGroupRef}
-          className="absolute left-[33%] top-[13%] h-[62%] w-[42%]"
+          className="absolute left-[33%] top-[11%] h-[66%] w-[42%]"
           style={{ perspective: '1200px', willChange: 'transform, opacity' }}
         >
           {/* Folder back tab */}
@@ -480,7 +455,7 @@ export function AboutDeskScene() {
             {/* White About Sheet sliding out of the opened folder */}
             <article
               ref={aboutSheetRef}
-              className="paper-sheet absolute inset-[5%] z-[2] flex flex-col justify-between p-[6%] shadow-[var(--shadow-paper-mid)]"
+              className="paper-sheet absolute inset-[3.5%] z-[2] flex flex-col justify-between overflow-hidden p-[4.5%] shadow-[var(--shadow-paper-mid)]"
               style={{
                 backgroundImage: `
                   radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.65), transparent 55%),
@@ -496,7 +471,7 @@ export function AboutDeskScene() {
                   ref={(el) => {
                     aboutLinesRef.current[0] = el;
                   }}
-                  className="font-mono-label text-[0.65rem] text-[var(--accent-about)]"
+                  className="font-mono-label text-[0.62rem] text-[var(--accent-about)]"
                 >
                   DOSSIER 01 · ABOUT
                 </p>
@@ -504,7 +479,7 @@ export function AboutDeskScene() {
                   ref={(el) => {
                     aboutLinesRef.current[1] = el;
                   }}
-                  className="font-display mt-2 text-[clamp(1.35rem,2.1vw,1.95rem)] font-black leading-[1.08] text-[var(--color-ink)]"
+                  className="font-display mt-1.5 text-[clamp(1.2rem,1.9vw,1.72rem)] font-black leading-[1.08] text-[var(--color-ink)]"
                 >
                   {profile.aboutHeading}
                 </h2>
@@ -512,7 +487,7 @@ export function AboutDeskScene() {
                   ref={(el) => {
                     aboutLinesRef.current[2] = el;
                   }}
-                  className="mt-3 text-[clamp(0.82rem,1.02vw,0.95rem)] leading-relaxed text-[var(--color-ink-muted)]"
+                  className="mt-2.5 text-[clamp(0.78rem,0.96vw,0.88rem)] leading-relaxed text-[var(--color-ink-muted)]"
                 >
                   {profile.aboutBody}
                 </p>
@@ -522,16 +497,16 @@ export function AboutDeskScene() {
                 ref={(el) => {
                   aboutLinesRef.current[3] = el;
                 }}
-                className="mt-4 border-t border-[var(--color-ink)]/14 pt-3"
+                className="mt-3 border-t border-[var(--color-ink)]/14 pt-2.5"
               >
-                <p className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink-subtle)]">
+                <p className="font-mono-label text-[0.58rem] font-semibold text-[var(--color-ink-subtle)]">
                   Education
                 </p>
-                <ul className="mt-2 space-y-1.5">
+                <ul className="mt-1.5 space-y-1">
                   {experienceEntries.map((item) => (
-                    <li key={item.id} className="flex items-baseline justify-between gap-3 text-[0.78rem]">
+                    <li key={item.id} className="flex items-baseline justify-between gap-3 text-[0.74rem] leading-snug">
                       <span className="font-medium text-[var(--color-ink)]">{item.organization}</span>
-                      <span className="font-mono-label shrink-0 text-[0.58rem] text-[var(--color-ink-subtle)]">
+                      <span className="font-mono-label shrink-0 text-[0.56rem] text-[var(--color-ink-subtle)]">
                         {item.date}
                       </span>
                     </li>
@@ -598,8 +573,8 @@ export function AboutDeskScene() {
         </div>
 
         {/* Torn white tape label + 6 full-color die-cut Devicon software stickers */}
-        <div className="absolute bottom-[11%] left-[33%] z-[22] max-w-[44%]">
-          <div ref={stackLabelRef} className="mb-3" style={{ willChange: 'transform, opacity' }}>
+        <div className="absolute bottom-[7%] left-[33%] z-[22] max-w-[40%]">
+          <div ref={stackLabelRef} className="mb-4" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="font-mono-label px-3 py-1 text-[0.68rem] font-bold text-[var(--color-ink)]">
               THE STACK
             </PaperStrip>
@@ -629,20 +604,6 @@ export function AboutDeskScene() {
             ))}
           </div>
         </div>
-
-        {/* Accessible keyboard control for flipping the 3D ID card */}
-        <div className="absolute bottom-[5%] left-[6%] z-[45] flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              handleToggleFlip();
-              playRef.current('click');
-            }}
-            className="font-mono-label cursor-pointer border border-[var(--color-paper)]/80 bg-[var(--color-ink)]/90 px-3 py-1.5 text-[0.65rem] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5"
-          >
-            {cardFlipped ? 'SHOW ID FRONT' : 'FLIP ID CARD'}
-          </button>
-        </div>
       </div>
 
       {/* Layer 3: Fixed transparent R3F canvas hosting the physics Lanyard ID Card */}
@@ -660,6 +621,24 @@ export function AboutDeskScene() {
             />
           </Suspense>
         )}
+      </div>
+
+      {/* Accessible keyboard control moved ABOVE lanyard canvas stacking context (z-55) */}
+      <div
+        className={`absolute bottom-[5.5%] left-[6%] z-[55] hidden items-center gap-2 transition-opacity duration-300 md:flex ${
+          lanyardDropped ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            handleToggleFlip();
+            playRef.current('click');
+          }}
+          className="font-mono-label cursor-pointer border border-[var(--color-paper)]/80 bg-[var(--color-ink)]/92 px-3 py-1.5 text-[0.65rem] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5"
+        >
+          {cardFlipped ? 'SHOW ID FRONT' : 'FLIP ID CARD'}
+        </button>
       </div>
 
       {/* Soft dim overlay used during 80 -> 100% handover to Projects */}
@@ -719,7 +698,7 @@ export function AboutDeskScene() {
                     <img
                       src={slot.icon}
                       alt=""
-                      className="h-[58%] w-[58%] invert brightness-200"
+                      className="h-[58%] w-[58%] brightness-0 invert"
                     />
                   </a>
                 );

@@ -94,10 +94,12 @@ export function loadHtmlImage(src: string): Promise<HTMLImageElement> {
 export async function loadWhiteSvgIcon(src: string): Promise<HTMLImageElement> {
   const res = await fetch(src);
   let svg = await res.text();
-  // Ensure clean white monochrome ink for the dark card icon squares
+  // Ensure clean white monochrome ink for every icon shape (handles both fill attr and path defaults)
   svg = svg
-    .replace(/fill="(?!none)[^"]*"/g, 'fill="#F4F1EA"')
-    .replace(/<path(?![^>]*fill=)/g, '<path fill="#F4F1EA"');
+    .replace(/fill="(?!none)[^"]*"/gi, 'fill="#F4F1EA"')
+    .replace(/stroke="(?!none)[^"]*"/gi, 'stroke="#F4F1EA"')
+    .replace(/<svg\b([^>]*)>/i, '<svg$1 fill="#F4F1EA">')
+    .replace(/<path(?![^>]*fill=)/gi, '<path fill="#F4F1EA"');
   const blob = new Blob([svg], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
   try {

@@ -161,6 +161,7 @@ function useCompositeBackTexture(): THREE.CanvasTexture | null {
       createdTex = new THREE.CanvasTexture(canvas);
       createdTex.colorSpace = THREE.SRGBColorSpace;
       createdTex.anisotropy = 4;
+      createdTex.needsUpdate = true;
       setTex(createdTex);
     }
 
@@ -524,14 +525,15 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
             </mesh>
           </group>
 
-          {/* Front face — id-front-card.png */}
-          <mesh geometry={faceGeo} position={[0, 0, CARD_DEPTH / 2 + 0.008]}>
+          {/* Front face — id-front-card.png (placed cleanly outside ExtrudeGeometry bevel) */}
+          <mesh geometry={faceGeo} position={[0, 0, CARD_DEPTH / 2 + 0.012]}>
             <meshPhysicalMaterial
               map={frontTex}
-              roughness={0.28}
+              roughness={0.34}
               metalness={0.04}
-              clearcoat={0.65}
-              clearcoatRoughness={0.22}
+              clearcoat={0.5}
+              clearcoatRoughness={0.28}
+              envMapIntensity={0.65}
               transparent
               alphaTest={0.2}
             />
@@ -540,18 +542,20 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
           {/* Back face — id-back-card.png + composited real QR + 4 white Simple Icons */}
           <mesh
             geometry={faceGeo}
-            position={[0, 0, -(CARD_DEPTH / 2 + 0.008)]}
+            position={[0, 0, -(CARD_DEPTH / 2 + 0.012)]}
             rotation={[0, Math.PI, 0]}
           >
             <meshPhysicalMaterial
+              key={backTex ? backTex.uuid : 'back-loading'}
               map={backTex ?? undefined}
-              color={backTex ? '#ffffff' : '#121318'}
-              roughness={0.28}
+              color={backTex ? '#ffffff' : '#14151b'}
+              roughness={0.34}
               metalness={0.04}
-              clearcoat={0.65}
-              clearcoatRoughness={0.22}
-              transparent
-              alphaTest={0.2}
+              clearcoat={0.5}
+              clearcoatRoughness={0.28}
+              envMapIntensity={0.65}
+              transparent={Boolean(backTex)}
+              alphaTest={backTex ? 0.2 : 0}
             />
           </mesh>
 
@@ -559,7 +563,7 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
           {flipped && (
             <Html
               transform
-              position={[0, 0, -(CARD_DEPTH / 2 + 0.02)]}
+              position={[0, 0, -(CARD_DEPTH / 2 + 0.024)]}
               rotation={[0, Math.PI, 0]}
               distanceFactor={4.05}
               style={{ pointerEvents: 'auto' }}
