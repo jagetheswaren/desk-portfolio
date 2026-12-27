@@ -3,21 +3,28 @@ import { HomePage } from '@/pages/Home';
 import { ProjectDetailPage } from '@/pages/ProjectDetail';
 import { NotFoundPage } from '@/pages/NotFound';
 
-const router = createBrowserRouter([
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <HomePage />,
+    },
+    {
+      path: '/projects/:slug',
+      element: <ProjectDetailPage />,
+    },
+    {
+      path: '*',
+      element: <NotFoundPage />,
+    },
+  ],
   {
-    path: '/',
-    element: <HomePage />,
+    future: {
+      v7_relativeSplatPath: true,
+    },
   },
-  {
-    path: '/projects/:slug',
-    element: <ProjectDetailPage />,
-  },
-  {
-    path: '*',
-    element: <NotFoundPage />,
-  },
-]);
+);
 
 export function AppRouter() {
-  return <RouterProvider router={router} />;
+  return <RouterProvider router={router} future={{ v7_startTransition: true }} />;
 }

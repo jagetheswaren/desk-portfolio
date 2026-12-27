@@ -10,19 +10,19 @@ export function ProjectDetailPage() {
       <div className="mx-auto max-w-4xl">
         <Link
           to="/"
-          className="font-mono-label inline-block border border-[var(--color-paper)] bg-[var(--color-ink)] px-3 py-1.5 text-[var(--text-xs)] text-[var(--color-paper)]"
+          className="font-mono-label inline-block border border-[var(--color-paper)] bg-[var(--color-ink)] px-3 py-1.5 text-[var(--fs-xs)] text-[var(--color-paper)]"
         >
           ← Back to desk
         </Link>
 
         <section className="paper-sheet mt-8 p-8 sm:p-12">
-          <p className="font-mono-label text-[var(--text-xs)] text-[var(--color-ink-subtle)]">
+          <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
             Project Folder · {slug ?? 'untitled'}
           </p>
-          <h1 className="font-display mt-3 text-[var(--text-2xl)] font-black text-[var(--color-ink)]">
+          <h1 className="font-display mt-3 text-[var(--fs-2xl)] font-black text-[var(--color-ink)]">
             {project ? project.name : `Project: ${slug ?? 'pending fetch'}`}
           </h1>
-          <p className="mt-4 max-w-prose text-[var(--text-base)] text-[var(--color-ink-muted)]">
+          <p className="mt-4 max-w-prose text-[var(--fs-base)] text-[var(--color-ink-muted)]">
             {project
               ? project.problem
               : 'Project data will be populated from GitHub in Phase 4 via scripts/fetch-projects.mjs.'}

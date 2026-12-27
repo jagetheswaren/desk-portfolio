@@ -10,7 +10,7 @@ export function ContactScene() {
       aria-label="Scene 7: Contact"
       className="relative flex min-h-[70vh] w-full flex-col justify-between bg-[var(--color-ink)] px-6 py-20 text-[var(--color-paper)] sm:px-12"
     >
-      <p className="font-mono-label text-[var(--text-xs)] text-[var(--color-paper)]/60">
+      <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-paper)]/60">
         Scene 07 · Contact Keyboard
       </p>
       <div>
@@ -21,14 +21,14 @@ export function ContactScene() {
           {profile.socials.map((social) => (
             <span
               key={social.id}
-              className="font-mono-label border border-[var(--color-paper)]/30 px-3 py-1.5 text-[var(--text-xs)]"
+              className="font-mono-label border border-[var(--color-paper)]/30 px-3 py-1.5 text-[var(--fs-xs)]"
             >
               {social.label}
             </span>
           ))}
         </div>
       </div>
-      <p className="font-mono-label text-[var(--text-xs)] text-[var(--color-paper)]/50">
+      <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-paper)]/50">
         {profile.name} · {profile.location}
       </p>
     </footer>

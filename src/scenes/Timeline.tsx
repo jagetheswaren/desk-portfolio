@@ -11,16 +11,16 @@ export function TimelineScene() {
       className="relative flex min-h-screen w-full items-center justify-center bg-[var(--color-paper-warm)] px-6 py-24"
     >
       <div className="w-full max-w-2xl">
-        <p className="font-mono-label text-[var(--text-xs)] text-[var(--color-ink-subtle)]">
+        <p className="font-mono-label text-[var(--fs-xs)] text-[var(--color-ink-subtle)]">
           Scene 05 · Pinned Timeline
         </p>
-        <h2 className="font-display mt-2 text-[var(--text-2xl)] font-black text-[var(--color-ink)]">
+        <h2 className="font-display mt-2 text-[var(--fs-2xl)] font-black text-[var(--color-ink)]">
           Education &amp; Milestones
         </h2>
         <ul className="mt-8 space-y-4">
           {experienceEntries.map((entry) => (
             <li key={entry.id} className="paper-sheet p-5">
-              <p className="font-mono-label text-[var(--text-xs)] text-[var(--accent-timeline)]">
+              <p className="font-mono-label text-[var(--fs-xs)] text-[var(--accent-timeline)]">
                 {entry.date}
               </p>
               <p className="font-display mt-1 text-lg font-bold text-[var(--color-ink)]">

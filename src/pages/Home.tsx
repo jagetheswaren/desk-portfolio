@@ -18,7 +18,7 @@ export function HomePage() {
         onClick={toggleMute}
         aria-pressed={!muted}
         aria-label={muted ? 'Unmute desk sound effects' : 'Mute desk sound effects'}
-        className="font-mono-label fixed right-5 top-5 z-[var(--z-hud)] cursor-pointer border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[var(--text-xs)] text-[var(--color-ink)] shadow-[var(--shadow-paper-low)] transition-transform duration-150 active:translate-y-0.5"
+        className="font-mono-label fixed right-5 top-5 z-[var(--z-hud)] cursor-pointer border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[var(--fs-xs)] text-[var(--color-ink)] shadow-[var(--shadow-paper-low)] transition-transform duration-150 active:translate-y-0.5"
       >
         {muted ? 'SOUND: OFF' : 'SOUND: ON'}
       </button>
