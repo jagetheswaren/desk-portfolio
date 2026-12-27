@@ -100,7 +100,7 @@ function useCompositeBackTexture(): THREE.CanvasTexture | null {
     let createdTex: THREE.CanvasTexture | null = null;
 
     async function build() {
-      const base = await loadHtmlImage('/images/id-back-card.png');
+      const base = await loadHtmlImage('/images/id-back-card.webp');
       const W = base.width; // 906
       const H = base.height; // 1420
 
@@ -185,7 +185,7 @@ interface BandRigProps {
 
 function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: BandRigProps) {
   const { size, viewport } = useThree();
-  const frontTex = useTexture('/images/id-front-card.png');
+  const frontTex = useTexture('/images/id-front-card.webp');
   const backTex = useCompositeBackTexture();
   const strapTex = useStrapTexture();
 

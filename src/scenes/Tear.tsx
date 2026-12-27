@@ -207,8 +207,12 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
           }}
         >
           <img
-            src="/images/hero-portrait-clean.png"
+            src="/images/hero-portrait-clean.webp"
             alt="Cut-out portrait of Jagetheswaren K."
+            width={960}
+            height={1316}
+            decoding="async"
+            fetchPriority="high"
             className="block h-auto max-h-[60vh] w-full object-contain object-bottom select-none sm:max-h-[65vh]"
             draggable={false}
           />

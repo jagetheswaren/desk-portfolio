@@ -163,13 +163,14 @@ export function TimelineScene() {
                 }}
                 className="relative"
               >
-                {/* Real transparent torn-edge PNG seamlessly topping the paper slip */}
-                <img
-                  src="/textures/torn-edge-slip.png"
-                  alt=""
+                {/* Real transparent torn-edge PNG applied as background to avoid stretched img aspect-ratio warning */}
+                <div
                   aria-hidden="true"
-                  className="block h-5 w-full object-fill object-bottom select-none"
-                  draggable={false}
+                  className="h-5 w-full bg-bottom bg-no-repeat"
+                  style={{
+                    backgroundImage: "url('/textures/torn-edge-slip.png')",
+                    backgroundSize: '100% 100%',
+                  }}
                 />
                 <div className="-mt-[1px] border-x border-b border-[var(--color-ink)]/12 bg-[var(--color-paper)] px-6 pb-6 pt-3 shadow-[var(--shadow-paper-mid)] sm:px-8">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

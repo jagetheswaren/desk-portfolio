@@ -179,7 +179,7 @@ export function ScannerScene() {
                 FLATBED · A4 OPTICAL SCAN
               </span>
             </div>
-            <span className="font-mono-label hidden text-[0.58rem] text-[#f4f1ea]/45 sm:inline-block">
+            <span className="font-mono-label hidden text-[0.58rem] text-[#f4f1ea]/72 sm:inline-block">
               300 DPI · JK-SCAN
             </span>
           </div>

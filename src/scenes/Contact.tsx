@@ -103,8 +103,8 @@ export function ContactScene() {
                 key={key}
                 className={`flex h-9 items-center justify-center rounded-[4px] border border-white/8 font-mono text-[0.58rem] shadow-[0_3px_0_#0b0d12] ${
                   key === 'ESC'
-                    ? 'bg-[var(--accent-contact)] text-[#fbfaf7]'
-                    : 'bg-[#2a2f3d] text-[#f4f1ea]/45'
+                    ? 'bg-[#a8322a] font-semibold text-[#fbfaf7]'
+                    : 'bg-[#2a2f3d] text-[#f4f1ea]/78'
                 }`}
               >
                 {key}
@@ -169,7 +169,7 @@ export function ContactScene() {
             {BOTTOM_ROW_BLANKS.map((key) => (
               <div
                 key={key}
-                className={`flex h-9 items-center justify-center rounded-[4px] border border-white/8 bg-[#2a2f3d] font-mono text-[0.55rem] text-[#f4f1ea]/35 shadow-[0_3px_0_#0b0d12] ${
+                className={`flex h-9 items-center justify-center rounded-[4px] border border-white/8 bg-[#2a2f3d] font-mono text-[0.55rem] text-[#f4f1ea]/75 shadow-[0_3px_0_#0b0d12] ${
                   key === 'SPACE' ? 'col-span-4' : ''
                 }`}
               >

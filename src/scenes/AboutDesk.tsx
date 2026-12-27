@@ -572,14 +572,14 @@ export function AboutDeskScene() {
           </StickyNote>
         </div>
 
-        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers on one crisp row */}
-        <div className="absolute bottom-[7%] left-[31%] z-[22] max-w-[46%]">
+        {/* Torn white tape label + 6 full-color die-cut Devicon software stickers on one crisp row down to 1280px */}
+        <div className="absolute bottom-[7%] left-[30%] z-[22] max-w-[50%]">
           <div ref={stackLabelRef} className="mb-3.5" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="font-mono-label px-3 py-1 text-[0.68rem] font-bold text-[var(--color-ink)]">
               THE STACK
             </PaperStrip>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 xl:gap-2">
             {DESK_STICKERS.map((s, idx) => (
               <div
                 key={s.id}
@@ -652,8 +652,10 @@ export function AboutDeskScene() {
       <div className="relative z-[var(--z-objects)] flex flex-col gap-6 px-5 py-16 md:hidden">
         <div className="relative mx-auto w-[224px] overflow-hidden rounded-lg border-2 border-[var(--color-paper)]/30 shadow-[var(--shadow-paper-high)]">
           <img
-            src={cardFlipped ? '/images/id-back-card.png' : '/images/id-front-card.png'}
+            src={cardFlipped ? '/images/id-back-card.webp' : '/images/id-front-card.webp'}
             alt={cardFlipped ? 'ID card back with QR code' : 'Jagetheswaren K. ID card front'}
+            width={720}
+            height={1128}
             className="block h-auto w-full"
           />
           {cardFlipped && qrDataUrl && (

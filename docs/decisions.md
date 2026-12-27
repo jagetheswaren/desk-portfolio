@@ -63,3 +63,14 @@
 3. **Open Graph & SEO meta tags**: Generated `public/images/og-image.jpg` (`1200×630`, 82.8 KB) from real `portrait-dark.jpg` and wired `og:*`, `twitter:card`, `theme-color`, `apple-touch-icon`, and `favicon.svg` in `index.html`.
 4. **404 polish (`NotFound.tsx`)**: Added translucent tape strip, `404` accent label, tactile key-shadow return link, and high-contrast yellow focus ring.
 5. **Minor visual tweaks**: Tightened Scene 2 mid-tear curtain timing (`w-[51.5%]`, `0.45`), brought Scene 3's `ABOUT · JK` blue tab above the open dossier sheet, and tightened sticker spacing so all 6 Devicon stickers fit on one row on desktop.
+
+## Phase 7 — Performance & QA
+
+1. **WebP texture optimization**: Converted derived assets (`hero-portrait-clean.png`, `id-front-card.png`, `id-back-card.png`) to crisp alpha-preserving WebP (`5,137 KB → 125.2 KB`, **97.6% saved**), removed the 3 duplicate derived PNGs, and added explicit `width`/`height` + `fetchPriority="high"` on the hero portrait to prevent CLS. All user originals remain untouched.
+2. **Lighthouse audit fixes**:
+   - Added `public/robots.txt` (`Allow: /`) to fix SEO `robots-txt`.
+   - Replaced Scene 5 stretched `<img src="/textures/torn-edge-slip.png">` with CSS `background-image` to fix Best Practices `image-aspect-ratio`.
+   - Raised WCAG color contrast across Scene 4 active folder tab (`#9e4f16`), Scene 6 scanner label (`#f4f1ea/72`), and Scene 7 keyboard legends (`ESC` `#a8322a`, function/modifier keys `#f4f1ea/75–78`).
+   - Removed overriding `aria-label` prefix mismatch on Scene 4 folder buttons so accessible names match visible folder text.
+   - Widened Scene 3 sticker strip so all 6 stickers sit cleanly on one row down to `1280px`.
+3. **Browser matrix note**: Verified in Chrome at `1280×720` and `390×844` (zero horizontal overflow, 0 console errors). Firefox is not installed locally on this machine — noted for manual cross-browser check.

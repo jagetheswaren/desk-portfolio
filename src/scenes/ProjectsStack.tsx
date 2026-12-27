@@ -297,7 +297,6 @@ export function ProjectsStackScene() {
                 onPointerMove={(e) => handleFolderMove(idx, e)}
                 onPointerLeave={() => handleFolderLeave(idx)}
                 onClick={() => handleOpenFolder(idx, p.slug)}
-                aria-label={`Open project folder ${p.name}`}
                 style={{
                   willChange: 'transform, opacity',
                   transformStyle: 'preserve-3d',
@@ -310,7 +309,7 @@ export function ProjectsStackScene() {
                     tabRefs.current[idx] = el;
                   }}
                   style={{
-                    backgroundColor: idx === 0 ? 'var(--accent-projects)' : 'var(--color-manila-dark)',
+                    backgroundColor: idx === 0 ? '#9e4f16' : 'var(--color-manila-dark)',
                     color: idx === 0 ? '#fbfaf7' : 'var(--color-ink)',
                   }}
                   className={`font-mono-label absolute -top-9 inline-flex h-9 max-w-[58%] items-center truncate rounded-t-md border border-b-0 border-[#7e5e36]/60 px-4 text-[0.65rem] font-bold shadow-[var(--shadow-paper-low)] ${meta.tabClass}`}
@@ -405,7 +404,7 @@ export function ProjectsStackScene() {
             >
               <span
                 style={{
-                  backgroundColor: idx === 0 ? 'var(--accent-projects)' : 'var(--color-manila-dark)',
+                  backgroundColor: idx === 0 ? '#9e4f16' : 'var(--color-manila-dark)',
                   color: idx === 0 ? '#fbfaf7' : 'var(--color-ink)',
                 }}
                 className="font-mono-label absolute -top-7 left-3 inline-flex h-7 items-center rounded-t-sm border border-b-0 border-[#7e5e36]/60 px-3 text-[0.6rem] font-bold"
