@@ -170,9 +170,9 @@ export function ScannerScene() {
         </div>
 
         {/* Industrial flatbed scanner body */}
-        <div className="relative w-full rounded-md border-2 border-[#0b0b0f] bg-[#1e222b] p-4 shadow-[0_28px_60px_rgba(6,10,24,0.52)] sm:p-6">
+        <div className="relative w-full rounded-md border-2 border-[#0b0b0f] bg-[#1e222b] p-3.5 shadow-[0_28px_60px_rgba(6,10,24,0.52)] sm:p-4">
           {/* Scanner top chrome bezel bar */}
-          <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="mb-2.5 flex items-center justify-between gap-3 border-b border-white/10 pb-2">
             <div className="flex items-center gap-2.5">
               <span
                 ref={ledRef}
@@ -189,7 +189,7 @@ export function ScannerScene() {
           </div>
 
           {/* Glass platen bed with physical L registration corner crop marks */}
-          <div className="relative overflow-hidden border border-[#0b0b0f] bg-[#0f131b] p-3 sm:p-5">
+          <div className="relative overflow-hidden border border-[#0b0b0f] bg-[#0f131b] p-3 sm:p-3.5">
             <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-4 w-4 border-l-2 border-t-2 border-white/25" />
             <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r-2 border-t-2 border-white/25" />
             <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-white/25" />
@@ -225,7 +225,7 @@ export function ScannerScene() {
                 </div>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-3">
                 <p className="font-mono-label text-[0.6rem] font-bold text-[var(--accent-scanner)]">
                   Education
                 </p>
@@ -244,7 +244,7 @@ export function ScannerScene() {
                 </ul>
               </div>
 
-              <div className="mt-4 border-t border-[var(--color-ink)]/14 pt-3">
+              <div className="mt-3 border-t border-[var(--color-ink)]/14 pt-2.5">
                 <p className="font-mono-label text-[0.6rem] font-bold text-[var(--accent-scanner)]">
                   Selected Repositories (GitHub)
                 </p>
@@ -280,11 +280,11 @@ export function ScannerScene() {
         </div>
 
         {/* Download resume action */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
             onClick={() => void handleDownload()}
-            className="font-mono-label inline-flex cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-3 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
+            className="font-mono-label inline-flex cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
           >
             Download resume (PDF)
           </button>
