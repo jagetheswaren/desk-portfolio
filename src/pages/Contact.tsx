@@ -23,13 +23,16 @@ const inquirySchema = z.object({
 type DeliveryState =
   | { kind: 'idle' }
   | { kind: 'sending' }
-  | { kind: 'sent'; message: string }
+  | { kind: 'sent'; message: string; refId?: string | null }
   | { kind: 'not_configured'; message: string; requiredEnv: string[]; mailtoUrl: string }
+  | { kind: 'rate_limited'; message: string }
+  | { kind: 'delivery_failed'; message: string; mailtoUrl: string }
   | { kind: 'error'; message: string };
 
 interface ApiResponseBody {
   ok?: boolean;
   code?: string;
+  id?: string | null;
   message?: string;
   requiredEnv?: string[];
   errors?: Record<string, string>;
@@ -73,6 +76,7 @@ export function ContactPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (delivery.kind === 'sending') return;
     const parsed = inquirySchema.safeParse(form);
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
@@ -119,10 +123,11 @@ export function ContactPage() {
 
       const data = (await res.json()) as ApiResponseBody;
 
-      if (res.ok && data.ok) {
+      if (res.ok && data.ok && data.code === 'SUCCESS') {
         setDelivery({
           kind: 'sent',
-          message: data.message ?? 'Message delivered via server email service.',
+          message: data.message ?? 'Accepted by email provider for delivery.',
+          refId: data.id ?? null,
         });
         setForm({
           name: '',
@@ -132,7 +137,7 @@ export function ContactPage() {
           website: '',
         });
         play('copyChime');
-        notify('Message delivered');
+        notify('Inquiry accepted');
         return;
       }
 
@@ -147,6 +152,23 @@ export function ContactPage() {
             'CONTACT_TO_EMAIL',
             'CONTACT_FROM_EMAIL',
           ],
+          mailtoUrl,
+        });
+        return;
+      }
+
+      if (res.status === 429 || data.code === 'RATE_LIMITED') {
+        setDelivery({
+          kind: 'rate_limited',
+          message: data.message ?? 'Too many requests. Please wait before retrying or email directly.',
+        });
+        return;
+      }
+
+      if (res.status >= 500 || data.code === 'DELIVERY_FAILED') {
+        setDelivery({
+          kind: 'delivery_failed',
+          message: data.message ?? 'Email provider rejected or failed to accept the message.',
           mailtoUrl,
         });
         return;
@@ -341,6 +363,8 @@ export function ContactPage() {
                   <input
                     id="inq-name"
                     type="text"
+                    maxLength={120}
+                    required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     aria-invalid={Boolean(errors.name)}
@@ -363,6 +387,8 @@ export function ContactPage() {
                   <input
                     id="inq-email"
                     type="email"
+                    maxLength={180}
+                    required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     aria-invalid={Boolean(errors.email)}
@@ -401,16 +427,26 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="inq-message"
-                  className="block text-[0.64rem] uppercase tracking-[0.14em] text-[var(--page-muted)]"
-                  style={{ fontFamily: 'var(--page-font-mono)' }}
-                >
-                  Message *
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="inq-message"
+                    className="block text-[0.64rem] uppercase tracking-[0.14em] text-[var(--page-muted)]"
+                    style={{ fontFamily: 'var(--page-font-mono)' }}
+                  >
+                    Message *
+                  </label>
+                  <span
+                    className="text-[0.6rem] text-[var(--page-subtle)]"
+                    style={{ fontFamily: 'var(--page-font-mono)', fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {form.message.length} / 4000
+                  </span>
+                </div>
                 <textarea
                   id="inq-message"
                   rows={5}
+                  maxLength={4000}
+                  required
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   aria-invalid={Boolean(errors.message)}
@@ -437,10 +473,12 @@ export function ContactPage() {
                 {delivery.kind === 'sent' && (
                   <p
                     role="status"
+                    aria-live="polite"
                     className="text-[0.68rem] font-semibold text-[#2e5a4c]"
                     style={{ fontFamily: 'var(--page-font-mono)' }}
                   >
                     {delivery.message}
+                    {delivery.refId ? ` (ref: ${delivery.refId.slice(0, 8)})` : ''}
                   </p>
                 )}
               </div>
@@ -448,13 +486,14 @@ export function ContactPage() {
               {delivery.kind === 'not_configured' && (
                 <div
                   role="status"
+                  aria-live="polite"
                   className="border border-[#9e4f16]/45 bg-[#fff8ef] p-4 text-sm text-[#4a2608]"
                 >
                   <p
                     className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#9e4f16]"
                     style={{ fontFamily: 'var(--page-font-mono)' }}
                   >
-                    Configuration Required · Message Not Sent
+                    Configuration Required — Message Not Sent
                   </p>
                   <p className="mt-1.5 leading-relaxed">{delivery.message}</p>
                   <p
@@ -473,12 +512,55 @@ export function ContactPage() {
                 </div>
               )}
 
-              {delivery.kind === 'error' && (
+              {delivery.kind === 'rate_limited' && (
+                <div
+                  role="alert"
+                  className="border border-[#9e4f16]/45 bg-[#fff8ef] p-4 text-sm text-[#4a2608]"
+                >
+                  <p className="font-semibold">Rate limit reached</p>
+                  <p className="mt-1">{delivery.message}</p>
+                </div>
+              )}
+
+              {delivery.kind === 'delivery_failed' && (
                 <div
                   role="alert"
                   className="border border-[#b23830]/45 bg-[#fff5f5] p-4 text-sm text-[#6b1b15]"
                 >
-                  {delivery.message}
+                  <p>{delivery.message}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center border border-[#6b1b15] bg-[#6b1b15] px-3.5 text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#fbfaf7]"
+                      style={{ fontFamily: 'var(--page-font-mono)' }}
+                    >
+                      Retry
+                    </button>
+                    <a
+                      href={delivery.mailtoUrl}
+                      className="inline-flex min-h-[40px] items-center border border-[#6b1b15] bg-transparent px-3.5 text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#6b1b15]"
+                      style={{ fontFamily: 'var(--page-font-mono)' }}
+                    >
+                      Open Mail App With Draft ↗
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {delivery.kind === 'error' && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-3 border border-[#b23830]/45 bg-[#fff5f5] p-4 text-sm text-[#6b1b15]"
+                >
+                  <span>{delivery.message}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDelivery({ kind: 'idle' })}
+                    className="inline-flex min-h-[36px] cursor-pointer items-center border border-[#6b1b15] px-3 text-[0.62rem] font-semibold uppercase tracking-[0.12em]"
+                    style={{ fontFamily: 'var(--page-font-mono)' }}
+                  >
+                    Dismiss
+                  </button>
                 </div>
               )}
             </form>

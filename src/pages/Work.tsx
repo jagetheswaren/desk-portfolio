@@ -268,8 +268,8 @@ export function WorkPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-12 md:items-center">
-            <div className="md:col-span-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
+            <div className="sm:col-span-2 lg:col-span-4">
               <label htmlFor="work-search" className="sr-only">
                 Search projects
               </label>
@@ -283,7 +283,7 @@ export function WorkPage() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="lg:col-span-3">
               <label htmlFor="work-tech" className="sr-only">
                 Filter by technology
               </label>
@@ -306,7 +306,7 @@ export function WorkPage() {
               </select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="lg:col-span-3">
               <label htmlFor="work-sort" className="sr-only">
                 Sort projects
               </label>
@@ -328,7 +328,7 @@ export function WorkPage() {
             </div>
 
             <div
-              className="flex items-center justify-between gap-3 text-[0.64rem] text-[var(--page-subtle)] md:col-span-2 md:justify-end"
+              className="flex items-center justify-between gap-3 text-[0.64rem] text-[var(--page-subtle)] sm:col-span-2 lg:col-span-2 lg:justify-end"
               style={{ fontFamily: 'var(--page-font-mono)', fontVariantNumeric: 'tabular-nums' }}
             >
               <span aria-live="polite">

@@ -119,30 +119,73 @@ function extractReadmeSections(rawReadme, repoName, branch) {
   return { problem, features, screenshotUrl };
 }
 
+async function fetchWithTimeout(url, label = url) {
+  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(10000) });
+  if (res.status === 403 || res.status === 429) {
+    const remaining = res.headers.get('x-ratelimit-remaining');
+    console.warn(`Rate-limit/forbidden (${res.status}, remaining=${remaining ?? '?'}) on ${label}`);
+  }
+  return res;
+}
+
 async function fetchText(url) {
-  const res = await fetch(url, { headers: HEADERS });
-  if (!res.ok) return null;
-  return res.text();
+  try {
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) return null;
+    return res.text();
+  } catch {
+    return null;
+  }
 }
 
 async function fetchJson(url) {
-  const res = await fetch(url, { headers: HEADERS });
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
 }
 
 async function main() {
-  console.log(`Fetching public repositories for ${USERNAME}...`);
-  const repos = await fetchJson(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`);
-  if (!Array.isArray(repos)) {
-    throw new Error('Failed to fetch repository list from GitHub API.');
+  let previousBySlug = new Map();
+  if (fs.existsSync(OUTPUT_PATH)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
+      if (Array.isArray(prev)) {
+        previousBySlug = new Map(prev.map((item) => [item.slug, item]));
+      }
+    } catch {
+      previousBySlug = new Map();
+    }
   }
 
-  const publicRepos = repos.filter((r) => !r.fork && !r.archived);
-  console.log(`Found ${repos.length} total repos (${publicRepos.length} non-fork, non-archived).`);
+  console.log(`Fetching public repositories for ${USERNAME}...`);
+  const repos = await fetchJson(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`);
+  if (!Array.isArray(repos) || repos.length === 0) {
+    throw new Error('Failed to fetch valid non-empty repository list from GitHub API; existing projects.generated.json preserved.');
+  }
+
+  const publicRepos = repos.filter(
+    (r) =>
+      r &&
+      !r.fork &&
+      !r.archived &&
+      !r.private &&
+      typeof r.name === 'string' &&
+      typeof r.html_url === 'string' &&
+      /^https:\/\/github\.com\//i.test(r.html_url),
+  );
+  if (publicRepos.length === 0) {
+    throw new Error('GitHub API returned zero valid public repositories; existing projects.generated.json preserved.');
+  }
+  console.log(`Found ${repos.length} total repos (${publicRepos.length} valid public, non-fork, non-archived).`);
 
   const results = [];
   for (const repo of publicRepos) {
+    const slug = toSlug(repo.name);
+    const prev = previousBySlug.get(slug);
     const branch = repo.default_branch || 'main';
     const rawReadmeUrl = `https://raw.githubusercontent.com/${USERNAME}/${repo.name}/${branch}/README.md`;
     const [readme, langMap] = await Promise.all([
@@ -167,27 +210,30 @@ async function main() {
             percent: Number(((bytes / total) * 100).toFixed(1)),
           }));
       }
+    } else if (prev && Array.isArray(prev.languages) && prev.languages.length > 0) {
+      // Preserve last verified language shares if a transient rate-limit hits
+      languages = prev.languages;
     }
 
     const lower = `${repo.name} ${repo.description ?? ''}`.toLowerCase();
     const matchIdx = KNOWN_PRIORITY.findIndex((kw) => lower.includes(kw));
 
     results.push({
-      slug: toSlug(repo.name),
+      slug,
       name: repo.name,
       repoName: repo.name,
       description: repo.description || '',
-      problem: problem || repo.description || '',
-      features,
+      problem: problem || repo.description || prev?.problem || '',
+      features: features.length > 0 ? features : (Array.isArray(prev?.features) ? prev.features : []),
       topics: Array.isArray(repo.topics) ? repo.topics : [],
       languages,
       githubUrl: repo.html_url,
       liveUrl: repo.homepage && /^https?:\/\//i.test(repo.homepage) ? repo.homepage : undefined,
-      screenshotUrl,
-      hasReadme: Boolean(readme),
+      screenshotUrl: screenshotUrl ?? prev?.screenshotUrl,
+      hasReadme: Boolean(readme) || Boolean(prev?.hasReadme),
       pushedAt: repo.pushed_at,
       priority: matchIdx === -1 ? 999 : matchIdx,
-      stars: repo.stargazers_count ?? 0,
+      stars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
     });
   }
 
