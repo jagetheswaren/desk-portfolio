@@ -105,15 +105,15 @@ export function ProfileSpotlightCard({
   return (
     <SpotlightCard
       theme={theme}
-      spotlightColor={spotlightColor ?? (isDark ? '#ffffff' : '#18181b')}
-      intensity={isDark ? 0.15 : 0.18}
-      spotlightSize={240}
-      softness={0.7}
+      spotlightColor={spotlightColor ?? '#7c3aed'}
+      intensity={1}
+      spotlightSize={600}
+      softness={1}
       shape="circle"
-      borderGlow={0.65}
-      proximity={80}
-      smoothing={0.3}
-      grain={0}
+      borderGlow={1}
+      proximity={240}
+      smoothing={1}
+      grain={1}
       ambient={false}
       flare
       className={`w-full max-w-[330px] ${className}`.trim()}

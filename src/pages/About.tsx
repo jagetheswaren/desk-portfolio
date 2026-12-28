@@ -87,7 +87,7 @@ export function AboutPage() {
           <div className="lg:col-span-5 lg:flex lg:justify-end">
             <ProfileSpotlightCard
               theme="light"
-              spotlightColor="#1f4fd8"
+              spotlightColor="#7c3aed"
               avatarSrc={ASSETS.portraits.aboutStudioAi.w640}
               avatarAlt="Editorial portrait of Jagetheswaren K. in a dark charcoal overshirt"
               name={profile.name}

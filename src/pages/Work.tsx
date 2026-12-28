@@ -180,7 +180,7 @@ export function WorkPage() {
           <div className="lg:col-span-4 lg:flex lg:justify-end">
             <ProfileSpotlightCard
               theme="dark"
-              spotlightColor="#ffffff"
+              spotlightColor="#7c3aed"
               avatarSrc={ASSETS.portraits.workStreetAvatar}
               avatarAlt="Portrait of Jagetheswaren K. in a green bomber jacket"
               name={profile.name}

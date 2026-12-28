@@ -236,7 +236,7 @@ export function ContactPage() {
           <div className="lg:col-span-4 lg:flex lg:justify-end">
             <ProfileSpotlightCard
               theme="light"
-              spotlightColor="#2e5a4c"
+              spotlightColor="#7c3aed"
               avatarSrc={ASSETS.portraits.contactEditorialAi.w640}
               avatarAlt="Editorial portrait of Jagetheswaren K. wearing an espresso blazer"
               name={profile.name}
