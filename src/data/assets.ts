@@ -15,6 +15,15 @@ export const ASSETS = {
       w640: '/assets/portraits/work-mono-640.webp',
       w1280: '/assets/portraits/work-mono-1280.webp',
     },
+    workStreet: '/assets/portraits/work-street.webp',
+    aboutStudioAi: {
+      w640: '/assets/portraits/about-studio-ai-640.webp',
+      w1280: '/assets/portraits/about-studio-ai-1280.webp',
+    },
+    contactEditorialAi: {
+      w640: '/assets/portraits/contact-editorial-ai-640.webp',
+      w1280: '/assets/portraits/contact-editorial-ai-1280.webp',
+    },
   },
   hardware: {
     deskSetup: {

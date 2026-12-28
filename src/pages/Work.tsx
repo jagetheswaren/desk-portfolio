@@ -174,31 +174,43 @@ export function WorkPage() {
             </div>
           </div>
 
-          {/* Leica Monochrom editorial portrait */}
+          {/* Green street graphic portrait framed inside React Bits SpotlightCard */}
           <div className="lg:col-span-4 lg:flex lg:justify-end">
-            <div className="w-full max-w-[260px] border border-[var(--page-border)] bg-[var(--page-surface)] p-2">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet={`${ASSETS.portraits.workMono.w640} 640w, ${ASSETS.portraits.workMono.w1280} 1280w`}
-                  sizes="260px"
-                />
-                <img
-                  src={ASSETS.portraits.workMono.w640}
-                  alt="Monochrome studio portrait of Jagetheswaren K."
-                  width={640}
-                  height={853}
-                  className="block aspect-[4/5] w-full object-cover object-top"
-                />
-              </picture>
+            <SpotlightCard
+              theme="dark"
+              shape="beam"
+              spotlightColor="#a3e635"
+              intensity={0.28}
+              spotlightSize={260}
+              softness={0.72}
+              borderGlow={0.85}
+              proximity={90}
+              smoothing={0.28}
+              grain={0.08}
+              flare
+              className="w-full max-w-[264px]"
+              style={{
+                padding: '0.5rem',
+                borderRadius: '0.25rem',
+                ['--spotlight-card-surface' as string]: 'var(--page-surface)',
+                ['--spotlight-card-border' as string]: 'var(--page-border)',
+              }}
+            >
+              <img
+                src={ASSETS.portraits.workStreet}
+                alt="Green bomber jacket editorial portrait of Jagetheswaren K."
+                width={578}
+                height={770}
+                className="block aspect-[3/4] w-full object-cover object-top"
+              />
               <div
                 className="mt-2 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
                 style={{ fontFamily: 'var(--page-font-mono)' }}
               >
-                <span>JK — Index Plate</span>
-                <span>Mono 01</span>
+                <span>JK — Archive Plate</span>
+                <span>Street 02</span>
               </div>
-            </div>
+            </SpotlightCard>
           </div>
         </header>
 
@@ -402,11 +414,28 @@ export function WorkPage() {
                         to={`/projects/${item.slug}`}
                         onMouseEnter={() => play('hoverTick')}
                         onClick={() => play('click')}
-                        className="group block h-full border border-[var(--page-border)] bg-[var(--page-surface)] transition-colors hover:border-[var(--page-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)]"
+                        className="group block h-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)]"
                       >
                         <SpotlightCard
-                          tint="rgba(237, 237, 234, 0.06)"
+                          theme="dark"
+                          shape="circle"
+                          spotlightColor="#ff6a3d"
+                          intensity={0.14}
+                          spotlightSize={280}
+                          softness={0.72}
+                          borderGlow={0.55}
+                          proximity={80}
+                          smoothing={0.3}
+                          grain={0.04}
+                          flare
                           className="flex h-full flex-col"
+                          style={{
+                            padding: 0,
+                            borderRadius: 0,
+                            boxShadow: 'none',
+                            ['--spotlight-card-surface' as string]: 'var(--page-surface)',
+                            ['--spotlight-card-border' as string]: 'var(--page-border)',
+                          }}
                         >
                           {/* Visual thumbnail or clean typographic cover */}
                           <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--page-border)] bg-[#111114]">

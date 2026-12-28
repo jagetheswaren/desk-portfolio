@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { profile } from '@/data/profile';
+import { ASSETS } from '@/data/assets';
 import { downloadVCard } from '@/utils/vcard';
 import { useAudio } from '@/hooks/useAudio';
 import { RouteMeta } from '@/components/RouteMeta';
@@ -11,6 +12,7 @@ import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { ClickSpark } from '@/components/react-bits/ClickSpark';
 import { Noise } from '@/components/react-bits/Noise';
+import { SpotlightCard } from '@/components/react-bits/SpotlightCard';
 
 const inquirySchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name.'),
@@ -208,26 +210,73 @@ export function ContactPage() {
       <SoundToggle tone="light" />
 
       <main className="relative z-[2] mx-auto max-w-[1160px] px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
-        <header className="border-b border-[var(--page-border)] pb-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2e5a4c]" aria-hidden="true" />
-            <p
-              className="min-h-[2.4em] text-[0.68rem] uppercase tracking-[0.16em] text-[var(--page-muted)] sm:min-h-0"
-              style={{ fontFamily: 'var(--page-font-mono)' }}
+        <header className="grid gap-8 border-b border-[var(--page-border)] pb-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2e5a4c]" aria-hidden="true" />
+              <p
+                className="min-h-[2.4em] text-[0.68rem] uppercase tracking-[0.16em] text-[var(--page-muted)] sm:min-h-0"
+                style={{ fontFamily: 'var(--page-font-mono)' }}
+              >
+                <DecryptedText text="DISPATCH STATIONERY · DIRECT CHANNELS" />
+              </p>
+            </div>
+            <h1
+              className="mt-4 text-[clamp(2.6rem,6vw,4.8rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[var(--page-ink)]"
+              style={{ fontFamily: 'var(--page-font-display)' }}
             >
-              <DecryptedText text="DISPATCH STATIONERY · DIRECT CHANNELS" />
+              Reach Out Directly
+            </h1>
+            <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--page-muted)]">
+              {profile.availability}. Prefer clear async communication — email directly, copy the
+              address, save my contact card, or send a structured inquiry.
             </p>
           </div>
-          <h1
-            className="mt-4 text-[clamp(2.6rem,6vw,4.8rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[var(--page-ink)]"
-            style={{ fontFamily: 'var(--page-font-display)' }}
-          >
-            Reach Out Directly
-          </h1>
-          <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--page-muted)]">
-            {profile.availability}. Prefer clear async communication — email directly, copy the
-            address, save my contact card, or send a structured inquiry.
-          </p>
+
+          <figure className="lg:col-span-4 lg:flex lg:justify-end">
+            <SpotlightCard
+              theme="light"
+              shape="beam"
+              spotlightColor="#2e5a4c"
+              intensity={0.24}
+              spotlightSize={250}
+              softness={0.72}
+              borderGlow={0.8}
+              proximity={85}
+              smoothing={0.3}
+              grain={0.06}
+              flare
+              className="w-full max-w-[230px]"
+              style={{
+                padding: '0.5rem',
+                borderRadius: '0.25rem',
+                ['--spotlight-card-surface' as string]: 'var(--page-surface)',
+                ['--spotlight-card-border' as string]: 'var(--page-border)',
+              }}
+            >
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet={`${ASSETS.portraits.contactEditorialAi.w640} 640w, ${ASSETS.portraits.contactEditorialAi.w1280} 1280w`}
+                  sizes="230px"
+                />
+                <img
+                  src={ASSETS.portraits.contactEditorialAi.w640}
+                  alt="Editorial studio portrait of Jagetheswaren K. wearing an espresso blazer against muted sage plaster"
+                  width={640}
+                  height={853}
+                  className="block aspect-[3/4] w-full object-cover object-top"
+                />
+              </picture>
+              <figcaption
+                className="mt-2 flex items-center justify-between text-[0.58rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
+                style={{ fontFamily: 'var(--page-font-mono)' }}
+              >
+                <span>JK — Dispatch</span>
+                <span>Slate 04</span>
+              </figcaption>
+            </SpotlightCard>
+          </figure>
         </header>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-12">

@@ -14,6 +14,7 @@ import { SoundToggle } from '@/components/SoundToggle';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Noise } from '@/components/react-bits/Noise';
 import { ShinyText } from '@/components/react-bits/ShinyText';
+import { SpotlightCard } from '@/components/react-bits/SpotlightCard';
 
 export function AboutPage() {
   const { play } = useAudio();
@@ -82,18 +83,36 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Nano Banana 4K-styled Editorial Portrait */}
+          {/* Bespoke AI Editorial Portrait inside React Bits SpotlightCard */}
           <figure className="lg:col-span-5">
-            <div className="border border-[var(--page-border)] bg-[var(--page-surface-elevated)] p-2.5 shadow-[var(--shadow-paper-mid)]">
+            <SpotlightCard
+              theme="light"
+              shape="circle"
+              spotlightColor="#1f4fd8"
+              intensity={0.22}
+              spotlightSize={280}
+              softness={0.72}
+              borderGlow={0.75}
+              proximity={80}
+              smoothing={0.3}
+              grain={0.05}
+              flare
+              style={{
+                padding: '0.625rem',
+                borderRadius: '0.25rem',
+                ['--spotlight-card-surface' as string]: 'var(--page-surface-elevated)',
+                ['--spotlight-card-border' as string]: 'var(--page-border)',
+              }}
+            >
               <picture>
                 <source
                   type="image/webp"
-                  srcSet={`${ASSETS.portraits.aboutEditorial.w640} 640w, ${ASSETS.portraits.aboutEditorial.w1280} 1280w`}
+                  srcSet={`${ASSETS.portraits.aboutStudioAi.w640} 640w, ${ASSETS.portraits.aboutStudioAi.w1280} 1280w`}
                   sizes="(max-width: 1024px) 100vw, 480px"
                 />
                 <img
-                  src={ASSETS.portraits.aboutEditorial.w640}
-                  alt="Editorial studio portrait of Jagetheswaren K. against warm linen paper"
+                  src={ASSETS.portraits.aboutStudioAi.w640}
+                  alt="Editorial studio portrait of Jagetheswaren K. in a dark charcoal overshirt against warm linen"
                   width={960}
                   height={1280}
                   className="block aspect-[3/4] w-full object-cover object-top"
@@ -104,9 +123,9 @@ export function AboutPage() {
                 style={{ fontFamily: 'var(--page-font-mono)' }}
               >
                 <span>{profile.name}</span>
-                <span>{profile.location}</span>
+                <span>Edition 03</span>
               </figcaption>
-            </div>
+            </SpotlightCard>
           </figure>
         </header>
 
