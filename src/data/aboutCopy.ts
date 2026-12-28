@@ -36,6 +36,20 @@ export interface AboutLocaleCopy {
   primaryCta: string;
   secondaryCta: string;
   rainCaption: string;
+  terminalLines: string[];
+  metricLabels: {
+    pillars: string;
+    tools: string;
+    workflows: string;
+    education: string;
+  };
+  rainControls: {
+    burst: string;
+    pause: string;
+    resume: string;
+    bulletTime: string;
+    hint: string;
+  };
   cardRole: string;
   cardStats: [
     { value: string; label: string },
@@ -88,7 +102,26 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
       'Good software feels like a well-made physical object — clear edges, honest weight, nothing wasted.',
     primaryCta: 'Explore Archive →',
     secondaryCta: 'Get in touch',
-    rainCaption: 'TAMIL SCRIPT · TERMINAL RAIN / INK MODE',
+    rainCaption: 'TAMIL SCRIPT · TERMINAL RAIN / GLOW ON #0A0A0A',
+    terminalLines: [
+      'whoami --role="Software Developer"',
+      'study --degree="B.Tech AI & Data Science · SECE"',
+      'origin --place="Pollachi, Tamil Nadu, India"',
+      'status --open="internships · AI builds · collaborations"',
+    ],
+    metricLabels: {
+      pillars: 'Disciplines',
+      tools: 'Stack Tools',
+      workflows: 'AG Nodes',
+      education: 'Edu Stages',
+    },
+    rainControls: {
+      burst: 'Burst',
+      pause: 'Pause',
+      resume: 'Resume',
+      bulletTime: 'Bullet Time',
+      hint: 'Click open space for cascade · Hover slows time',
+    },
     cardRole: 'B.Tech AI & Data Science',
     cardStats: [
       { value: 'SECE', label: 'College' },
@@ -216,7 +249,7 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
     ],
     colophonTitle: 'Typographic Rain Note',
     colophonBody:
-      'The background stream layers Tamil vowels and consonants in cyan-azure ink (#26afff / #E8FFF0) on archival paper, pausing automatically when reduced motion is enabled.',
+      'Streams of Tamil vowels and consonants fall in layered columns (#26afff trails, #E8FFF0 lead glyphs) over obsidian #0A0A0A. Auto-switches to glow mode on dark surfaces and renders a static frame for reduced-motion preferences.',
   },
 
   ta: {
@@ -238,7 +271,26 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
       'நல்ல மென்பொருள் என்பது கையால் நேர்த்தியாகச் செய்யப்பட்ட ஒரு பொருளைப் போல — தெளிவான வடிவம், தேவையற்றது எதுவுமில்லை.',
     primaryCta: 'திட்டங்களைக் காண்க →',
     secondaryCta: 'தொடர்பு கொள்ள',
-    rainCaption: 'தமிழ் எழுத்துக்கள் · டெர்மினல் மழை (இங்க் வடிவம்)',
+    rainCaption: 'தமிழ் எழுத்துக்கள் · டெர்மினல் மழை (#0A0A0A)',
+    terminalLines: [
+      'whoami --பணி="மென்பொருள் மேம்பாட்டாளர்"',
+      'study --பட்டம்="B.Tech AI & தரவு அறிவியல் · SECE"',
+      'origin --இடம்="பொள்ளாச்சி, தமிழ்நாடு, இந்தியா"',
+      'status --நிலை="வாய்ப்புகள் & AI இணைப்பணிகளுக்குத் தயார்"',
+    ],
+    metricLabels: {
+      pillars: 'பணிப் பிரிவுகள்',
+      tools: 'கருவிகள்',
+      workflows: 'பணிமுறைகள்',
+      education: 'கல்வி நிலைகள்',
+    },
+    rainControls: {
+      burst: 'மழை அலை',
+      pause: 'நிறுத்து',
+      resume: 'தொடர்',
+      bulletTime: 'மெதுவாக்கம்',
+      hint: 'காலி இடத்தைக் கிளிக் செய்க · சுட்டியுடன் நேரம் மெதுவாகும்',
+    },
     cardRole: 'B.Tech AI & தரவு அறிவியல்',
     cardStats: [
       { value: 'SECE', label: 'கல்லூரி' },
@@ -366,6 +418,6 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
     ],
     colophonTitle: 'தமிழ் எழுத்து மழைக் குறிப்பு',
     colophonBody:
-      'பின்னணியில் உயிர் மற்றும் மெய்யெழுத்துக்கள் நீல-சியான் மை நிறங்களில் (#26afff / #E8FFF0) அச்சுத் தாளின் மீது மெதுவாகப் பொழிகின்றன. குறைந்த அசைவு விருப்பம் இருந்தால் அசைவு தாமாகவே நிற்கும்.',
+      'தமிழ் உயிர் மற்றும் மெய்யெழுத்துக்கள் கருப்பு (#0A0A0A) பின்னணியில் #26afff மற்றும் #E8FFF0 ஒளி நிறங்களில் இரு அடுக்குகளாகப் பொழிகின்றன. குறைந்த அசைவு விருப்பம் இருந்தால் அசைவு தானாக நிற்கும்.',
   },
 };

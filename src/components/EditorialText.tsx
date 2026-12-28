@@ -123,24 +123,30 @@ export function RotatingPhrase({
 }
 
 /**
- * Subtle animated ink-sweep gradient accent text matching Terminal Rain cyan ink.
+ * Subtle animated ink-sweep gradient accent text matching Terminal Rain cyan-mint palette.
  */
 export function InkGradientText({
   children,
+  tone = 'light',
   className = '',
   style,
 }: {
   children: ReactNode;
+  tone?: 'light' | 'dark';
   className?: string;
   style?: MotionStyle;
 }) {
   const reduced = useReducedMotion();
+  const gradient =
+    tone === 'dark'
+      ? 'linear-gradient(100deg, #26afff 0%, #E8FFF0 38%, #63c7ff 68%, #26afff 100%)'
+      : 'linear-gradient(100deg, #0b5d99 0%, #26afff 42%, #1d5b4c 72%, #0b5d99 100%)';
 
   return (
     <motion.span
       className={`inline-block bg-clip-text text-transparent ${className}`}
       style={{
-        backgroundImage: 'linear-gradient(100deg, #0b5d99 0%, #26afff 42%, #1d5b4c 72%, #0b5d99 100%)',
+        backgroundImage: gradient,
         backgroundSize: '220% 100%',
         ...style,
       }}
@@ -149,6 +155,107 @@ export function InkGradientText({
     >
       {children}
     </motion.span>
+  );
+}
+
+/**
+ * Crisp grapheme-safe terminal typewriter readout with subtle cursor caret.
+ */
+export function TypewriterReadout({
+  lines,
+  className = '',
+  style,
+  typingMs = 38,
+  holdMs = 2200,
+}: {
+  lines: string[];
+  className?: string;
+  style?: CSSProperties;
+  typingMs?: number;
+  holdMs?: number;
+}) {
+  const reduced = useReducedMotion();
+  const [lineIdx, setLineIdx] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+
+  const safeLine = lines[lineIdx % lines.length] ?? '';
+  const clusters = useMemo(() => splitGraphemes(safeLine), [safeLine]);
+
+  useEffect(() => {
+    setLineIdx(0);
+    setCharCount(0);
+  }, [lines]);
+
+  useEffect(() => {
+    if (reduced || lines.length === 0) return;
+    if (charCount < clusters.length) {
+      const id = window.setTimeout(() => setCharCount((c) => c + 1), typingMs);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(() => {
+      setCharCount(0);
+      setLineIdx((prev) => (prev + 1) % lines.length);
+    }, holdMs);
+    return () => window.clearTimeout(id);
+  }, [charCount, clusters.length, lines.length, typingMs, holdMs, reduced]);
+
+  const displayed = reduced ? safeLine : clusters.slice(0, charCount).join('');
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className}`} style={style}>
+      <span className="text-[#26afff]" aria-hidden="true">
+        $
+      </span>
+      <span className="sr-only">{safeLine}</span>
+      <span aria-hidden="true">{displayed}</span>
+      <span
+        aria-hidden="true"
+        className={`inline-block h-[1em] w-[2px] bg-[#E8FFF0] ${reduced ? 'opacity-60' : 'animate-pulse'}`}
+      />
+    </span>
+  );
+}
+
+/**
+ * Clean rolling number tick for strictly factual array counts on the page.
+ */
+export function MetricTick({
+  value,
+  label,
+  className = '',
+}: {
+  value: number;
+  label: string;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(reduced ? value : 0);
+
+  useEffect(() => {
+    if (reduced) {
+      setShown(value);
+      return;
+    }
+    setShown(0);
+    let current = 0;
+    const stepMs = Math.max(40, Math.round(480 / Math.max(1, value)));
+    const id = window.setInterval(() => {
+      current += 1;
+      setShown(Math.min(value, current));
+      if (current >= value) window.clearInterval(id);
+    }, stepMs);
+    return () => window.clearInterval(id);
+  }, [value, reduced]);
+
+  return (
+    <div className={className}>
+      <span className="block font-mono text-2xl font-bold tabular-nums text-[#E8FFF0] sm:text-3xl">
+        {String(shown).padStart(2, '0')}
+      </span>
+      <span className="mt-1 block text-[0.64rem] uppercase tracking-[0.14em] text-[#9eb6c2]">
+        {label}
+      </span>
+    </div>
   );
 }
 
