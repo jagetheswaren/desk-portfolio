@@ -4,6 +4,7 @@ import { profile, type SocialLink } from '@/data/profile';
 import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
+import { SlingButton } from '@/components/react-bits/SlingButton';
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
   email: '/icons/gmail.svg',
@@ -71,7 +72,7 @@ export function ContactScene() {
     <footer
       id="scene-contact"
       aria-label="Contact keyboard"
-      className="relative flex min-h-[82vh] w-full flex-col justify-between overflow-hidden bg-[#12141a] px-6 pt-20 pb-8 text-[var(--color-paper)] sm:px-12"
+      className="relative flex min-h-[82vh] w-full flex-col justify-between overflow-x-clip bg-[#12141a] px-6 pt-20 pb-12 text-[var(--color-paper)] sm:px-12"
       style={{
         backgroundImage:
           'radial-gradient(ellipse at 25% 15%, rgba(255,255,255,0.05), transparent 52%), radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.45) 100%)',
@@ -223,13 +224,32 @@ export function ContactScene() {
                 ))}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center text-[0.62rem] text-[var(--color-paper)]/82 underline decoration-white/30 underline-offset-4 hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
-          >
-            Back to top ↑
-          </button>
+          <div className="flex items-center gap-4">
+            <span className="font-mono-label text-[0.62rem] text-[var(--color-paper)]/75">
+              Back to top
+            </span>
+            <SlingButton
+              onSend={scrollToTop}
+              ariaLabel="Back to top"
+              padColor="#a9d565"
+              iconColor="#ffffff"
+              accentColor="#f5f5f5"
+              wellColor="#27272a"
+              bandColor="#52525b"
+              size={56}
+              strokeWidth={3}
+              armAt={48}
+              maxPull={160}
+              launchSpeed={2600}
+              recoil={0.2}
+              flight={120}
+              particles={14}
+              spread={60}
+              axis="any"
+              tapSends
+              disabled={false}
+            />
+          </div>
         </div>
       </div>
 
