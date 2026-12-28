@@ -13,6 +13,7 @@ import { PvcCardFallback } from '@/components/PvcCardFallback';
 import { Sticker } from '@/components/Sticker';
 import { StickyNote } from '@/components/StickyNote';
 import { PaperStrip } from '@/components/PaperStrip';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 // Lazy-load heavy 3D canvases only when approaching Scene 3 (~2 viewports away)
 const LazyLanyardCard = lazy(() => import('@/three/LanyardCard'));
@@ -694,6 +695,17 @@ export function AboutDeskScene() {
         ref={dimOverlayRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[35] bg-[#0b0b0f] opacity-0"
+      />
+
+      {/* Interactive die-cut keycap sticker on the blue cutting mat (Home 03) */}
+      <PeelStickerBadge
+        src="/assets/stickers/ctrl-keycap.png"
+        alt="Everything is under CTRL keycap sticker"
+        width={136}
+        rotate={-6}
+        finish="gloss"
+        zoneClassName="h-[195px] w-[205px]"
+        className="absolute bottom-6 right-5 z-[26] hidden xl:block"
       />
 
       {/* Real Mobile (< 768px) Vertical Stack Layout */}

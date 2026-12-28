@@ -24,6 +24,7 @@ import { Noise } from '@/components/react-bits/Noise';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 import { TerminalRain } from '@/components/TerminalRain';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 import {
   BlurRevealText,
   InkGradientText,
@@ -160,7 +161,7 @@ export function AboutPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 lg:flex lg:justify-end">
+          <div className="flex flex-col items-start gap-6 lg:col-span-5 lg:items-end">
             <ProfileSpotlightCard
               theme="dark"
               spotlightColor="#7c3aed"
@@ -177,6 +178,15 @@ export function AboutPage() {
               secondaryIcon="github"
               shareValue={typeof window !== 'undefined' ? window.location.href : profile.contactHubUrl}
               shareLabel="Copy About page link"
+            />
+            <PeelStickerBadge
+              src="/assets/stickers/clock-0901.png"
+              alt="09:01 orbital clock sticker"
+              width={142}
+              rotate={8}
+              finish="gloss"
+              zoneClassName="h-[195px] w-[225px]"
+              className="relative hidden lg:block"
             />
           </div>
         </header>

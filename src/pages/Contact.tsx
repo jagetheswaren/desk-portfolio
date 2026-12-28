@@ -13,6 +13,7 @@ import { Magnet } from '@/components/react-bits/Magnet';
 import { ClickSpark } from '@/components/react-bits/ClickSpark';
 import { Noise } from '@/components/react-bits/Noise';
 import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 const inquirySchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name.'),
@@ -599,6 +600,17 @@ export function ContactPage() {
           </section>
         </div>
       </main>
+
+      {/* Interactive matte No Bad Vibes sticker on /contact */}
+      <PeelStickerBadge
+        src="/assets/stickers/no-bad-vibes.png"
+        alt="No Bad Vibes sticker"
+        width={142}
+        rotate={6}
+        finish="matte"
+        zoneClassName="h-[205px] w-[215px]"
+        className="fixed bottom-5 right-5 z-[18] hidden lg:block"
+      />
 
       <Toast message={toast} />
     </div>

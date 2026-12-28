@@ -7,6 +7,7 @@ import { generateHorizontalTearPath } from '@/utils/tearPath';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { ProfileCard } from '@/components/react-bits/ProfileCard';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 /**
  * Exact per-letter baseline offset & rotation from Section 8 brief:
@@ -147,6 +148,17 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
       >
         &rsquo;26
       </span>
+
+      {/* Interactive copy/paste sticker on Scene 02 Hero right margin */}
+      <PeelStickerBadge
+        src="/assets/stickers/copy-paste.png"
+        alt="copy paste sticker"
+        width={142}
+        rotate={7}
+        finish="gloss"
+        zoneClassName="h-[150px] w-[210px]"
+        className="absolute right-[5%] top-[68vh] z-[17] hidden xl:block"
+      />
 
       {/* Giant bouncing PORTFOLIO word behind the portrait */}
       <div className="pointer-events-none absolute inset-x-0 top-[15vh] z-[13] flex justify-center px-3 sm:top-[13vh] md:top-[14vh]">

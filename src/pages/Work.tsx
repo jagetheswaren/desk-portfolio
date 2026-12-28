@@ -15,6 +15,7 @@ import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 import { profile } from '@/data/profile';
 import { TiltedCard } from '@/components/react-bits/TiltedCard';
 import { Noise } from '@/components/react-bits/Noise';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 type FilterTier = 'all' | ProjectTier;
 type ViewMode = 'grid' | 'index';
@@ -176,8 +177,8 @@ export function WorkPage() {
             </div>
           </div>
 
-          {/* Compact React Bits SpotlightCard with small green-jacket portrait */}
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
+          {/* Compact React Bits SpotlightCard with small green-jacket portrait + NO LIMITS sticker */}
+          <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:items-end">
             <ProfileSpotlightCard
               theme="dark"
               spotlightColor="#7c3aed"
@@ -198,6 +199,15 @@ export function WorkPage() {
               secondaryIcon="github"
               shareValue={typeof window !== 'undefined' ? window.location.href : `${profile.contactHubUrl}`}
               shareLabel="Copy Work archive link"
+            />
+            <PeelStickerBadge
+              src="/assets/stickers/no-limits.png"
+              alt="NO LIMITS sticker"
+              width={168}
+              rotate={-5}
+              finish="holo"
+              zoneClassName="h-[118px] w-[250px]"
+              className="relative hidden lg:block"
             />
           </div>
         </header>

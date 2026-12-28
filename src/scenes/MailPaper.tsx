@@ -6,6 +6,7 @@ import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { generateVerticalTearPaths } from '@/utils/tearPath';
 import { PORTFOLIO_LETTERS, TearHeroLayer, type TearHeroRefs } from './Tear';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 interface MailSheetContentProps {
   side?: 'whole' | 'left' | 'right';
@@ -679,6 +680,17 @@ export function MailPaperScene() {
           </div>
         </div>
       </div>
+
+      {/* Interactive embroidered name patch sticker pinned on opening page (Home 01) */}
+      <PeelStickerBadge
+        src="/assets/stickers/hello-name-jk.png"
+        alt="Hello my name is Jagetheswaren K. sticker"
+        width={210}
+        rotate={-8}
+        finish="matte"
+        zoneClassName="h-[235px] w-[285px]"
+        className="absolute bottom-8 left-4 z-[26] hidden lg:block xl:left-10 xl:bottom-10"
+      />
     </section>
   );
 }

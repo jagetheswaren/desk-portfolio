@@ -6,6 +6,7 @@ import { featuredProjects, projects, type ProjectItem } from '@/data/projects';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createSeededRandom } from '@/utils/seededRandom';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 const TAB_POSITIONS = ['left-[5%]', 'left-[30%]', 'left-[56%]'] as const;
 
@@ -276,6 +277,28 @@ export function ProjectsStackScene() {
 
       {/* Desktop pinned folder stack + thin mono index counter */}
       <div className="relative hidden h-[calc(100vh-110px)] w-full items-center justify-center md:flex">
+        {/* Side sticker — LEFT margin flanking Selected Folders (Home 04) */}
+        <PeelStickerBadge
+          src="/assets/stickers/work-folder-lime.png"
+          alt="WORK folder sticker"
+          width={162}
+          rotate={-9}
+          finish="holo"
+          zoneClassName="h-[220px] w-[240px]"
+          className="absolute left-4 top-1/2 z-[28] hidden -translate-y-1/2 lg:block xl:left-8"
+        />
+
+        {/* Side sticker — RIGHT lower margin below folder counter (Home 04) */}
+        <PeelStickerBadge
+          src="/assets/stickers/creative-folder.png"
+          alt="creative stuff folder sticker"
+          width={158}
+          rotate={6}
+          finish="gloss"
+          zoneClassName="h-[210px] w-[230px]"
+          className="absolute bottom-6 right-4 z-[28] hidden lg:block xl:right-8"
+        />
+
         {/* Side index counter (updated directly via DOM refs — zero React re-renders) */}
         <div
           aria-live="polite"

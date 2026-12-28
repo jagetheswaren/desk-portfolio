@@ -8,6 +8,7 @@ import { projects } from '@/data/projects';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Toast } from '@/components/Toast';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 /**
  * Scene 6 — Flatbed resume scanner lying on the blue cutting mat.
@@ -321,6 +322,17 @@ export function ScannerScene() {
           )}
         </div>
       </div>
+
+      {/* Interactive holographic Future Ready sticker (Home 06) */}
+      <PeelStickerBadge
+        src="/assets/stickers/future-ready.png"
+        alt="Future Ready sticker"
+        width={158}
+        rotate={9}
+        finish="holo"
+        zoneClassName="h-[225px] w-[225px]"
+        className="absolute right-5 top-1/2 z-[20] hidden -translate-y-1/2 lg:block xl:right-10"
+      />
 
       <Toast message={toast} />
     </section>

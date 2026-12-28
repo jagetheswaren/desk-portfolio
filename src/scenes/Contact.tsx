@@ -5,6 +5,7 @@ import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
 import { SlingButton } from '@/components/react-bits/SlingButton';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
   email: '/icons/gmail.svg',
@@ -252,6 +253,17 @@ export function ContactScene() {
           </div>
         </div>
       </div>
+
+      {/* Interactive blue-screen laptop sticker (Home 07) */}
+      <PeelStickerBadge
+        src="/assets/stickers/bsod-laptop.png"
+        alt="Retro blue screen laptop sticker"
+        width={154}
+        rotate={-7}
+        finish="gloss"
+        zoneClassName="h-[215px] w-[225px]"
+        className="absolute right-6 top-16 z-[12] hidden lg:block xl:right-12"
+      />
 
       <Toast message={toast} />
     </footer>

@@ -5,6 +5,7 @@ import { experienceEntries } from '@/data/experience';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createSeededRandom } from '@/utils/seededRandom';
+import { PeelStickerBadge } from '@/components/PeelStickerBadge';
 
 /**
  * Scene 5 — Pinned paper timeline.
@@ -191,6 +192,17 @@ export function TimelineScene() {
           </ol>
         </div>
       </div>
+
+      {/* Interactive die-cut progress sticker (Home 05) */}
+      <PeelStickerBadge
+        src="/assets/stickers/progress-ticket.png"
+        alt="Progress over perfection sticker"
+        width={152}
+        rotate={-10}
+        finish="matte"
+        zoneClassName="h-[175px] w-[225px]"
+        className="absolute bottom-7 left-5 z-[20] hidden lg:block xl:left-10"
+      />
     </section>
   );
 }
