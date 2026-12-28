@@ -1,141 +1,381 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+
+// Code-split self-hosted Tamil webfonts strictly inside /about (zero impact on other routes)
+import '@fontsource/noto-sans-tamil/400.css';
+import '@fontsource/noto-sans-tamil/500.css';
+import '@fontsource/noto-sans-tamil/700.css';
+
 import { profile } from '@/data/profile';
-import { experienceEntries } from '@/data/experience';
-import { extendedSkills, geminiAntiGravityNodes } from '@/data/skills';
+import { geminiAntiGravityNodes } from '@/data/skills';
 import { getProjectBySlug } from '@/data/projects';
+import { extendedSkills } from '@/data/skills';
 import { ASSETS } from '@/data/assets';
+import { ABOUT_COPY, type AboutLang } from '@/data/aboutCopy';
 import { useAudio } from '@/hooks/useAudio';
 import { motionPresets } from '@/lib/motion/presets';
 import { SectionNav } from '@/components/SectionNav';
 import { RouteMeta } from '@/components/RouteMeta';
 import { SoundToggle } from '@/components/SoundToggle';
-import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Noise } from '@/components/react-bits/Noise';
-import { ShinyText } from '@/components/react-bits/ShinyText';
+import { Magnet } from '@/components/react-bits/Magnet';
 import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
+import { TerminalRain } from '@/components/TerminalRain';
+import {
+  BlurRevealText,
+  InkGradientText,
+  RotatingPhrase,
+  TamilAwareScramble,
+} from '@/components/EditorialText';
+
+const RAIN_COLORS: [string, string] = ['#26afff', '#E8FFF0'];
 
 export function AboutPage() {
   const { play } = useAudio();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const lang: AboutLang = searchParams.get('lang') === 'ta' ? 'ta' : 'en';
+  const copy = ABOUT_COPY[lang];
+  const isTamil = lang === 'ta';
+
   const [activeNodeId, setActiveNodeId] = useState(geminiAntiGravityNodes[0].id);
-  const activeNode =
+  const activeNodeMeta =
     geminiAntiGravityNodes.find((n) => n.id === activeNodeId) ?? geminiAntiGravityNodes[0];
+  const activeNodeCopy =
+    copy.agNodes.find((n) => n.id === activeNodeMeta.id) ?? copy.agNodes[0];
+
+  const switchLang = (next: AboutLang) => {
+    if (next === lang) return;
+    play('click');
+    const updated = new URLSearchParams(searchParams);
+    if (next === 'ta') updated.set('lang', 'ta');
+    else updated.delete('lang');
+    setSearchParams(updated, { replace: true });
+  };
+
+  const displayFont = isTamil
+    ? '"Noto Sans Tamil", "Nirmala UI", sans-serif'
+    : 'var(--page-font-display)';
+  const bodyFont = isTamil
+    ? '"Noto Sans Tamil", "Nirmala UI", "Inter", sans-serif'
+    : '"Inter", "Noto Sans Tamil", sans-serif';
 
   return (
     <div
       data-theme="about"
-      className="relative min-h-screen overflow-x-clip bg-[var(--page-bg)] text-[var(--page-ink)]"
-      style={{ fontFamily: 'var(--page-font-body)' }}
+      lang={lang}
+      className="relative min-h-screen overflow-x-clip bg-[#f3f7f9] text-[#11191e]"
+      style={{ fontFamily: bodyFont }}
     >
-      <Noise opacity={0.045} />
-      <RouteMeta
-        title="About — Jagetheswaren K."
-        description="Background, verified education, technical stack, and Gemini Anti-Gravity engineering workflows of Jagetheswaren K."
+      {/* Full-bleed Tamil Terminal Rain (ink mode on light archival paper) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 opacity-[0.88]"
+        style={{
+          maskImage:
+            'radial-gradient(ellipse 92% 84% at 50% 42%, rgba(0,0,0,0.68) 0%, rgba(0,0,0,1) 72%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 92% 84% at 50% 42%, rgba(0,0,0,0.68) 0%, rgba(0,0,0,1) 72%)',
+        }}
+      >
+        <TerminalRain colors={RAIN_COLORS} mode="ink" charset="tamil" density={1.1} />
+      </div>
+
+      {/* Subtle architectural paper tint veil to keep rain vibrant and ink crisp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(243,247,249,0.34) 0%, rgba(243,247,249,0.52) 45%, rgba(243,247,249,0.44) 100%)',
+        }}
       />
+
+      <Noise opacity={0.032} />
+      <RouteMeta title={copy.metaTitle} description={copy.metaDesc} />
       <SectionNav tone="light" />
       <SoundToggle tone="light" />
 
       <main className="relative z-[2] mx-auto max-w-[1320px] px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
-        {/* Magazine Split Hero */}
-        <header className="grid gap-10 border-b border-[var(--page-border)] pb-14 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-7">
-            <p
-              className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--page-accent)]"
-              style={{ fontFamily: 'var(--page-font-mono)' }}
+        {/* Top Masthead Controls: Issue label + EN / தமிழ் toggle */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#11191e]/15 pb-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span
+              className="text-[0.7rem] font-bold uppercase tracking-[0.18em]"
+              style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
             >
-              <DecryptedText text="ISSUE 03 · PROFILE & CAPABILITIES" />
-            </p>
-            <h1
-              className="mt-4 text-[clamp(2.5rem,5.4vw,4.5rem)] font-black leading-[1.01] tracking-[-0.03em] text-[var(--page-ink)]"
-              style={{ fontFamily: 'var(--page-font-display)' }}
+              <InkGradientText>{copy.issueEyebrow}</InkGradientText>
+            </span>
+            <span className="hidden h-3 w-px bg-[#11191e]/20 sm:inline-block" aria-hidden="true" />
+            <span
+              className="inline-flex items-center gap-1.5 border border-[#26afff]/40 bg-[#fbfdfe]/85 px-2.5 py-1 text-[0.68rem] font-medium text-[#0c4f78]"
+              style={{ fontFamily: '"Noto Sans Tamil", "Nirmala UI", "JetBrains Mono", sans-serif' }}
             >
-              Building practical software with print-level care.
-            </h1>
-            <p className="mt-6 max-w-[60ch] text-base leading-[1.7] text-[var(--page-muted)] sm:text-lg">
-              {profile.aboutBody}
-            </p>
-            <blockquote
-              className="mt-8 border-l-2 border-[var(--page-accent)] pl-5 text-xl font-bold italic leading-snug text-[var(--page-ink)] sm:text-2xl"
-              style={{ fontFamily: 'var(--page-font-display)' }}
-            >
-              &ldquo;Good software feels like a well-made physical object — clear edges, honest
-              weight, nothing wasted.&rdquo;
-            </blockquote>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#26afff]" aria-hidden="true" />
+              {copy.bilingualBadge}
+            </span>
+          </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/work"
-                onClick={() => play('click')}
-                className="inline-flex min-h-[44px] items-center border border-[var(--page-ink)] bg-[var(--page-ink)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--page-bg)] transition-transform active:translate-y-0.5"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
+          {/* Bilingual EN / தமிழ் switch */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex border border-[#11191e]/20 bg-[#fbfdfe]/92 p-0.5 shadow-[0_2px_10px_rgba(17,25,30,0.06)] backdrop-blur-sm"
+          >
+            {(['en', 'ta'] as const).map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => switchLang(code)}
+                  className={`min-h-[36px] cursor-pointer px-3.5 text-[0.72rem] font-bold tracking-[0.06em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#26afff] ${
+                    active
+                      ? 'bg-[#11191e] text-[#f3f7f9]'
+                      : 'bg-transparent text-[#11191e]/75 hover:bg-[#26afff]/12 hover:text-[#11191e]'
+                  }`}
+                  style={{
+                    fontFamily:
+                      code === 'ta'
+                        ? '"Noto Sans Tamil", "Nirmala UI", sans-serif'
+                        : 'var(--page-font-mono)',
+                  }}
+                >
+                  {code === 'en' ? 'EN' : 'தமிழ்'}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Redesigned Editorial Split Hero */}
+        <header className="grid gap-10 pb-16 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-7">
+            <h1
+              className={`font-black text-[#11191e] ${
+                isTamil
+                  ? 'text-[clamp(1.75rem,3.05vw,2.55rem)] leading-[1.28] tracking-[-0.005em]'
+                  : 'text-[clamp(2.55rem,5.2vw,4.45rem)] leading-[1.02] tracking-[-0.03em]'
+              }`}
+              style={{ fontFamily: displayFont }}
+            >
+              <BlurRevealText key={lang} text={copy.headline} />
+            </h1>
+
+            {/* Dynamic Rotating Focus Line */}
+            <div className="mt-6 flex flex-wrap items-center gap-3 border-y border-[#11191e]/14 bg-[#fbfdfe]/82 px-4 py-3 backdrop-blur-[3px]">
+              <span
+                className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#0c69a0]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
               >
-                Explore Archive →
-              </Link>
-              <Link
-                to="/contact"
-                onClick={() => play('click')}
-                className="inline-flex min-h-[44px] items-center border border-[var(--page-ink)] bg-transparent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--page-ink)] transition-colors hover:bg-[var(--page-surface)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
+                {copy.focusPrefix} →
+              </span>
+              <RotatingPhrase
+                phrases={copy.rotatingFocus}
+                className="text-sm font-semibold text-[#11191e] sm:text-base"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+              />
+            </div>
+
+            {/* Translucent reading sheet keeping copy razor sharp above Terminal Rain */}
+            <div className="mt-6 border border-[#11191e]/14 bg-[#fbfdfe]/92 p-6 shadow-[0_12px_36px_-22px_rgba(11,28,40,0.22)] backdrop-blur-[4px] sm:p-7">
+              <p
+                className={`max-w-[62ch] text-[#2c3a43] ${
+                  isTamil ? 'text-[0.98rem] leading-[1.9] sm:text-[1.05rem]' : 'text-base leading-[1.72] sm:text-lg'
+                }`}
               >
-                Get in touch
-              </Link>
+                {copy.body}
+              </p>
+
+              <blockquote
+                className={`mt-6 border-l-[3px] border-[#26afff] pl-5 italic text-[#11191e] ${
+                  isTamil
+                    ? 'text-base font-medium not-italic leading-[1.8] sm:text-lg'
+                    : 'text-xl font-bold leading-snug sm:text-[1.35rem]'
+                }`}
+                style={{ fontFamily: displayFont }}
+              >
+                &ldquo;{copy.quote}&rdquo;
+              </blockquote>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Magnet strength={0.18}>
+                <Link
+                  to="/work"
+                  onClick={() => play('click')}
+                  className="inline-flex min-h-[46px] items-center border border-[#11191e] bg-[#11191e] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#f3f7f9] transition-colors hover:bg-[#0c5d8f] hover:border-[#0c5d8f]"
+                  style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+                >
+                  {copy.primaryCta}
+                </Link>
+              </Magnet>
+              <Magnet strength={0.18}>
+                <Link
+                  to="/contact"
+                  onClick={() => play('click')}
+                  className="inline-flex min-h-[46px] items-center border border-[#11191e]/35 bg-[#fbfdfe]/90 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#11191e] backdrop-blur-sm transition-colors hover:border-[#26afff] hover:bg-[#E8FFF0]/70"
+                  style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+                >
+                  {copy.secondaryCta}
+                </Link>
+              </Magnet>
             </div>
           </div>
 
-          {/* Compact React Bits SpotlightCard with small AI studio portrait */}
-          <div className="lg:col-span-5 lg:flex lg:justify-end">
+          {/* Right Column: Unified Dark Spotlight Profile Card + Rain Specimen Stamp */}
+          <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
             <ProfileSpotlightCard
               theme="dark"
               spotlightColor="#7c3aed"
               avatarSrc={ASSETS.portraits.aboutStudioAi.w640}
               avatarAlt="Editorial portrait of Jagetheswaren K. in a dark charcoal overshirt"
-              name={profile.name}
-              role={profile.degree}
+              name={isTamil ? 'ஜெகதீஸ்வரன் கே.' : profile.name}
+              role={copy.cardRole}
               tags={['Python', 'Three.js']}
-              stats={[
-                { value: 'SECE', label: 'College' },
-                { value: 'AI & DS', label: 'Focus' },
-                { value: 'TN, IN', label: 'Location' },
-              ]}
-              primaryLabel="Get in touch"
+              stats={copy.cardStats}
+              primaryLabel={copy.cardPrimaryLabel}
               primaryTo="/contact"
-              secondaryLabel="View GitHub profile"
+              secondaryLabel={copy.cardSecondaryLabel}
               secondaryHref={profile.contactHubUrl}
               secondaryIcon="github"
               shareValue={typeof window !== 'undefined' ? window.location.href : profile.contactHubUrl}
               shareLabel="Copy About page link"
             />
+
+            <div className="flex w-full max-w-[330px] items-center justify-between gap-3 border border-[#11191e]/15 bg-[#fbfdfe]/92 px-3.5 py-2 backdrop-blur-[3px]">
+              <span
+                className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-[#2c3a43]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+              >
+                {copy.locationStamp}
+              </span>
+              <span className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#26afff] ring-1 ring-[#11191e]/15" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#E8FFF0] ring-1 ring-[#11191e]/25" />
+              </span>
+            </div>
+            <p
+              className="w-full max-w-[330px] text-right text-[0.58rem] uppercase tracking-[0.14em] text-[#0c5d8f]"
+              style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+            >
+              {copy.rainCaption}
+            </p>
           </div>
         </header>
+
+        {/* Ruled Editorial Disciplines Strip */}
+        <section
+          aria-labelledby="pillars-heading"
+          className="border-t border-[#11191e]/16 pt-14 pb-16"
+        >
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p
+                className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#0c69a0]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+              >
+                <TamilAwareScramble text={copy.pillarsEyebrow} lang={lang} trigger="mount" />
+              </p>
+              <h2
+                id="pillars-heading"
+                className={`mt-1.5 font-black text-[#11191e] ${
+                  isTamil ? 'text-2xl leading-[1.35] sm:text-3xl' : 'text-[clamp(1.7rem,3vw,2.45rem)] tracking-[-0.025em]'
+                }`}
+                style={{ fontFamily: displayFont }}
+              >
+                {copy.pillarsHeading}
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid border border-[#11191e]/15 bg-[#fbfdfe]/88 backdrop-blur-[3px] sm:grid-cols-2 lg:grid-cols-4">
+            {copy.pillars.map((pillar, idx) => (
+              <Link
+                key={pillar.code}
+                to={pillar.filterUrl}
+                onClick={() => play('click')}
+                onMouseEnter={() => play('hoverTick')}
+                className={`group flex flex-col justify-between p-6 transition-colors hover:bg-[#E8FFF0]/55 ${
+                  idx > 0 ? 'border-t border-[#11191e]/14 lg:border-l lg:border-t-0' : ''
+                } ${idx === 1 ? 'sm:border-l sm:border-t-0' : ''} ${
+                  idx === 3 ? 'sm:border-l' : ''
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-[0.62rem] font-bold tracking-[0.16em] text-[#0c69a0]"
+                      style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+                    >
+                      <TamilAwareScramble text={pillar.label} lang={lang} trigger="hover" />
+                    </span>
+                    <span
+                      className="text-[0.6rem] text-[#11191e]/45"
+                      style={{ fontFamily: 'var(--page-font-mono)' }}
+                    >
+                      {pillar.code}
+                    </span>
+                  </div>
+                  <h3
+                    className={`mt-3 font-bold text-[#11191e] transition-colors group-hover:text-[#0c5d8f] ${
+                      isTamil ? 'text-base leading-[1.5]' : 'text-lg leading-snug'
+                    }`}
+                    style={{ fontFamily: displayFont }}
+                  >
+                    {pillar.title}
+                  </h3>
+                  <p
+                    className={`mt-2 text-[#3a4a54] ${
+                      isTamil ? 'text-[0.86rem] leading-[1.78]' : 'text-sm leading-relaxed'
+                    }`}
+                  >
+                    {pillar.summary}
+                  </p>
+                </div>
+                <span
+                  className="mt-5 inline-flex items-center text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#11191e]/70 transition-transform group-hover:translate-x-1 group-hover:text-[#0c5d8f]"
+                  style={{ fontFamily: 'var(--page-font-mono)' }}
+                >
+                  /work →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Dedicated Featured Capability: Gemini Anti-Gravity Interactive Matrix */}
         <section
           id="gemini-anti-gravity"
           aria-labelledby="ag-heading"
-          className="mt-16 scroll-mt-24 border-b border-[var(--page-border)] pb-16"
+          className="scroll-mt-24 border-t border-[#11191e]/16 pb-16 pt-14"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p
-                className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--page-accent)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
+                className="text-[0.68rem] font-bold uppercase tracking-[0.18em]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
               >
-                <ShinyText>CORE FEATURED SKILL</ShinyText>
+                <InkGradientText>{copy.agEyebrow}</InkGradientText>
               </p>
               <h2
                 id="ag-heading"
-                className="mt-2 text-[clamp(1.9rem,3.6vw,3rem)] font-black tracking-[-0.025em] text-[var(--page-ink)]"
-                style={{ fontFamily: 'var(--page-font-display)' }}
+                className={`mt-2 font-black text-[#11191e] ${
+                  isTamil
+                    ? 'text-[clamp(1.6rem,3vw,2.45rem)] leading-[1.35]'
+                    : 'text-[clamp(1.9rem,3.6vw,3rem)] tracking-[-0.025em]'
+                }`}
+                style={{ fontFamily: displayFont }}
               >
-                Gemini Anti-Gravity Workflows
+                {copy.agHeading}
               </h2>
             </div>
             <p
-              className="text-[0.66rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
-              style={{ fontFamily: 'var(--page-font-mono)' }}
+              className="text-[0.68rem] uppercase tracking-[0.12em] text-[#3a4a54]"
+              style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
             >
-              Select a node to inspect process
+              {copy.agHint}
             </p>
           </div>
 
@@ -143,7 +383,8 @@ export function AboutPage() {
             {/* Selectable skill nodes */}
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
               {geminiAntiGravityNodes.map((node) => {
-                const selected = node.id === activeNode.id;
+                const nodeCopy = copy.agNodes.find((n) => n.id === node.id) ?? copy.agNodes[0];
+                const selected = node.id === activeNodeMeta.id;
                 return (
                   <button
                     key={node.id}
@@ -153,25 +394,27 @@ export function AboutPage() {
                       setActiveNodeId(node.id);
                     }}
                     onMouseEnter={() => play('hoverTick')}
-                    className={`cursor-pointer border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)] ${
+                    className={`cursor-pointer border p-4 text-left backdrop-blur-[3px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#26afff] ${
                       selected
-                        ? 'border-[var(--page-accent)] bg-[var(--page-accent)] text-[#fbfaf7]'
-                        : 'border-[var(--page-border)] bg-[var(--page-surface-elevated)] text-[var(--page-ink)] hover:border-[var(--page-ink)]/45'
+                        ? 'border-[#0c69a0] bg-[#0c5d8f] text-[#f4fbff] shadow-[0_10px_24px_-14px_rgba(12,93,143,0.75)]'
+                        : 'border-[#11191e]/15 bg-[#fbfdfe]/88 text-[#11191e] hover:border-[#26afff]'
                     }`}
                   >
                     <span
-                      className={`text-[0.6rem] uppercase tracking-[0.16em] ${
-                        selected ? 'text-[#fbfaf7]/80' : 'text-[var(--page-accent)]'
+                      className={`text-[0.6rem] font-bold uppercase tracking-[0.16em] ${
+                        selected ? 'text-[#E8FFF0]' : 'text-[#0c69a0]'
                       }`}
                       style={{ fontFamily: 'var(--page-font-mono)' }}
                     >
                       {node.code}
                     </span>
                     <p
-                      className="mt-1 text-base font-bold leading-snug"
-                      style={{ fontFamily: 'var(--page-font-display)' }}
+                      className={`mt-1 font-bold ${
+                        isTamil ? 'text-[0.95rem] leading-[1.55]' : 'text-base leading-snug'
+                      }`}
+                      style={{ fontFamily: displayFont }}
                     >
-                      {node.title}
+                      {nodeCopy.title}
                     </p>
                   </button>
                 );
@@ -180,63 +423,71 @@ export function AboutPage() {
 
             {/* Active node detail + workflow steps + linked case studies */}
             <motion.div
-              key={activeNode.id}
+              key={`${lang}-${activeNodeMeta.id}`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={motionPresets.editorialSettle}
-              className="flex flex-col justify-between border border-[var(--page-border)] bg-[var(--page-surface-elevated)] p-6 shadow-[var(--shadow-paper-low)] sm:p-8 lg:col-span-7"
+              className="flex flex-col justify-between border border-[#11191e]/16 bg-[#fbfdfe]/92 p-6 shadow-[0_14px_38px_-22px_rgba(11,28,40,0.22)] backdrop-blur-[3px] sm:p-8 lg:col-span-7"
             >
               <div>
                 <p
-                  className="text-[0.66rem] font-bold uppercase tracking-[0.16em] text-[var(--page-accent)]"
-                  style={{ fontFamily: 'var(--page-font-mono)' }}
+                  className="text-[0.66rem] font-bold uppercase tracking-[0.16em] text-[#0c69a0]"
+                  style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
                 >
-                  {activeNode.code} · Active Specification
+                  {activeNodeMeta.code} · {copy.agActiveLabel}
                 </p>
                 <h3
-                  className="mt-2 text-2xl font-black text-[var(--page-ink)] sm:text-3xl"
-                  style={{ fontFamily: 'var(--page-font-display)' }}
+                  className={`mt-2 font-black text-[#11191e] ${
+                    isTamil ? 'text-xl leading-[1.4] sm:text-2xl' : 'text-2xl sm:text-3xl'
+                  }`}
+                  style={{ fontFamily: displayFont }}
                 >
-                  {activeNode.title}
+                  {activeNodeCopy.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--page-muted)] sm:text-base">
-                  {activeNode.summary}
+                <p
+                  className={`mt-3 text-[#2c3a43] ${
+                    isTamil ? 'text-[0.95rem] leading-[1.85]' : 'text-sm leading-relaxed sm:text-base'
+                  }`}
+                >
+                  {activeNodeCopy.summary}
                 </p>
 
                 <ol className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {activeNode.workflowSteps.map((step, i) => (
+                  {activeNodeCopy.workflowSteps.map((step, i) => (
                     <li
                       key={step}
-                      className="border border-[var(--page-border)] bg-[var(--page-bg)] p-3.5"
+                      className="border border-[#11191e]/12 bg-[#f3f7f9]/90 p-3.5"
                     >
                       <span
-                        className="text-[0.58rem] font-bold text-[var(--page-accent)]"
+                        className="text-[0.58rem] font-bold text-[#0c69a0]"
                         style={{ fontFamily: 'var(--page-font-mono)' }}
                       >
                         STEP 0{i + 1}
                       </span>
-                      <p className="mt-1 text-sm font-medium text-[var(--page-ink)]">{step}</p>
+                      <p className={`mt-1 font-medium text-[#11191e] ${isTamil ? 'text-[0.88rem] leading-[1.65]' : 'text-sm'}`}>
+                        {step}
+                      </p>
                     </li>
                   ))}
                 </ol>
               </div>
 
-              <div className="mt-6 border-t border-[var(--page-border)] pt-4">
+              <div className="mt-6 border-t border-[#11191e]/14 pt-4">
                 <p
-                  className="text-[0.6rem] uppercase tracking-[0.14em] text-[var(--page-subtle)]"
-                  style={{ fontFamily: 'var(--page-font-mono)' }}
+                  className="text-[0.6rem] uppercase tracking-[0.14em] text-[#3a4a54]"
+                  style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
                 >
-                  Linked Repositories
+                  {copy.agLinkedLabel}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  {activeNode.linkedRepos.map((slug) => {
+                  {activeNodeMeta.linkedRepos.map((slug) => {
                     const proj = getProjectBySlug(slug);
                     return (
                       <Link
                         key={slug}
                         to={`/projects/${slug}`}
                         onClick={() => play('click')}
-                        className="inline-flex min-h-[44px] items-center border border-[var(--page-ink)]/30 bg-[var(--page-bg)] px-3 py-1 text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--page-ink)] transition-colors hover:bg-[var(--page-ink)] hover:text-[var(--page-bg)] sm:min-h-[36px]"
+                        className="inline-flex min-h-[40px] items-center border border-[#11191e]/28 bg-[#f3f7f9] px-3 py-1 text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[#11191e] transition-colors hover:border-[#0c5d8f] hover:bg-[#0c5d8f] hover:text-[#fbfdfe]"
                         style={{ fontFamily: 'var(--page-font-mono)' }}
                       >
                         {proj?.name ?? slug} →
@@ -250,10 +501,13 @@ export function AboutPage() {
         </section>
 
         {/* Physical Workspace Hardware Spread */}
-        <section aria-labelledby="desk-heading" className="mt-16 border-b border-[var(--page-border)] pb-16">
+        <section
+          aria-labelledby="desk-heading"
+          className="border-t border-[#11191e]/16 pb-16 pt-14"
+        >
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <figure className="lg:col-span-8">
-              <div className="overflow-hidden border border-[var(--page-border)] bg-[var(--page-surface)] p-2 shadow-[var(--shadow-paper-mid)]">
+              <div className="overflow-hidden border border-[#11191e]/16 bg-[#fbfdfe]/90 p-2 shadow-[0_14px_38px_-22px_rgba(11,28,40,0.2)] backdrop-blur-[3px]">
                 <picture>
                   <source
                     type="image/webp"
@@ -271,29 +525,35 @@ export function AboutPage() {
                 </picture>
               </div>
             </figure>
-            <div className="lg:col-span-4">
+
+            <div className="border border-[#11191e]/14 bg-[#fbfdfe]/90 p-6 backdrop-blur-[3px] lg:col-span-4">
               <p
-                className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-[var(--page-accent)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
+                className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-[#0c69a0]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
               >
-                THE WORKSPACE
+                {copy.workspaceEyebrow}
               </p>
               <h2
                 id="desk-heading"
-                className="mt-2 text-2xl font-black text-[var(--page-ink)] sm:text-3xl"
-                style={{ fontFamily: 'var(--page-font-display)' }}
+                className={`mt-2 font-black text-[#11191e] ${
+                  isTamil ? 'text-xl leading-[1.4] sm:text-2xl' : 'text-2xl sm:text-3xl'
+                }`}
+                style={{ fontFamily: displayFont }}
               >
-                Tools &amp; Technical Stack
+                {copy.workspaceHeading}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--page-muted)]">
-                Languages, frameworks, and tools used across my public GitHub builds and 3D web
-                experiments.
+              <p
+                className={`mt-3 text-[#2c3a43] ${
+                  isTamil ? 'text-[0.9rem] leading-[1.8]' : 'text-sm leading-relaxed'
+                }`}
+              >
+                {copy.workspaceBody}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {extendedSkills.map((s) => (
                   <span
                     key={s.id}
-                    className="inline-flex items-center gap-1.5 border border-[var(--page-border)] bg-[var(--page-surface-elevated)] px-2.5 py-1.5 text-[0.64rem] font-medium uppercase tracking-[0.08em] text-[var(--page-ink)]"
+                    className="inline-flex items-center gap-1.5 border border-[#11191e]/14 bg-[#f3f7f9] px-2.5 py-1.5 text-[0.64rem] font-medium uppercase tracking-[0.08em] text-[#11191e]"
                     style={{ fontFamily: 'var(--page-font-mono)' }}
                   >
                     <img src={s.icon} alt="" width={16} height={16} className="h-4 w-4" />
@@ -305,39 +565,94 @@ export function AboutPage() {
           </div>
         </section>
 
-        {/* Verified Education Record */}
-        <section aria-labelledby="edu-heading" className="mt-16">
-          <h2
-            id="edu-heading"
-            className="text-2xl font-black text-[var(--page-ink)] sm:text-3xl"
-            style={{ fontFamily: 'var(--page-font-display)' }}
-          >
-            Education
-          </h2>
-          <ol className="mt-6 border-t border-[var(--page-border)]">
-            {experienceEntries.map((entry) => (
-              <li
-                key={entry.id}
-                className="grid gap-1 border-b border-[var(--page-border)] py-5 md:grid-cols-12 md:items-baseline"
+        {/* Verified Education Ledger + Bilingual Colophon */}
+        <section
+          aria-labelledby="edu-heading"
+          className="grid gap-8 border-t border-[#11191e]/16 pt-14 lg:grid-cols-12"
+        >
+          <div className="lg:col-span-9">
+            <p
+              className="text-[0.66rem] font-bold uppercase tracking-[0.16em] text-[#0c69a0]"
+              style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+            >
+              {copy.eduEyebrow}
+            </p>
+            <h2
+              id="edu-heading"
+              className={`mt-1.5 font-black text-[#11191e] ${
+                isTamil ? 'text-2xl leading-[1.35] sm:text-3xl' : 'text-2xl sm:text-3xl'
+              }`}
+              style={{ fontFamily: displayFont }}
+            >
+              {copy.eduHeading}
+            </h2>
+            <ol className="mt-6 border border-[#11191e]/15 bg-[#fbfdfe]/90 backdrop-blur-[3px]">
+              {copy.education.map((entry, i) => (
+                <li
+                  key={entry.id}
+                  className={`grid gap-1.5 px-5 py-5 md:grid-cols-12 md:items-baseline ${
+                    i > 0 ? 'border-t border-[#11191e]/12' : ''
+                  }`}
+                >
+                  <span
+                    className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#0c69a0] md:col-span-2"
+                    style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
+                  >
+                    {entry.date}
+                  </span>
+                  <span
+                    className={`font-bold text-[#11191e] md:col-span-6 ${
+                      isTamil ? 'text-[0.98rem] leading-[1.55]' : 'text-lg'
+                    }`}
+                    style={{ fontFamily: displayFont }}
+                  >
+                    {entry.title}
+                  </span>
+                  <span className="text-sm text-[#3a4a54] md:col-span-4 md:text-right">
+                    {entry.organization}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <aside className="flex flex-col justify-between border border-[#11191e]/16 bg-[#fbfdfe]/90 p-6 backdrop-blur-[3px] lg:col-span-3">
+            <div>
+              <p
+                className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-[#0c69a0]"
+                style={{ fontFamily: isTamil ? bodyFont : 'var(--page-font-mono)' }}
               >
+                <TamilAwareScramble text={copy.colophonTitle} lang={lang} trigger="hover" />
+              </p>
+              <p
+                className={`mt-3 text-[#2c3a43] ${
+                  isTamil ? 'text-[0.86rem] leading-[1.8]' : 'text-xs leading-relaxed'
+                }`}
+              >
+                {copy.colophonBody}
+              </p>
+            </div>
+            <div className="mt-6 flex items-center gap-3 border-t border-[#11191e]/12 pt-4">
+              <div className="flex items-center gap-2">
+                <span className="h-5 w-5 rounded-full bg-[#26afff] ring-1 ring-[#11191e]/20" />
                 <span
-                  className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--page-accent)] md:col-span-2"
+                  className="text-[0.6rem] font-semibold uppercase text-[#11191e]"
                   style={{ fontFamily: 'var(--page-font-mono)' }}
                 >
-                  {entry.date}
+                  #26afff
                 </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-5 w-5 rounded-full bg-[#E8FFF0] ring-1 ring-[#11191e]/25" />
                 <span
-                  className="text-lg font-bold text-[var(--page-ink)] md:col-span-6"
-                  style={{ fontFamily: 'var(--page-font-display)' }}
+                  className="text-[0.6rem] font-semibold uppercase text-[#11191e]"
+                  style={{ fontFamily: 'var(--page-font-mono)' }}
                 >
-                  {entry.title}
+                  #E8FFF0
                 </span>
-                <span className="text-sm text-[var(--page-muted)] md:col-span-4 md:text-right">
-                  {entry.organization}
-                </span>
-              </li>
-            ))}
-          </ol>
+              </div>
+            </div>
+          </aside>
         </section>
       </main>
     </div>
