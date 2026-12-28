@@ -59,22 +59,28 @@ export function TechLoopBand() {
 
       <LogoLoop
         logos={STACK_LOGOS}
-        speed={82}
+        speed={90}
         direction="left"
-        logoHeight={36}
-        gap={58}
+        logoHeight={40}
+        gap={56}
         hoverSpeed={0}
         scaleOnHover
-        magnify={0.28}
-        muted={0.28}
-        labels="inline"
+        layout="line"
+        bend={0.5}
+        focus={0}
+        magnify={0}
+        tiltX={0}
+        tiltY={0}
+        labels="none"
+        muted={0}
         fadeOut
-        fadeOutWidth={0.14}
-        scrollBoost={0.3}
+        fadeOutWidth={0.12}
+        scrollBoost={0}
+        step={false}
         draggable
         intro
         ariaLabel="Core technologies and tools"
-        className="text-[#f4f1ea]/92"
+        className="text-[#f4f1ea]"
       />
     </section>
   );

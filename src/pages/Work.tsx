@@ -11,6 +11,8 @@ import { SectionNav } from '@/components/SectionNav';
 import { SoundToggle } from '@/components/SoundToggle';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { SpotlightCard } from '@/components/react-bits/SpotlightCard';
+import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
+import { profile } from '@/data/profile';
 import { TiltedCard } from '@/components/react-bits/TiltedCard';
 import { Noise } from '@/components/react-bits/Noise';
 
@@ -174,43 +176,29 @@ export function WorkPage() {
             </div>
           </div>
 
-          {/* Green street graphic portrait framed inside React Bits SpotlightCard */}
+          {/* Compact React Bits SpotlightCard with small green-jacket portrait */}
           <div className="lg:col-span-4 lg:flex lg:justify-end">
-            <SpotlightCard
+            <ProfileSpotlightCard
               theme="dark"
-              shape="beam"
-              spotlightColor="#a3e635"
-              intensity={0.28}
-              spotlightSize={260}
-              softness={0.72}
-              borderGlow={0.85}
-              proximity={90}
-              smoothing={0.28}
-              grain={0.08}
-              flare
-              className="w-full max-w-[264px]"
-              style={{
-                padding: '0.5rem',
-                borderRadius: '0.25rem',
-                ['--spotlight-card-surface' as string]: 'var(--page-surface)',
-                ['--spotlight-card-border' as string]: 'var(--page-border)',
-              }}
-            >
-              <img
-                src={ASSETS.portraits.workStreet}
-                alt="Green bomber jacket editorial portrait of Jagetheswaren K."
-                width={578}
-                height={770}
-                className="block aspect-[3/4] w-full object-cover object-top"
-              />
-              <div
-                className="mt-2 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
-              >
-                <span>JK — Archive Plate</span>
-                <span>Street 02</span>
-              </div>
-            </SpotlightCard>
+              spotlightColor="#ffffff"
+              avatarSrc={ASSETS.portraits.workStreetAvatar}
+              avatarAlt="Portrait of Jagetheswaren K. in a green bomber jacket"
+              name={profile.name}
+              role={profile.role}
+              tags={['AI & DS', 'Full-Stack']}
+              stats={[
+                { value: String(projects.length), label: 'Repos' },
+                { value: String(projects.filter((p) => p.tier === 'featured').length), label: 'Featured' },
+                { value: String(projects.filter((p) => Boolean(p.liveUrl)).length), label: 'Live Demos' },
+              ]}
+              primaryLabel="Get in touch"
+              primaryTo="/contact"
+              secondaryLabel="View GitHub profile"
+              secondaryHref={profile.contactHubUrl}
+              secondaryIcon="github"
+              shareValue={typeof window !== 'undefined' ? window.location.href : `${profile.contactHubUrl}`}
+              shareLabel="Copy Work archive link"
+            />
           </div>
         </header>
 

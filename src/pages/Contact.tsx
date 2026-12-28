@@ -12,7 +12,7 @@ import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { ClickSpark } from '@/components/react-bits/ClickSpark';
 import { Noise } from '@/components/react-bits/Noise';
-import { SpotlightCard } from '@/components/react-bits/SpotlightCard';
+import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 
 const inquirySchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name.'),
@@ -233,50 +233,33 @@ export function ContactPage() {
             </p>
           </div>
 
-          <figure className="lg:col-span-4 lg:flex lg:justify-end">
-            <SpotlightCard
+          <div className="lg:col-span-4 lg:flex lg:justify-end">
+            <ProfileSpotlightCard
               theme="light"
-              shape="beam"
               spotlightColor="#2e5a4c"
-              intensity={0.24}
-              spotlightSize={250}
-              softness={0.72}
-              borderGlow={0.8}
-              proximity={85}
-              smoothing={0.3}
-              grain={0.06}
-              flare
-              className="w-full max-w-[230px]"
-              style={{
-                padding: '0.5rem',
-                borderRadius: '0.25rem',
-                ['--spotlight-card-surface' as string]: 'var(--page-surface)',
-                ['--spotlight-card-border' as string]: 'var(--page-border)',
+              avatarSrc={ASSETS.portraits.contactEditorialAi.w640}
+              avatarAlt="Editorial portrait of Jagetheswaren K. wearing an espresso blazer"
+              name={profile.name}
+              role="Open for internships"
+              tags={['Internships', 'Collab']}
+              stats={[
+                { value: 'Direct', label: 'Email' },
+                { value: 'Public', label: 'GitHub' },
+                { value: 'Verified', label: 'LinkedIn' },
+              ]}
+              primaryLabel="Copy email"
+              onPrimaryClick={() => void copyValue(profile.email, 'Email')}
+              secondaryLabel="Download vCard (.vcf)"
+              onSecondaryClick={() => {
+                downloadVCard();
+                notify('Saved Jagetheswaren-K.vcf');
               }}
-            >
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet={`${ASSETS.portraits.contactEditorialAi.w640} 640w, ${ASSETS.portraits.contactEditorialAi.w1280} 1280w`}
-                  sizes="230px"
-                />
-                <img
-                  src={ASSETS.portraits.contactEditorialAi.w640}
-                  alt="Editorial studio portrait of Jagetheswaren K. wearing an espresso blazer against muted sage plaster"
-                  width={640}
-                  height={853}
-                  className="block aspect-[3/4] w-full object-cover object-top"
-                />
-              </picture>
-              <figcaption
-                className="mt-2 flex items-center justify-between text-[0.58rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
-              >
-                <span>JK — Dispatch</span>
-                <span>Slate 04</span>
-              </figcaption>
-            </SpotlightCard>
-          </figure>
+              secondaryIcon="download"
+              shareValue={profile.email}
+              shareLabel="Copy email address"
+              onNotify={notify}
+            />
+          </div>
         </header>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-12">

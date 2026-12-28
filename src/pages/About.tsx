@@ -14,7 +14,7 @@ import { SoundToggle } from '@/components/SoundToggle';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Noise } from '@/components/react-bits/Noise';
 import { ShinyText } from '@/components/react-bits/ShinyText';
-import { SpotlightCard } from '@/components/react-bits/SpotlightCard';
+import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 
 export function AboutPage() {
   const { play } = useAudio();
@@ -83,50 +83,30 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Bespoke AI Editorial Portrait inside React Bits SpotlightCard */}
-          <figure className="lg:col-span-5">
-            <SpotlightCard
+          {/* Compact React Bits SpotlightCard with small AI studio portrait */}
+          <div className="lg:col-span-5 lg:flex lg:justify-end">
+            <ProfileSpotlightCard
               theme="light"
-              shape="circle"
               spotlightColor="#1f4fd8"
-              intensity={0.22}
-              spotlightSize={280}
-              softness={0.72}
-              borderGlow={0.75}
-              proximity={80}
-              smoothing={0.3}
-              grain={0.05}
-              flare
-              style={{
-                padding: '0.625rem',
-                borderRadius: '0.25rem',
-                ['--spotlight-card-surface' as string]: 'var(--page-surface-elevated)',
-                ['--spotlight-card-border' as string]: 'var(--page-border)',
-              }}
-            >
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet={`${ASSETS.portraits.aboutStudioAi.w640} 640w, ${ASSETS.portraits.aboutStudioAi.w1280} 1280w`}
-                  sizes="(max-width: 1024px) 100vw, 480px"
-                />
-                <img
-                  src={ASSETS.portraits.aboutStudioAi.w640}
-                  alt="Editorial studio portrait of Jagetheswaren K. in a dark charcoal overshirt against warm linen"
-                  width={960}
-                  height={1280}
-                  className="block aspect-[3/4] w-full object-cover object-top"
-                />
-              </picture>
-              <figcaption
-                className="mt-2.5 flex items-center justify-between text-[0.62rem] uppercase tracking-[0.12em] text-[var(--page-subtle)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
-              >
-                <span>{profile.name}</span>
-                <span>Edition 03</span>
-              </figcaption>
-            </SpotlightCard>
-          </figure>
+              avatarSrc={ASSETS.portraits.aboutStudioAi.w640}
+              avatarAlt="Editorial portrait of Jagetheswaren K. in a dark charcoal overshirt"
+              name={profile.name}
+              role={profile.degree}
+              tags={['Python', 'Three.js']}
+              stats={[
+                { value: 'SECE', label: 'College' },
+                { value: 'AI & DS', label: 'Focus' },
+                { value: 'TN, IN', label: 'Location' },
+              ]}
+              primaryLabel="Get in touch"
+              primaryTo="/contact"
+              secondaryLabel="View GitHub profile"
+              secondaryHref={profile.contactHubUrl}
+              secondaryIcon="github"
+              shareValue={typeof window !== 'undefined' ? window.location.href : profile.contactHubUrl}
+              shareLabel="Copy About page link"
+            />
+          </div>
         </header>
 
         {/* Dedicated Featured Capability: Gemini Anti-Gravity Interactive Matrix */}

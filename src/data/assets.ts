@@ -16,6 +16,7 @@ export const ASSETS = {
       w1280: '/assets/portraits/work-mono-1280.webp',
     },
     workStreet: '/assets/portraits/work-street.webp',
+    workStreetAvatar: '/assets/portraits/work-street-avatar.webp',
     aboutStudioAi: {
       w640: '/assets/portraits/about-studio-ai-640.webp',
       w1280: '/assets/portraits/about-studio-ai-1280.webp',
