@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <g fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="800" font-size="14" letter-spacing="1.6">
+    <text x="12" y="34" transform="rotate(-16 22 30)">JK</text>
+    <text x="98" y="34" transform="rotate(-16 112 30)">&lt;/&gt;</text>
+    <text x="54" y="88" transform="rotate(-16 64 84)">AI</text>
+    <text x="140" y="88" transform="rotate(-16 150 84)">JK</text>
+    <text x="12" y="142" transform="rotate(-16 26 138)">&lt;/&gt;</text>
+    <text x="98" y="142" transform="rotate(-16 108 138)">JK</text>
+  </g>
+  <g stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.4" stroke-linecap="round">
+    <path d="M64 24v8M60 28h8"/>
+    <path d="M154 24v8M150 28h8"/>
+    <path d="M18 78v8M14 82h8"/>
+    <path d="M108 78v8M104 82h8"/>
+    <path d="M64 132v8M60 136h8"/>
+    <path d="M154 132v8M150 136h8"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.55">
+    <circle cx="42" cy="54" r="1.5"/>
+    <circle cx="132" cy="54" r="1.5"/>
+    <circle cx="86" cy="108" r="1.5"/>
+    <circle cx="170" cy="108" r="1.5"/>
+    <circle cx="42" cy="162" r="1.5"/>
+    <circle cx="132" cy="162" r="1.5"/>
+  </g>
+</svg>

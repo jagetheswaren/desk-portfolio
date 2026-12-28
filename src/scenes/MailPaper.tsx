@@ -151,6 +151,9 @@ export function MailPaperScene() {
           ),
           { clearProps: 'all', opacity: 1 },
         );
+        if (hero.portrait) {
+          gsap.set(hero.portrait, { pointerEvents: 'auto' });
+        }
         return;
       }
 
@@ -176,7 +179,7 @@ export function MailPaperScene() {
             });
           });
           if (hero.portrait) {
-            gsap.set(hero.portrait, { y: 28, scale: 0.92, opacity: 1 });
+            gsap.set(hero.portrait, { y: 28, scale: 0.92, opacity: 1, pointerEvents: 'none' });
           }
           if (hero.actions) {
             gsap.set(hero.actions, { opacity: 0, y: 10 });
@@ -448,7 +451,7 @@ export function MailPaperScene() {
             );
           }
 
-          // Reveal bottom action strip only once the tearing mail halves clear past it
+          // Reveal bottom action strip & enable ProfileCard hover/click once the tearing mail halves clear past it
           if (hero.actions) {
             tl.to(
               hero.actions,
@@ -460,6 +463,9 @@ export function MailPaperScene() {
               },
               0.72,
             );
+          }
+          if (hero.portrait) {
+            tl.set(hero.portrait, { pointerEvents: 'auto' }, 0.72);
           }
 
           // Quiet side facts settle in slightly staggered

@@ -1,10 +1,12 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { profile } from '@/data/profile';
+import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { generateHorizontalTearPath } from '@/utils/tearPath';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
+import { ProfileCard } from '@/components/react-bits/ProfileCard';
 
 /**
  * Exact per-letter baseline offset & rotation from Section 8 brief:
@@ -50,6 +52,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
 
   const bottomTear = useMemo(() => generateHorizontalTearPath(77112, 108, 1.45), []);
   const lenis = useLenis();
+  const { play } = useAudio();
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
@@ -213,36 +216,48 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         ))}
       </div>
 
-      {/* Centered cut-out portrait bleeding cleanly off viewport bottom with white die-cut sticker outline */}
-      <div
-        ref={portraitRef}
-        className="pointer-events-none absolute inset-x-0 bottom-[-6px] z-[15] flex justify-center"
-        style={{ willChange: 'transform, opacity' }}
-      >
+      {/* Interactive React Bits ProfileCard replacing the static hero cutout */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[15] flex justify-center sm:bottom-5 md:bottom-6">
         <div
-          className="relative w-[78vw] max-w-[420px] sm:w-[44vw] md:w-[35vw] md:max-w-[470px]"
-          style={{
-            filter:
-              'drop-shadow(4px 0 0 #fbfaf7) drop-shadow(-4px 0 0 #fbfaf7) drop-shadow(0 -4px 0 #fbfaf7) drop-shadow(0 16px 28px rgba(11,11,15,0.22))',
-          }}
+          ref={portraitRef}
+          className="pointer-events-none w-fit origin-bottom"
+          style={{ willChange: 'transform, opacity' }}
         >
-          <img
-            src="/images/hero-portrait-clean.webp"
-            alt="Cut-out portrait of Jagetheswaren K."
-            width={960}
-            height={1316}
-            decoding="async"
-            fetchPriority="high"
-            className="block h-auto max-h-[60vh] w-full object-contain object-bottom select-none sm:max-h-[65vh]"
-            draggable={false}
-          />
+          <div className="origin-bottom scale-[0.82] sm:scale-[0.86] md:scale-[0.84] lg:scale-[0.9] [@media(min-width:1024px)_and_(min-height:800px)]:scale-100">
+            <ProfileCard
+              name={profile.name}
+              title={profile.role}
+              handle={profile.githubUsername}
+              status="Available"
+              contactText="Contact"
+              avatarUrl="/images/id-portrait-clean.webp"
+              miniAvatarUrl="/images/id-portrait-clean.webp"
+              iconUrl="/textures/jk-holo-pattern.svg"
+              backdropColor="#15141c"
+              holo={1}
+              glare={1}
+              tiltStrength={25}
+              parallax={0}
+              radius={28}
+              enableTilt={true}
+              intro={true}
+              showUserInfo={true}
+              enableMobileTilt
+              theme="dark"
+              className="profile-card--studio"
+              onContactClick={() => {
+                play('click');
+                jumpTo('scene-contact');
+              }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Restrained direct archival actions flanking the portrait on the green strip (revealed after tear clears) */}
+      {/* Restrained direct archival actions flanking the card on the green strip (revealed after tear clears) */}
       <div
         ref={actionsRef}
-        className="absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10"
+        className="pointer-events-none absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10"
         style={{ willChange: 'opacity, transform' }}
       >
         <span className="font-mono-label text-[0.64rem] font-semibold">
