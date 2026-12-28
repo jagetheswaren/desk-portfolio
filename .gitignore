@@ -5,4 +5,7 @@ dist
 .env
 .env.*
 !.env.example
+.vercel
 *.tsbuildinfo
+
+.vercel
