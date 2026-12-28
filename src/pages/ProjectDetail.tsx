@@ -15,6 +15,8 @@ import { KeyCap } from '@/components/KeyCap';
 import { PaperStrip } from '@/components/PaperStrip';
 import { RouteMeta } from '@/components/RouteMeta';
 import { SoundToggle } from '@/components/SoundToggle';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { getProjectStickers } from '@/data/stickers';
 
 /** Maps real GitHub languages/topics to local Simple Icons / Devicon SVGs. */
 const TECH_ICON_MAP: Record<string, string> = {
@@ -50,6 +52,7 @@ export function ProjectDetailPage() {
   const navigate = useNavigate();
   const project = getProjectBySlug(slug);
   const nextProject = getNextProject(slug);
+  const projectStickers = useMemo(() => getProjectStickers(slug ?? 'project'), [slug]);
 
   const pageRef = useRef<HTMLElement | null>(null);
   const stampRef = useRef<HTMLDivElement | null>(null);
@@ -277,7 +280,7 @@ export function ProjectDetailPage() {
     <main
       ref={pageRef}
       data-theme="work"
-      className="cutting-mat-surface min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
+      className="cutting-mat-surface relative min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
     >
       <RouteMeta
         title={`${project.name} — Case Study | Jagetheswaren K.`}
@@ -587,6 +590,13 @@ export function ProjectDetailPage() {
           </footer>
         )}
       </div>
+
+      {/* Full-page free-dragging stickers unique to this /projects/:slug page */}
+      <FreeStickerLayer
+        scopeKey={`project-${project.slug}`}
+        stickers={projectStickers}
+        zClassName="z-[20]"
+      />
     </main>
   );
 }

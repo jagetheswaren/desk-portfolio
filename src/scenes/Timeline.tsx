@@ -5,7 +5,35 @@ import { experienceEntries } from '@/data/experience';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createSeededRandom } from '@/utils/seededRandom';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const TIMELINE_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.progressTicket,
+    anchor: { xPct: 0.09, yPct: 0.83 },
+    flyFrom: { x: -200, y: 90 },
+    flyDelay: 0.12,
+    width: 152,
+    rotate: -9,
+  },
+  {
+    sticker: STICKER_CATALOG.madeThoughts,
+    anchor: { xPct: 0.92, yPct: 0.18 },
+    flyFrom: { x: 190, y: -110 },
+    flyDelay: 0.24,
+    width: 118,
+    rotate: 8,
+  },
+  {
+    sticker: STICKER_CATALOG.dontJustExist,
+    anchor: { xPct: 0.90, yPct: 0.82 },
+    flyFrom: { x: 190, y: 80 },
+    flyDelay: 0.34,
+    width: 142,
+    rotate: -5,
+  },
+];
 
 /**
  * Scene 5 — Pinned paper timeline.
@@ -193,16 +221,8 @@ export function TimelineScene() {
         </div>
       </div>
 
-      {/* Interactive die-cut progress sticker (Home 05) */}
-      <PeelStickerBadge
-        src="/assets/stickers/progress-ticket.png"
-        alt="Progress over perfection sticker"
-        width={152}
-        rotate={-10}
-        finish="matte"
-        zoneClassName="h-[175px] w-[225px]"
-        className="absolute bottom-7 left-5 z-[20] hidden lg:block xl:left-10"
-      />
+      {/* Full-scene free-dragging stickers confined strictly to Home 05 */}
+      <FreeStickerLayer stickers={TIMELINE_STICKERS} zClassName="z-[20]" />
     </section>
   );
 }

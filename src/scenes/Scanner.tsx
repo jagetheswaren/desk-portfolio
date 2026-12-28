@@ -8,7 +8,35 @@ import { projects } from '@/data/projects';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Toast } from '@/components/Toast';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const SCANNER_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.futureReady,
+    anchor: { xPct: 0.90, yPct: 0.50 },
+    flyFrom: { x: 220, y: 0 },
+    flyDelay: 0.12,
+    width: 152,
+    rotate: 9,
+  },
+  {
+    sticker: STICKER_CATALOG.fps60,
+    anchor: { xPct: 0.09, yPct: 0.52 },
+    flyFrom: { x: -200, y: 20 },
+    flyDelay: 0.24,
+    width: 126,
+    rotate: -8,
+  },
+  {
+    sticker: STICKER_CATALOG.debugMode,
+    anchor: { xPct: 0.10, yPct: 0.84 },
+    flyFrom: { x: -180, y: 100 },
+    flyDelay: 0.34,
+    width: 138,
+    rotate: 6,
+  },
+];
 
 /**
  * Scene 6 — Flatbed resume scanner lying on the blue cutting mat.
@@ -323,16 +351,8 @@ export function ScannerScene() {
         </div>
       </div>
 
-      {/* Interactive holographic Future Ready sticker (Home 06) */}
-      <PeelStickerBadge
-        src="/assets/stickers/future-ready.png"
-        alt="Future Ready sticker"
-        width={158}
-        rotate={9}
-        finish="holo"
-        zoneClassName="h-[225px] w-[225px]"
-        className="absolute right-5 top-1/2 z-[20] hidden -translate-y-1/2 lg:block xl:right-10"
-      />
+      {/* Full-scene free-dragging stickers confined strictly to Home 06 */}
+      <FreeStickerLayer stickers={SCANNER_STICKERS} zClassName="z-[20]" />
 
       <Toast message={toast} />
     </section>

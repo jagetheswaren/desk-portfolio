@@ -5,7 +5,35 @@ import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
 import { SlingButton } from '@/components/react-bits/SlingButton';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const CONTACT_SCENE_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.bsodLaptop,
+    anchor: { xPct: 0.90, yPct: 0.24 },
+    flyFrom: { x: 210, y: -80 },
+    flyDelay: 0.12,
+    width: 150,
+    rotate: -7,
+  },
+  {
+    sticker: STICKER_CATALOG.overthinkDesign,
+    anchor: { xPct: 0.10, yPct: 0.26 },
+    flyFrom: { x: -200, y: -70 },
+    flyDelay: 0.24,
+    width: 146,
+    rotate: 6,
+  },
+  {
+    sticker: STICKER_CATALOG.coffeeCode,
+    anchor: { xPct: 0.09, yPct: 0.62 },
+    flyFrom: { x: -190, y: 50 },
+    flyDelay: 0.34,
+    width: 128,
+    rotate: -6,
+  },
+];
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
   email: '/icons/gmail.svg',
@@ -254,16 +282,8 @@ export function ContactScene() {
         </div>
       </div>
 
-      {/* Interactive blue-screen laptop sticker (Home 07) */}
-      <PeelStickerBadge
-        src="/assets/stickers/bsod-laptop.png"
-        alt="Retro blue screen laptop sticker"
-        width={154}
-        rotate={-7}
-        finish="gloss"
-        zoneClassName="h-[215px] w-[225px]"
-        className="absolute right-6 top-16 z-[12] hidden lg:block xl:right-12"
-      />
+      {/* Full-scene free-dragging stickers confined strictly to Home 07 */}
+      <FreeStickerLayer stickers={CONTACT_SCENE_STICKERS} zClassName="z-[12]" />
 
       <Toast message={toast} />
     </footer>

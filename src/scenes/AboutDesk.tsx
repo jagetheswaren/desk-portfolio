@@ -13,7 +13,35 @@ import { PvcCardFallback } from '@/components/PvcCardFallback';
 import { Sticker } from '@/components/Sticker';
 import { StickyNote } from '@/components/StickyNote';
 import { PaperStrip } from '@/components/PaperStrip';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const ABOUT_DESK_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.ctrlKeycap,
+    anchor: { xPct: 0.89, yPct: 0.83 },
+    flyFrom: { x: 210, y: 90 },
+    flyDelay: 0.12,
+    width: 136,
+    rotate: -6,
+  },
+  {
+    sticker: STICKER_CATALOG.aiDsBadge,
+    anchor: { xPct: 0.88, yPct: 0.50 },
+    flyFrom: { x: 220, y: -20 },
+    flyDelay: 0.22,
+    width: 152,
+    rotate: 5,
+  },
+  {
+    sticker: STICKER_CATALOG.smileyYellow,
+    anchor: { xPct: 0.92, yPct: 0.12 },
+    flyFrom: { x: 140, y: -140 },
+    flyDelay: 0.3,
+    width: 84,
+    rotate: -10,
+  },
+];
 
 // Lazy-load heavy 3D canvases only when approaching Scene 3 (~2 viewports away)
 const LazyLanyardCard = lazy(() => import('@/three/LanyardCard'));
@@ -697,16 +725,8 @@ export function AboutDeskScene() {
         className="pointer-events-none absolute inset-0 z-[35] bg-[#0b0b0f] opacity-0"
       />
 
-      {/* Interactive die-cut keycap sticker on the blue cutting mat (Home 03) */}
-      <PeelStickerBadge
-        src="/assets/stickers/ctrl-keycap.png"
-        alt="Everything is under CTRL keycap sticker"
-        width={136}
-        rotate={-6}
-        finish="gloss"
-        zoneClassName="h-[195px] w-[205px]"
-        className="absolute bottom-6 right-5 z-[26] hidden xl:block"
-      />
+      {/* Full-scene free-dragging stickers confined strictly to Home 03 */}
+      <FreeStickerLayer stickers={ABOUT_DESK_STICKERS} zClassName="z-[26]" visibilityClassName="hidden xl:block" />
 
       {/* Real Mobile (< 768px) Vertical Stack Layout */}
       <div className="relative z-[var(--z-objects)] flex flex-col gap-6 px-5 py-16 md:hidden">

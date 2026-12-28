@@ -24,7 +24,43 @@ import { Noise } from '@/components/react-bits/Noise';
 import { Magnet } from '@/components/react-bits/Magnet';
 import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 import { TerminalRain } from '@/components/TerminalRain';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const ABOUT_PAGE_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.clock0901,
+    anchor: { xPct: 0.91, yPct: 0.21 },
+    flyFrom: { x: 200, y: -60 },
+    flyDelay: 0.14,
+    width: 138,
+    rotate: 8,
+  },
+  {
+    sticker: STICKER_CATALOG.webgl3d,
+    anchor: { xPct: 0.08, yPct: 0.44 },
+    flyFrom: { x: -200, y: 0 },
+    flyDelay: 0.26,
+    width: 140,
+    rotate: -7,
+  },
+  {
+    sticker: STICKER_CATALOG.blackAsterisk,
+    anchor: { xPct: 0.93, yPct: 0.78 },
+    flyFrom: { x: 160, y: 70 },
+    flyDelay: 0.34,
+    width: 78,
+    rotate: 12,
+  },
+  {
+    sticker: STICKER_CATALOG.sparkleViolet,
+    anchor: { xPct: 0.07, yPct: 0.89 },
+    flyFrom: { x: -160, y: 80 },
+    flyDelay: 0.42,
+    width: 78,
+    rotate: -14,
+  },
+];
 import {
   BlurRevealText,
   InkGradientText,
@@ -178,15 +214,6 @@ export function AboutPage() {
               secondaryIcon="github"
               shareValue={typeof window !== 'undefined' ? window.location.href : profile.contactHubUrl}
               shareLabel="Copy About page link"
-            />
-            <PeelStickerBadge
-              src="/assets/stickers/clock-0901.png"
-              alt="09:01 orbital clock sticker"
-              width={142}
-              rotate={8}
-              finish="gloss"
-              zoneClassName="h-[195px] w-[225px]"
-              className="relative hidden lg:block"
             />
           </div>
         </header>
@@ -540,6 +567,9 @@ export function AboutPage() {
           </aside>
         </section>
       </main>
+
+      {/* Full-page free-dragging stickers confined strictly to /about */}
+      <FreeStickerLayer scopeKey="about" stickers={ABOUT_PAGE_STICKERS} zClassName="z-[15]" visibilityClassName="hidden xl:block" />
     </div>
   );
 }

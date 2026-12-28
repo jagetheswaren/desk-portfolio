@@ -15,7 +15,45 @@ import { ProfileSpotlightCard } from '@/components/ProfileSpotlightCard';
 import { profile } from '@/data/profile';
 import { TiltedCard } from '@/components/react-bits/TiltedCard';
 import { Noise } from '@/components/react-bits/Noise';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const WORK_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.noLimits,
+    anchor: { xPct: 0.57, yPct: 0.042 },
+    flyFrom: { x: 0, y: -120 },
+    flyDelay: 0.1,
+    flyDuration: 0.72,
+    width: 158,
+    rotate: -5,
+  },
+  {
+    sticker: STICKER_CATALOG.lightSpeed,
+    anchor: { xPct: 0.59, yPct: 0.088 },
+    flyFrom: { x: 140, y: -40 },
+    flyDelay: 0.2,
+    flyDuration: 0.72,
+    width: 152,
+    rotate: 3,
+  },
+  {
+    sticker: STICKER_CATALOG.buildLearnShip,
+    anchor: { xPct: 0.89, yPct: 0.965 },
+    flyFrom: { x: 180, y: 80 },
+    flyDelay: 0.34,
+    width: 158,
+    rotate: -3,
+  },
+  {
+    sticker: STICKER_CATALOG.openSource,
+    anchor: { xPct: 0.10, yPct: 0.965 },
+    flyFrom: { x: -180, y: 80 },
+    flyDelay: 0.42,
+    width: 146,
+    rotate: 4,
+  },
+];
 
 type FilterTier = 'all' | ProjectTier;
 type ViewMode = 'grid' | 'index';
@@ -199,15 +237,6 @@ export function WorkPage() {
               secondaryIcon="github"
               shareValue={typeof window !== 'undefined' ? window.location.href : `${profile.contactHubUrl}`}
               shareLabel="Copy Work archive link"
-            />
-            <PeelStickerBadge
-              src="/assets/stickers/no-limits.png"
-              alt="NO LIMITS sticker"
-              width={168}
-              rotate={-5}
-              finish="holo"
-              zoneClassName="h-[118px] w-[250px]"
-              className="relative hidden lg:block"
             />
           </div>
         </header>
@@ -667,6 +696,9 @@ export function WorkPage() {
           )}
         </AnimatePresence>
       </main>
+
+      {/* Full-page free-dragging stickers confined strictly to /work */}
+      <FreeStickerLayer scopeKey="work" stickers={WORK_STICKERS} zClassName="z-[25]" visibilityClassName="hidden lg:block" />
     </div>
   );
 }

@@ -6,7 +6,45 @@ import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { generateVerticalTearPaths } from '@/utils/tearPath';
 import { PORTFOLIO_LETTERS, TearHeroLayer, type TearHeroRefs } from './Tear';
-import { PeelStickerBadge } from '@/components/PeelStickerBadge';
+import { FreeStickerLayer } from '@/components/FreeStickerLayer';
+import { STICKER_CATALOG } from '@/data/stickers';
+
+const HERO_STICKERS = [
+  {
+    sticker: STICKER_CATALOG.helloName,
+    anchor: { xPct: 0.11, yPct: 0.80 },
+    flyFrom: { x: -240, y: 120 },
+    flyDelay: 0.12,
+    width: 210,
+    rotate: -8,
+  },
+  {
+    sticker: STICKER_CATALOG.copyPaste,
+    anchor: { xPct: 0.88, yPct: 0.77 },
+    flyFrom: { x: 220, y: 80 },
+    flyDelay: 0.24,
+    width: 146,
+    rotate: 7,
+  },
+  {
+    sticker: STICKER_CATALOG.jkDevSeal,
+    anchor: { xPct: 0.91, yPct: 0.43 },
+    flyFrom: { x: 160, y: -90 },
+    flyDelay: 0.24,
+    flyDuration: 0.78,
+    width: 112,
+    rotate: 10,
+  },
+  {
+    sticker: STICKER_CATALOG.sparkleViolet,
+    anchor: { xPct: 0.08, yPct: 0.44 },
+    flyFrom: { x: -140, y: -80 },
+    flyDelay: 0.3,
+    flyDuration: 0.75,
+    width: 82,
+    rotate: -12,
+  },
+];
 
 interface MailSheetContentProps {
   side?: 'whole' | 'left' | 'right';
@@ -681,16 +719,8 @@ export function MailPaperScene() {
         </div>
       </div>
 
-      {/* Interactive embroidered name patch sticker pinned on opening page (Home 01) */}
-      <PeelStickerBadge
-        src="/assets/stickers/hello-name-jk.png"
-        alt="Hello my name is Jagetheswaren K. sticker"
-        width={210}
-        rotate={-8}
-        finish="matte"
-        zoneClassName="h-[235px] w-[285px]"
-        className="absolute bottom-8 left-4 z-[26] hidden lg:block xl:left-10 xl:bottom-10"
-      />
+      {/* Full-scene free-dragging sticker arena (confined strictly to Home 01–02) */}
+      <FreeStickerLayer stickers={HERO_STICKERS} zClassName="z-[26]" />
     </section>
   );
 }

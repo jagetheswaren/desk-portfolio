@@ -30,6 +30,14 @@ export interface StickerPeelProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   bounce?: number;
   intro?: boolean;
   initialPosition?: 'center' | { x: number; y: number };
+  /** Fractional resting position inside parent container (0..1 on each axis). */
+  anchor?: { xPct: number; yPct: number };
+  /** Starting pixel offset from resting spot for smooth mount glide-in. */
+  flyFrom?: { x: number; y: number };
+  /** Delay in seconds before the mount glide-in begins. */
+  flyDelay?: number;
+  /** Duration in seconds for the mount glide-in (default 0.95s). */
+  flyDuration?: number;
   onDragStart?: () => void;
   onDragEnd?: () => void;
   dpr?: number;
@@ -378,6 +386,10 @@ export function StickerPeel({
   bounce = 0.85,
   intro = true,
   initialPosition = 'center',
+  anchor,
+  flyFrom,
+  flyDelay = 0,
+  flyDuration = 0.95,
   onDragStart,
   onDragEnd,
   dpr,
@@ -412,6 +424,10 @@ export function StickerPeel({
     bounce: clamp(bounce, 0, 1),
     intro,
     initialPosition,
+    anchor,
+    flyFrom,
+    flyDelay,
+    flyDuration,
     onDragStart,
     onDragEnd,
     dpr,
@@ -435,6 +451,10 @@ export function StickerPeel({
     bounce: clamp(bounce, 0, 1),
     intro,
     initialPosition,
+    anchor,
+    flyFrom,
+    flyDelay,
+    flyDuration,
     onDragStart,
     onDragEnd,
     dpr,
@@ -451,7 +471,7 @@ export function StickerPeel({
       (entries) => {
         setInRange(entries.some((entry) => entry.isIntersecting));
       },
-      { rootMargin: '220px 0px' },
+      { rootMargin: '80px 0px' },
     );
     io.observe(parent);
     return () => io.disconnect();
@@ -606,6 +626,10 @@ export function StickerPeel({
       light: { x: number; y: number; z: number };
       pointer: { x: number; y: number; inside: boolean };
       intro: number;
+      flyActive: boolean;
+      flyStartedAt: number;
+      flyStart: { x: number; y: number };
+      flyTarget: { x: number; y: number };
     } = {
       x: 0,
       y: 0,
@@ -626,6 +650,10 @@ export function StickerPeel({
       light: { x: 0, y: 0, z: LIGHT_HEIGHT },
       pointer: { x: 0, y: 0, inside: false },
       intro: settingsRef.current.intro && !reduce ? 0 : 1,
+      flyActive: false,
+      flyStartedAt: 0,
+      flyStart: { x: 0, y: 0 },
+      flyTarget: { x: 0, y: 0 },
     };
 
     if (state.intro < 1) {
@@ -797,14 +825,44 @@ export function StickerPeel({
       hit.style.width = `${s.width}px`;
       hit.style.height = `${h}px`;
       if (!state.placed) {
-        const start = s.initialPosition;
-        const offset = start && typeof start === 'object' ? start : { x: 0, y: 0 };
-        state.x = bounds.width / 2 + (offset.x || 0);
-        state.y = bounds.height / 2 + (offset.y || 0);
-        state.light = { x: state.x - s.width * 0.45, y: state.y - h * 0.9, z: LIGHT_HEIGHT * 1.6 };
+        let targetX: number;
+        let targetY: number;
+        if (s.anchor) {
+          targetX = bounds.width * clamp(s.anchor.xPct, 0, 1);
+          targetY = bounds.height * clamp(s.anchor.yPct, 0, 1);
+        } else {
+          const start = s.initialPosition;
+          const offset = start && typeof start === 'object' ? start : { x: 0, y: 0 };
+          targetX = bounds.width / 2 + (offset.x || 0);
+          targetY = bounds.height / 2 + (offset.y || 0);
+        }
+        // Clamp final landing target inside single-page bounds so stickers never settle offscreen
+        const half = reach();
+        targetX = clamp(
+          targetX,
+          Math.min(half.x, bounds.width / 2),
+          Math.max(bounds.width - half.x, bounds.width / 2),
+        );
+        targetY = clamp(
+          targetY,
+          Math.min(half.y, bounds.height / 2),
+          Math.max(bounds.height - half.y, bounds.height / 2),
+        );
+        if (s.flyFrom && s.intro && !reduce) {
+          state.flyTarget = { x: targetX, y: targetY };
+          state.flyStart = { x: targetX + s.flyFrom.x, y: targetY + s.flyFrom.y };
+          state.flyStartedAt = 0;
+          state.flyActive = true;
+          state.x = state.flyStart.x;
+          state.y = state.flyStart.y;
+        } else {
+          state.x = targetX;
+          state.y = targetY;
+        }
+        state.light = { x: targetX - s.width * 0.45, y: targetY - h * 0.9, z: LIGHT_HEIGHT * 1.6 };
         state.placed = true;
       }
-      confine();
+      if (!state.flyActive) confine();
     };
 
     const layout = () => {
@@ -969,6 +1027,7 @@ export function StickerPeel({
       const press = state.press;
       const drag = press && press.moving ? press : null;
       if (drag) {
+        state.flyActive = false;
         const target = drag.pointer;
         const prev = drag.pivot;
         const smoothing = 1 - Math.exp(-dt / 0.045);
@@ -994,6 +1053,23 @@ export function StickerPeel({
         state.x = target.x - (Math.cos(turned) * drag.grab.x - Math.sin(turned) * drag.grab.y) * grip;
         state.y = target.y - (Math.sin(turned) * drag.grab.x + Math.cos(turned) * drag.grab.y) * grip;
         confine();
+      } else if (state.flyActive && sticker.ready) {
+        if (!state.flyStartedAt) state.flyStartedAt = now;
+        const elapsed = (now - state.flyStartedAt) / 1000;
+        const delay = Math.max(0, s.flyDelay);
+        const dur = Math.max(0.25, s.flyDuration);
+        const t = clamp((elapsed - delay) / dur, 0, 1);
+        // Smooth quartic ease-out glide in real wall-clock time (independent of GPU FPS)
+        const ease = 1 - Math.pow(1 - t, 4);
+        state.x = state.flyStart.x + (state.flyTarget.x - state.flyStart.x) * ease;
+        state.y = state.flyStart.y + (state.flyTarget.y - state.flyStart.y) * ease;
+        spring(state, 'swing', (1 - ease) * (state.flyStart.x < state.flyTarget.x ? -0.14 : 0.14), 2.2, 0.55, dt);
+        if (t >= 1) {
+          state.flyActive = false;
+          state.x = state.flyTarget.x;
+          state.y = state.flyTarget.y;
+          confine();
+        }
       } else {
         spring(state, 'swing', 0, 1.4, 0.32, dt);
         const decay = Math.exp(-dt * (1.5 + 9 * s.friction));
@@ -1008,7 +1084,15 @@ export function StickerPeel({
         confine();
       }
       const introHold = state.intro < 0.2;
-      const peelTarget = introHold ? 0.3 : press ? s.activePeel : state.hover ? s.hoverPeel : 0;
+      const peelTarget = introHold
+        ? 0.3
+        : state.flyActive
+          ? 0.14
+          : press
+            ? s.activePeel
+            : state.hover
+              ? s.hoverPeel
+              : 0;
       spring(
         state,
         'peel',
@@ -1017,7 +1101,7 @@ export function StickerPeel({
         press || state.hover ? 0.7 : 0.62,
         dt,
       );
-      spring(state, 'lift', drag ? 1 : 0, 3.2, 0.55, dt);
+      spring(state, 'lift', drag ? 1 : state.flyActive ? 0.42 : 0, 3.2, 0.55, dt);
       let dirTarget = s.peelDirection;
       if (press && Math.hypot(press.grab.x, press.grab.y) > Math.min(s.width, h) * 0.12) {
         dirTarget = Math.atan2(press.grab.x, -press.grab.y);
@@ -1040,6 +1124,7 @@ export function StickerPeel({
       draw();
       const moving =
         (state.intro < 1 && sticker.ready) ||
+        state.flyActive ||
         press ||
         Math.abs(state.peel - peelTarget) > 0.0005 ||
         Math.abs(state.peelV) > 0.0005 ||
@@ -1233,8 +1318,8 @@ export function StickerPeel({
       style={
         showFallback
           ? {
-              left: '50%',
-              top: '50%',
+              left: `${(anchor?.xPct ?? 0.5) * 100}%`,
+              top: `${(anchor?.yPct ?? 0.5) * 100}%`,
               width: `${width}px`,
               transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
               ...style,
