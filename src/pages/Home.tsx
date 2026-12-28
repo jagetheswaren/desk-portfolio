@@ -6,6 +6,7 @@ import { SectionNav } from '@/components/SectionNav';
 import { LoaderScene } from '@/scenes/Loader';
 import { MailPaperScene } from '@/scenes/MailPaper';
 import { TearScene } from '@/scenes/Tear';
+import { TechLoopBand } from '@/scenes/TechLoopBand';
 import { AboutDeskScene } from '@/scenes/AboutDesk';
 import { ProjectsStackScene } from '@/scenes/ProjectsStack';
 import { TimelineScene } from '@/scenes/Timeline';
@@ -39,6 +40,7 @@ export function HomePage() {
       <LoaderScene />
       <MailPaperScene />
       <TearScene />
+      <TechLoopBand />
       <AboutDeskScene />
       <ProjectsStackScene />
       <TimelineScene />
