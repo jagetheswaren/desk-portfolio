@@ -136,6 +136,9 @@ api/
 docs/
   screenshots/               # Live V7 desktop & mobile screenshots
   V7_PRODUCTION_LAUNCH_REPORT.md
+  V9_LIGHTHOUSE_REPORT.md
+  V9_FINAL_PRODUCTION_REPORT.md
+  FINAL_AUTOMATION_REPORT.md
 public/
   assets/stickers/           # 30 die-cut transparent PNG stickers
   images/resume.pdf          # Real 1-page vector A4 resume PDF
