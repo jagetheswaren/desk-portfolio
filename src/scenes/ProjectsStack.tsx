@@ -119,12 +119,17 @@ export function ProjectsStackScene() {
               yPercent: -26,
               rotation: folderMetas[i].tilt - 14,
               scale: 1.05,
-              opacity: 0,
               boxShadow: '0 40px 80px rgba(8,14,34,0.42)',
               duration: dur,
               ease: 'power2.in',
             },
             startAt,
+          );
+          // Fade only once the kraft card is already nearly off-screen (real cardboard never turns translucent)
+          tl.to(
+            el,
+            { opacity: 0, duration: dur * 0.22, ease: 'power1.in' },
+            startAt + dur * 0.78,
           );
           const nextEl = folderRefs.current[i + 1];
           if (nextEl) {
@@ -343,20 +348,21 @@ export function ProjectsStackScene() {
                   </p>
                 </div>
 
-                {/* Folder front kraft cover (rotates up on click) */}
+                {/* Folder front kraft cover (100% opaque cardstock) */}
                 <div
                   ref={(el) => {
                     coverRefs.current[idx] = el;
                   }}
                   style={{
                     transformOrigin: '50% 0%',
-                    backgroundColor: 'var(--color-manila)',
+                    backgroundColor: '#b78d57',
                     backgroundImage: "url('/textures/paper-kraft-color.jpg')",
                     backgroundBlendMode: 'multiply',
                     backgroundSize: 'cover',
                     backfaceVisibility: 'hidden',
+                    opacity: 1,
                   }}
-                  className="relative flex h-full w-full flex-col justify-between rounded-sm border border-[#8e6c40]/65 p-9 shadow-[0_22px_48px_rgba(6,10,24,0.38)]"
+                  className="relative isolate flex h-full w-full flex-col justify-between rounded-sm border border-[#8e6c40]/75 p-9 shadow-[0_22px_48px_rgba(6,10,24,0.38)]"
                 >
                   <div className="flex items-start justify-between gap-2 border-b border-[#0b0b0f]/18 pb-4">
                     <div className="flex flex-wrap items-center gap-2">

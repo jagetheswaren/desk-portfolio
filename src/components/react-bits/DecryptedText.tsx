@@ -54,7 +54,7 @@ export function DecryptedText({
 
   return (
     <span
-      className={className}
+      className={`inline-block align-top ${className}`}
       onMouseEnter={trigger === 'hover' ? () => setRunKey((k) => k + 1) : undefined}
     >
       <span className="sr-only">{text}</span>

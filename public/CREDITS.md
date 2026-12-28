@@ -40,6 +40,7 @@ All third-party 3D models, textures, icons, portraits, and fonts bundled locally
 
 ## Portraits & Hardware Photography (`/public/images`, `/public/assets`)
 - `public/images/hero-portrait-clean.webp` — Derived cutout WebP from `docs/archive/hero-portrait.png` (960×1316 alpha WebP, 67.4 KB).
+- `public/images/id-portrait-clean.webp` — Pure resize (zero AI edits) from user-provided `1122×1402` studio portrait (`720×900` WebP, 45.9 KB), rendered in grayscale inside the procedural `1024×1630` 3D PVC ID badge.
 - `public/images/portrait-dark.jpg` — User-provided studio portrait (410×512 JPG, 22.5 KB).
 - `public/images/og-image.jpg` — Derived 1200×630 Open Graph share card composited from `portrait-dark.jpg` (82.8 KB).
 - `public/images/id-front-card.webp` — Derived rounded-corner card crop from `docs/archive/id-front.jpg` (36.2 KB).

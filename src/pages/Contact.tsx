@@ -91,7 +91,7 @@ export function ContactPage() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2e5a4c]" aria-hidden="true" />
             <p
-              className="text-[0.68rem] uppercase tracking-[0.16em] text-[var(--page-muted)]"
+              className="min-h-[2.4em] text-[0.68rem] uppercase tracking-[0.16em] text-[var(--page-muted)] sm:min-h-0"
               style={{ fontFamily: 'var(--page-font-mono)' }}
             >
               <DecryptedText text="DISPATCH STATIONERY · DIRECT CHANNELS" />
@@ -104,52 +104,14 @@ export function ContactPage() {
             Reach Out Directly
           </h1>
           <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--page-muted)]">
-            {profile.availability}. Prefer zero-friction communication — call, copy email, save my
-            contact card, or send a structured dispatch below.
+            {profile.availability}. Prefer clear async communication — copy email, save my contact
+            card, or prepare a structured dispatch below.
           </p>
         </header>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           {/* Left Executive Stationery Details */}
           <section aria-label="Direct contact channels" className="space-y-6 lg:col-span-5">
-            {/* Phone Card (+91 6382180313) */}
-            <div className="border border-[var(--page-border)] bg-[var(--page-surface)] p-6 shadow-[var(--shadow-paper-low)]">
-              <p
-                className="text-[0.62rem] uppercase tracking-[0.16em] text-[var(--page-subtle)]"
-                style={{ fontFamily: 'var(--page-font-mono)' }}
-              >
-                Phone / Direct Call
-              </p>
-              <a
-                href={profile.phoneHref}
-                onClick={() => play('click')}
-                className="mt-2 inline-flex min-h-[44px] items-center text-2xl font-bold tracking-[-0.02em] text-[var(--page-ink)] hover:text-[var(--page-accent)]"
-                style={{ fontFamily: 'var(--page-font-display)', fontVariantNumeric: 'tabular-nums' }}
-              >
-                {profile.phone}
-              </a>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a
-                  href={profile.phoneHref}
-                  onClick={() => play('click')}
-                  className="inline-flex min-h-[44px] items-center border border-[var(--page-ink)] bg-[var(--page-ink)] px-4 text-[0.64rem] font-medium uppercase tracking-[0.12em] text-[var(--page-surface)] sm:min-h-[40px]"
-                  style={{ fontFamily: 'var(--page-font-mono)' }}
-                >
-                  Call Now
-                </a>
-                <ClickSpark color="#1F4FD8">
-                  <button
-                    type="button"
-                    onClick={() => void copyValue(profile.phone, 'Phone')}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center border border-[var(--page-border)] bg-[var(--page-bg)] px-4 text-[0.64rem] font-medium uppercase tracking-[0.12em] text-[var(--page-ink)] hover:border-[var(--page-ink)] sm:min-h-[40px]"
-                    style={{ fontFamily: 'var(--page-font-mono)' }}
-                  >
-                    Copy Number
-                  </button>
-                </ClickSpark>
-              </div>
-            </div>
-
             {/* Email Card */}
             <div className="border border-[var(--page-border)] bg-[var(--page-surface)] p-6 shadow-[var(--shadow-paper-low)]">
               <p

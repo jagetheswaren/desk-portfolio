@@ -6,10 +6,25 @@ export const MAX_CANVAS_DPR = 1.5;
 /** Local Three.js Draco decoder copied to /public/draco (zero external CDN requests). */
 export const DRACO_DECODER_PATH = '/draco/';
 
+export interface PunchSlotSpec {
+  /** Horizontal slot width */
+  width: number;
+  /** Vertical slot height */
+  height: number;
+  /** Vertical offset from card center */
+  centerY: number;
+}
+
 /**
- * Builds a rounded rectangle THREE.Shape centered at (0, 0).
+ * Builds a rounded rectangle THREE.Shape centered at (0, 0),
+ * optionally punching a real stadium slot hole for the lanyard clasp.
  */
-export function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
+export function createRoundedRectShape(
+  width: number,
+  height: number,
+  radius: number,
+  slot?: PunchSlotSpec,
+): THREE.Shape {
   const w = width / 2;
   const h = height / 2;
   const r = Math.min(radius, w, h);
@@ -24,20 +39,40 @@ export function createRoundedRectShape(width: number, height: number, radius: nu
   shape.quadraticCurveTo(-w, h, -w, h - r);
   shape.lineTo(-w, -h + r);
   shape.quadraticCurveTo(-w, -h, -w + r, -h);
+
+  if (slot) {
+    const sw = slot.width / 2;
+    const sh = slot.height / 2;
+    const sr = Math.min(sh, sw);
+    const cy = slot.centerY;
+    const hole = new THREE.Path();
+    hole.moveTo(-sw + sr, cy - sh);
+    hole.lineTo(sw - sr, cy - sh);
+    hole.quadraticCurveTo(sw, cy - sh, sw, cy - sh + sr);
+    hole.lineTo(sw, cy + sh - sr);
+    hole.quadraticCurveTo(sw, cy + sh, sw - sr, cy + sh);
+    hole.lineTo(-sw + sr, cy + sh);
+    hole.quadraticCurveTo(-sw, cy + sh, -sw, cy + sh - sr);
+    hole.lineTo(-sw, cy - sh + sr);
+    hole.quadraticCurveTo(-sw, cy - sh, -sw + sr, cy - sh);
+    shape.holes.push(hole);
+  }
+
   return shape;
 }
 
 /**
- * Creates a flat rounded-rectangle face with exact normalized [0..1] UVs
- * so card artwork aligns pixel-for-pixel without ExtrudeGeometry distortion.
+ * Creates a flat rounded-rectangle face with a real punched slot cutout
+ * and exact normalized [0..1] UVs so artwork aligns pixel-for-pixel.
  */
 export function createRoundedCardFaceGeometry(
   width: number,
   height: number,
   radius: number,
+  slot?: PunchSlotSpec,
 ): THREE.ShapeGeometry {
-  const shape = createRoundedRectShape(width, height, radius);
-  const geo = new THREE.ShapeGeometry(shape, 18);
+  const shape = createRoundedRectShape(width, height, radius, slot);
+  const geo = new THREE.ShapeGeometry(shape, 20);
   const pos = geo.attributes.position;
   const uv = new Float32Array(pos.count * 2);
 
@@ -52,22 +87,24 @@ export function createRoundedCardFaceGeometry(
 }
 
 /**
- * Creates a matte plastic card edge slab with matching rounded corners.
+ * Creates a bare matte laminated PVC slab with chamfered edges
+ * and a genuine punched lanyard slot cutout.
  */
 export function createRoundedCardBodyGeometry(
   width: number,
   height: number,
   radius: number,
   depth: number,
+  slot?: PunchSlotSpec,
 ): THREE.ExtrudeGeometry {
-  const shape = createRoundedRectShape(width, height, radius);
+  const shape = createRoundedRectShape(width, height, radius, slot);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelThickness: depth * 0.14,
+    bevelThickness: depth * 0.16,
     bevelSize: depth * 0.08,
-    bevelSegments: 2,
-    curveSegments: 16,
+    bevelSegments: 3,
+    curveSegments: 20,
   });
   geo.translate(0, 0, -depth / 2);
   geo.computeVertexNormals();
@@ -75,7 +112,7 @@ export function createRoundedCardBodyGeometry(
 }
 
 /**
- * Loads an image URL (PNG, JPG, or SVG) safely as HTMLImageElement.
+ * Loads an image URL (PNG, JPG, WebP, or SVG) safely as HTMLImageElement.
  */
 export function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -88,13 +125,12 @@ export function loadHtmlImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Loads an SVG file, tints its fill/stroke cleanly to white (for dark card back slots),
+ * Loads an SVG file, tints its fill/stroke cleanly to pure archival white,
  * and returns a ready HTMLImageElement via Blob URL.
  */
 export async function loadWhiteSvgIcon(src: string): Promise<HTMLImageElement> {
   const res = await fetch(src);
   let svg = await res.text();
-  // Ensure clean white monochrome ink for every icon shape (handles both fill attr and path defaults)
   svg = svg
     .replace(/fill="(?!none)[^"]*"/gi, 'fill="#F4F1EA"')
     .replace(/stroke="(?!none)[^"]*"/gi, 'stroke="#F4F1EA"')

@@ -205,7 +205,7 @@ export function ScannerScene() {
             {/* Resume A4 preview sheet revealed by clip-path trailing the light bar */}
             <div
               ref={resumeMaskRef}
-              className="paper-sheet relative z-[2] mx-auto w-full max-w-[560px] p-5 text-[var(--color-ink)] sm:px-7 sm:py-5"
+              className="paper-sheet relative z-[2] mx-auto w-full max-w-[560px] border-b-2 border-[#c8c2b4] p-5 text-[var(--color-ink)] shadow-[0_10px_28px_rgba(0,0,0,0.45)] sm:px-7 sm:py-5"
               style={{ willChange: 'clip-path' }}
             >
               <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-[var(--color-ink)] pb-3">
@@ -219,7 +219,6 @@ export function ScannerScene() {
                 </div>
                 <div className="text-right text-[0.7rem] leading-snug text-[var(--color-ink-muted)]">
                   <p>{profile.email}</p>
-                  <p>{profile.phone}</p>
                   <p>{profile.location}</p>
                 </div>
               </div>
@@ -262,19 +261,30 @@ export function ScannerScene() {
               </div>
             </div>
 
-            {/* Bright horizontal optical scanner light bar */}
+            {/* Brushed aluminum optical scan carriage rail + LED light bar */}
             <div
               ref={scanBarRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-1.5 -translate-y-1/2"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(53,196,230,0.45) 0%, #e9fbff 20%, #ffffff 50%, #e9fbff 80%, rgba(53,196,230,0.45) 100%)',
-                boxShadow:
-                  '0 0 18px 6px rgba(53,196,230,0.75), 0 8px 28px 2px rgba(29,111,138,0.45)',
-                willChange: 'top, opacity',
-              }}
-            />
+              className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex -translate-y-1/2 flex-col items-center"
+              style={{ willChange: 'top, opacity' }}
+            >
+              <div
+                className="h-[3px] w-full"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(160,168,182,0.5) 0%, #dce3ec 25%, #f4f7fb 50%, #dce3ec 75%, rgba(160,168,182,0.5) 100%)',
+                }}
+              />
+              <div
+                className="h-1.5 w-full"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(53,196,230,0.45) 0%, #e9fbff 20%, #ffffff 50%, #e9fbff 80%, rgba(53,196,230,0.45) 100%)',
+                  boxShadow:
+                    '0 0 18px 6px rgba(53,196,230,0.75), 0 8px 28px 2px rgba(29,111,138,0.45)',
+                }}
+              />
+            </div>
           </div>
         </div>
 

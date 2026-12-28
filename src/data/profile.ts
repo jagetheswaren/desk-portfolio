@@ -15,8 +15,6 @@ export const profile = {
   location: 'Pollachi, Tamil Nadu, India',
   degree: 'B.Tech AI & Data Science',
   email: 'jagetheswaren@gmail.com',
-  phone: '+91 6382180313',
-  phoneHref: 'tel:+916382180313',
   availability: 'Open for software engineering internships, AI builds & collaborations',
   githubUsername: 'jagetheswaren',
   /** Contact hub URL encoded into the ID card back QR code. */
@@ -55,13 +53,6 @@ export const profile = {
       href: 'https://www.instagram.com/jagethex.__/',
       handle: '@jagethex.__',
       isConfigured: true,
-    },
-    {
-      id: 'x',
-      label: 'X',
-      href: 'https://x.com/',
-      handle: 'Set handle in profile.ts',
-      isConfigured: false,
     },
   ] satisfies SocialLink[],
 } as const;

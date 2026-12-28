@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Environment, Html, Lightformer, useTexture } from '@react-three/drei';
+import { Environment, Html, Lightformer } from '@react-three/drei';
 import {
   BallCollider,
   CuboidCollider,
@@ -18,162 +18,535 @@ import {
   createRoundedCardFaceGeometry,
   loadHtmlImage,
   loadWhiteSvgIcon,
+  type PunchSlotSpec,
 } from './helpers';
 
-// Exact physical proportions derived from cropped id-front-card.png (454×710) & id-back-card.png (453×710)
+// Authentic ISO/IEC 7810 ID-1 vertical proportions (~54×86 mm scaled to scene units)
 const CARD_WIDTH = 1.62;
-const CARD_HEIGHT = 2.54;
-const CARD_RADIUS = 0.085;
-const CARD_DEPTH = 0.042;
-const SEGMENT_LENGTH = 0.42;
-
-// Exact measured normalized coordinates on id-back-card.png (453×710)
-const QR_RECT = {
-  left: 0.2141,
-  top: 0.2859,
-  width: 0.5828,
-  height: 0.3732,
-  bgColor: '#ECE5DB',
+const CARD_HEIGHT = 2.58;
+const CARD_RADIUS = 0.095;
+const CARD_DEPTH = 0.044;
+const PUNCH_SLOT: PunchSlotSpec = {
+  width: 0.42,
+  height: 0.11,
+  centerY: CARD_HEIGHT / 2 - 0.185,
 };
+const SEGMENT_LENGTH = 0.36;
 
-const ICON_SLOTS = [
-  { id: 'linkedin' as const, left: 0.1943, top: 0.8254, width: 0.1148, height: 0.076, icon: '/icons/linkedin.svg' },
-  { id: 'github' as const, left: 0.362, top: 0.8254, width: 0.1126, height: 0.076, icon: '/icons/github.svg' },
-  { id: 'instagram' as const, left: 0.5276, top: 0.8254, width: 0.1148, height: 0.076, icon: '/icons/instagram.svg' },
-  { id: 'x' as const, left: 0.6954, top: 0.8254, width: 0.1125, height: 0.076, icon: '/icons/x.svg' },
+// High-res programmatic canvas dimensions (zero baked holes or AI watermarks)
+const TEX_W = 1024;
+const TEX_H = Math.round((TEX_W * CARD_HEIGHT) / CARD_WIDTH); // 1630
+
+// Exact coordinates for the 3 verified social icon slots on back canvas (X intentionally omitted)
+const BACK_ICON_SLOTS = [
+  { id: 'linkedin' as const, x: 0.21, y: 0.805, size: 0.145, icon: '/icons/linkedin.svg' },
+  { id: 'github' as const, x: 0.4275, y: 0.805, size: 0.145, icon: '/icons/github.svg' },
+  { id: 'instagram' as const, x: 0.645, y: 0.805, size: 0.145, icon: '/icons/instagram.svg' },
 ];
 
 export interface LanyardCardProps {
-  /** Drops the card from above the screen ONCE when Scene 3 reaches 40%. */
   dropped: boolean;
-  /** Controlled or external flip trigger (e.g. accessible button outside canvas). */
   flipped: boolean;
   onToggleFlip: () => void;
   onPlaySound?: (sound: 'click' | 'peel' | 'badgeSwish', intensity?: number) => void;
   className?: string;
 }
 
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
 /**
- * Generates the woven fabric texture for the lanyard strap.
+ * Generates paired color, bump, and roughness textures for a realistic
+ * ~20 mm woven polyester lanyard strap with diagonal twill threads,
+ * edge hem stitching, cobalt trim stripe, and box-stitched end fold.
  */
-function useStrapTexture(): THREE.CanvasTexture {
+function useWovenStrapTextures() {
+  return useMemo(() => {
+    const W = 256;
+    const H = 512;
+
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = W;
+    colorCanvas.height = H;
+    const cctx = colorCanvas.getContext('2d')!;
+
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = W;
+    bumpCanvas.height = H;
+    const bctx = bumpCanvas.getContext('2d')!;
+
+    // Deep charcoal woven polyester base
+    cctx.fillStyle = '#202430';
+    cctx.fillRect(0, 0, W, H);
+    bctx.fillStyle = '#707070';
+    bctx.fillRect(0, 0, W, H);
+
+    // Herringbone / diagonal twill weave threads
+    for (let y = -W; y < H + W; y += 6) {
+      cctx.strokeStyle = y % 12 === 0 ? 'rgba(255,255,255,0.065)' : 'rgba(0,0,0,0.28)';
+      cctx.lineWidth = 2.4;
+      cctx.beginPath();
+      cctx.moveTo(0, y);
+      cctx.lineTo(W / 2, y + 64);
+      cctx.lineTo(W, y);
+      cctx.stroke();
+
+      bctx.strokeStyle = y % 12 === 0 ? '#c8c8c8' : '#303030';
+      bctx.lineWidth = 2.4;
+      bctx.beginPath();
+      bctx.moveTo(0, y);
+      bctx.lineTo(W / 2, y + 64);
+      bctx.lineTo(W, y);
+      bctx.stroke();
+    }
+
+    // Subtle cobalt edge trim stripes matching the badge accent
+    cctx.fillStyle = '#1f4fd8';
+    cctx.fillRect(14, 0, 8, H);
+    cctx.fillRect(W - 22, 0, 8, H);
+
+    // Visible woven hem stitching along both borders
+    cctx.strokeStyle = 'rgba(220,226,240,0.34)';
+    cctx.lineWidth = 2.2;
+    cctx.setLineDash([7, 6]);
+    [28, W - 28].forEach((sx) => {
+      cctx.beginPath();
+      cctx.moveTo(sx, 0);
+      cctx.lineTo(sx, H);
+      cctx.stroke();
+    });
+
+    // Subtle edge darkening for woven thickness
+    const edgeGrad = cctx.createLinearGradient(0, 0, W, 0);
+    edgeGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
+    edgeGrad.addColorStop(0.08, 'rgba(0,0,0,0)');
+    edgeGrad.addColorStop(0.92, 'rgba(0,0,0,0)');
+    edgeGrad.addColorStop(1, 'rgba(0,0,0,0.45)');
+    cctx.fillStyle = edgeGrad;
+    cctx.fillRect(0, 0, W, H);
+
+    const colorTex = new THREE.CanvasTexture(colorCanvas);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    colorTex.wrapS = THREE.ClampToEdgeWrapping;
+    colorTex.wrapT = THREE.RepeatWrapping;
+    colorTex.repeat.set(1, 3.2);
+    colorTex.anisotropy = 4;
+
+    const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+    bumpTex.wrapS = THREE.ClampToEdgeWrapping;
+    bumpTex.wrapT = THREE.RepeatWrapping;
+    bumpTex.repeat.set(1, 3.2);
+
+    return { colorTex, bumpTex };
+  }, []);
+}
+
+/**
+ * Generates subtle matte laminated PVC micro-grain & hairline wear roughness map
+ * so studio raking light reads as real manufactured plastic, not flat WebGL paint.
+ */
+function usePvcRoughnessTexture(): THREE.CanvasTexture {
   return useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 128;
+    c.width = 512;
     c.height = 512;
     const ctx = c.getContext('2d')!;
-    ctx.fillStyle = '#252936';
-    ctx.fillRect(0, 0, c.width, c.height);
+    // Base matte lamination roughness (~0.44 -> grey 112)
+    ctx.fillStyle = 'rgb(112,112,112)';
+    ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle diagonal twill weave
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = 2;
-    for (let y = -128; y < 640; y += 8) {
+    // Fine PVC bead grain
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < 6500; i++) {
+      const v = 96 + Math.floor(rand() * 34);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(rand() * 512, rand() * 512, 2, 2);
+    }
+
+    // Very subtle real-world micro-scuffs near corners/edges
+    ctx.strokeStyle = 'rgba(170,170,170,0.28)';
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 18; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(128, y + 64);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rand() - 0.5) * 44, y + (rand() - 0.5) * 18);
       ctx.stroke();
     }
-    // Thin subtle blue edge stitch matching the JK badge accent
-    ctx.fillStyle = '#1F4FD8';
-    ctx.fillRect(8, 0, 4, 512);
-    ctx.fillRect(116, 0, 4, 512);
 
     const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 3);
     return tex;
   }, []);
 }
 
 /**
- * Composites id-back-card.png + real 360×360 QR code + 4 crisp white Simple Icons
- * directly onto a single high-res CanvasTexture so everything renders sharply with lighting.
+ * Generates brushed stainless steel micro-scratch roughness map for crimp & clasp.
  */
-function useCompositeBackTexture(): THREE.CanvasTexture | null {
-  const [tex, setTex] = useState<THREE.CanvasTexture | null>(null);
+function useBrushedMetalTexture(): THREE.CanvasTexture {
+  return useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = 'rgb(58,58,58)';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      const v = 42 + ((y * 13) % 34);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, y, 256, 1.5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }, []);
+}
+
+/**
+ * Builds crisp programmatic 1024×1630 PVC front & back textures:
+ * - Zero fake baked holes or blank AI stickers
+ * - Uses unmodified sharp studio portrait (resized from user's 1122×1402 photo)
+ * - Real 512×512 QR code + 3 pure-white verified social icons (LinkedIn, GitHub, Instagram)
+ */
+function useBadgeCardTextures(): {
+  frontTex: THREE.CanvasTexture | null;
+  backTex: THREE.CanvasTexture | null;
+} {
+  const [textures, setTextures] = useState<{
+    frontTex: THREE.CanvasTexture | null;
+    backTex: THREE.CanvasTexture | null;
+  }>({ frontTex: null, backTex: null });
 
   useEffect(() => {
     let disposed = false;
-    let createdTex: THREE.CanvasTexture | null = null;
+    let front: THREE.CanvasTexture | null = null;
+    let back: THREE.CanvasTexture | null = null;
 
     async function build() {
-      const base = await loadHtmlImage('/images/id-back-card.webp');
-      const W = base.width; // 906
-      const H = base.height; // 1420
+      const portrait = await loadHtmlImage('/images/id-portrait-clean.webp');
 
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(base, 0, 0, W, H);
+      // --- FRONT FACE ---
+      const fc = document.createElement('canvas');
+      fc.width = TEX_W;
+      fc.height = TEX_H;
+      const f = fc.getContext('2d')!;
 
-      // Draw real 360×360 QR code into the exact rounded-square slot
+      // Matte charcoal PVC base
+      f.fillStyle = '#111217';
+      f.fillRect(0, 0, TEX_W, TEX_H);
+
+      // Oversized cropped architectural "JK" monogram geometry (cream left, cobalt right)
+      f.save();
+      f.fillStyle = '#F4F1EA';
+      f.font = '900 1080px "Archivo Black", "Inter", sans-serif';
+      f.fillText('J', -70, 955);
+      f.fillStyle = '#1F4FD8';
+      f.fillRect(508, 0, 516, 1020);
+      f.fillStyle = '#0D2980';
+      f.font = '900 1040px "Archivo Black", "Inter", sans-serif';
+      f.fillText('K', 455, 920);
+      f.restore();
+
+      // Subtle architectural grid registration rule & dark lower panel
+      f.fillStyle = '#111217';
+      f.fillRect(0, 1015, TEX_W, TEX_H - 1015);
+      f.fillStyle = 'rgba(244,241,234,0.05)';
+      f.fillRect(0, 0, 38, TEX_H);
+
+      // Subtle vertical printed microtext along left margin
+      f.save();
+      f.translate(28, 1280);
+      f.rotate(-Math.PI / 2);
+      f.fillStyle = 'rgba(244,241,234,0.34)';
+      f.font = '500 20px "JetBrains Mono", monospace';
+      f.fillText('DEV-2026  ·  SECE  ·  POLLACHI TN  ·  VERIFIED PUBLIC BADGE', 0, 0);
+      f.restore();
+
+      // Subtle reinforced keyline around the real punched slot (transparent inside the actual hole)
+      f.strokeStyle = 'rgba(244,241,234,0.38)';
+      f.lineWidth = 5;
+      drawRoundedRect(f, TEX_W * 0.355, 62, TEX_W * 0.29, 98, 49);
+      f.stroke();
+
+      // Portrait frame centered nicely below punched slot
+      const px = 192;
+      const py = 278;
+      const pw = 640;
+      const ph = 750;
+      f.save();
+      drawRoundedRect(f, px - 10, py - 10, pw + 20, ph + 20, 32);
+      f.fillStyle = '#F4F1EA';
+      f.fill();
+      drawRoundedRect(f, px, py, pw, ph, 24);
+      f.clip();
+      f.filter = 'grayscale(1) contrast(1.08) brightness(1.03)';
+      // Draw cover crop preserving natural head/shoulders framing
+      const srcAspect = portrait.width / portrait.height;
+      const dstAspect = pw / ph;
+      let sx = 0;
+      let sy = 0;
+      let sw = portrait.width;
+      let sh = portrait.height;
+      if (srcAspect > dstAspect) {
+        sw = portrait.height * dstAspect;
+        sx = (portrait.width - sw) / 2;
+      } else {
+        sh = portrait.width / dstAspect;
+        sy = Math.max(0, (portrait.height - sh) * 0.14);
+      }
+      f.drawImage(portrait, sx, sy, sw, sh, px, py, pw, ph);
+      f.restore();
+
+      // Crisp small issue pill tag top-right of portrait
+      f.fillStyle = '#F4F1EA';
+      drawRoundedRect(f, px + pw - 168, py + 22, 146, 44, 6);
+      f.fill();
+      f.fillStyle = '#0B0B0F';
+      f.font = '700 22px "JetBrains Mono", monospace';
+      f.textAlign = 'center';
+      f.fillText('ID · 2026', px + pw - 95, py + 52);
+
+      // Name, cobalt divider, role & discipline
+      f.textAlign = 'center';
+      f.fillStyle = '#F4F1EA';
+      f.font = '700 84px "Space Grotesk", "Inter", sans-serif';
+      f.fillText(profile.name, TEX_W / 2, 1148);
+
+      f.fillStyle = '#1F4FD8';
+      f.fillRect(142, 1188, TEX_W - 284, 7);
+
+      f.fillStyle = 'rgba(244,241,234,0.92)';
+      f.font = '500 46px "Inter", sans-serif';
+      f.fillText(profile.role, TEX_W / 2, 1262);
+
+      f.fillStyle = 'rgba(244,241,234,0.52)';
+      f.font = '500 24px "JetBrains Mono", monospace';
+      f.fillText('AI & DATA SCIENCE  ·  SECE', TEX_W / 2, 1318);
+
+      // Crisp printed Code-39-style geometric barcode strip
+      const bx = 262;
+      const by = 1388;
+      const bw = 500;
+      const bh = 126;
+      f.fillStyle = '#F4F1EA';
+      drawRoundedRect(f, bx, by, bw, bh, 8);
+      f.fill();
+      f.fillStyle = '#0B0B0F';
+      let cursor = bx + 30;
+      let seed = 8231;
+      while (cursor < bx + bw - 34) {
+        seed = (seed * 16807) % 2147483647;
+        const barW = 3 + (seed % 4) * 3;
+        const gapW = 3 + ((seed >> 3) % 3) * 3;
+        if (cursor + barW <= bx + bw - 30) {
+          f.fillRect(cursor, by + 16, barW, 74);
+        }
+        cursor += barW + gapW;
+      }
+      f.font = '600 18px "JetBrains Mono", monospace';
+      f.fillText('J K  -  2 0 2 6  -  D E V', TEX_W / 2, by + 112);
+
+      // Subtle print grain over PVC front
+      for (let i = 0; i < 2400; i++) {
+        seed = (seed * 16807) % 2147483647;
+        const x = (seed % 1000) / 1000 * TEX_W;
+        seed = (seed * 16807) % 2147483647;
+        const y = (seed % 1000) / 1000 * TEX_H;
+        f.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.03)';
+        f.fillRect(x, y, 2, 2);
+      }
+
+      // --- BACK FACE ---
+      const bc = document.createElement('canvas');
+      bc.width = TEX_W;
+      bc.height = TEX_H;
+      const b = bc.getContext('2d')!;
+
+      b.fillStyle = '#111217';
+      b.fillRect(0, 0, TEX_W, TEX_H);
+
+      // Subtle architectural cobalt L-stripe echoing front side
+      b.fillStyle = '#1F4FD8';
+      b.fillRect(0, 0, 290, 560);
+      b.fillStyle = '#F4F1EA';
+      b.fillRect(0, 560, 128, 36);
+
+      // Reinforce ring around real punched slot
+      b.strokeStyle = 'rgba(244,241,234,0.38)';
+      b.lineWidth = 5;
+      drawRoundedRect(b, TEX_W * 0.355, 62, TEX_W * 0.29, 98, 49);
+      b.stroke();
+
+      // Top microtext header
+      b.fillStyle = 'rgba(244,241,234,0.58)';
+      b.font = '500 22px "JetBrains Mono", monospace';
+      b.textAlign = 'right';
+      b.fillText('VERIFIED PUBLIC HUB', TEX_W - 64, 240);
+      b.fillStyle = 'rgba(244,241,234,0.38)';
+      b.font = '500 18px "JetBrains Mono", monospace';
+      b.fillText('GITHUB.COM/JAGETHESWAREN', TEX_W - 64, 276);
+
+      // Real high-res 512×512 QR code inside rounded off-white panel
+      const qrBoxSize = 620;
+      const qx = (TEX_W - qrBoxSize) / 2;
+      const qy = 390;
+      b.fillStyle = '#F4F1EA';
+      drawRoundedRect(b, qx, qy, qrBoxSize, qrBoxSize, 42);
+      b.fill();
+
       const qrCanvas = document.createElement('canvas');
       await QRCode.toCanvas(qrCanvas, profile.contactHubUrl, {
-        width: 360,
+        width: 512,
         margin: 1,
         errorCorrectionLevel: 'M',
-        color: {
-          dark: '#0B0B0F',
-          light: QR_RECT.bgColor,
-        },
+        color: { dark: '#0B0B0F', light: '#F4F1EA' },
       });
-      const qrX = QR_RECT.left * W;
-      const qrY = QR_RECT.top * H;
-      const qrW = QR_RECT.width * W;
-      const qrH = QR_RECT.height * H;
-      const qrSize = Math.min(qrW, qrH) * 0.88;
-      ctx.drawImage(
-        qrCanvas,
-        qrX + (qrW - qrSize) / 2,
-        qrY + (qrH - qrSize) / 2,
-        qrSize,
-        qrSize,
-      );
+      b.drawImage(qrCanvas, qx + 54, qy + 54, 512, 512);
 
-      // Draw the 4 real monochrome white social icons centered inside the 4 empty slots
+      // "Scan to connect" & divider
+      b.textAlign = 'center';
+      b.fillStyle = '#F4F1EA';
+      b.font = '700 66px "Space Grotesk", "Inter", sans-serif';
+      b.fillText('Scan to connect', TEX_W / 2, 1142);
+
+      b.fillStyle = '#1F4FD8';
+      b.fillRect(142, 1184, TEX_W - 284, 6);
+
+      // 3 crisp verified social icon boxes (LinkedIn, GitHub, Instagram — X omitted)
       await Promise.all(
-        ICON_SLOTS.map(async (slot) => {
+        BACK_ICON_SLOTS.map(async (slot) => {
+          const sx = slot.x * TEX_W;
+          const sy = slot.y * TEX_H;
+          const s = slot.size * TEX_W;
+          b.strokeStyle = 'rgba(244,241,234,0.8)';
+          b.lineWidth = 6;
+          drawRoundedRect(b, sx, sy, s, s, 26);
+          b.stroke();
+
           try {
             const img = await loadWhiteSvgIcon(slot.icon);
-            const sx = slot.left * W;
-            const sy = slot.top * H;
-            const sw = slot.width * W;
-            const sh = slot.height * H;
-            const iconSize = Math.min(sw, sh) * 0.56;
-            ctx.drawImage(
-              img,
-              sx + (sw - iconSize) / 2,
-              sy + (sh - iconSize) / 2,
-              iconSize,
-              iconSize,
-            );
+            const iconSz = s * 0.52;
+            b.drawImage(img, sx + (s - iconSz) / 2, sy + (s - iconSz) / 2, iconSz, iconSz);
           } catch {
-            // Keep clean empty slot outline if an icon fails to load
+            // keep crisp empty border if icon fails
           }
         }),
       );
 
+      // Bottom subtle manufacturing footer
+      b.fillStyle = 'rgba(244,241,234,0.38)';
+      b.font = '500 20px "JetBrains Mono", monospace';
+      b.fillText('NO PRIVATE PHONE DATA  ·  DESK EDITION V3', TEX_W / 2, 1545);
+
       if (disposed) return;
-      createdTex = new THREE.CanvasTexture(canvas);
-      createdTex.colorSpace = THREE.SRGBColorSpace;
-      createdTex.anisotropy = 4;
-      createdTex.needsUpdate = true;
-      setTex(createdTex);
+
+      front = new THREE.CanvasTexture(fc);
+      front.colorSpace = THREE.SRGBColorSpace;
+      front.anisotropy = 4;
+      front.needsUpdate = true;
+
+      back = new THREE.CanvasTexture(bc);
+      back.colorSpace = THREE.SRGBColorSpace;
+      back.anisotropy = 4;
+      back.needsUpdate = true;
+
+      setTextures({ frontTex: front, backTex: back });
     }
 
     void build();
 
     return () => {
       disposed = true;
-      createdTex?.dispose();
+      front?.dispose();
+      back?.dispose();
     };
   }, []);
 
-  return tex;
+  return textures;
+}
+
+/**
+ * Brushed stainless steel lanyard crimp, box-stitched end fold, D-ring,
+ * swivel collar, and lobster-clasp J-hook passing directly through the punched slot.
+ */
+function MetalClaspAssembly({ brushedRoughness }: { brushedRoughness: THREE.CanvasTexture }) {
+  return (
+    <group position={[0, CARD_HEIGHT / 2 - 0.04, 0]}>
+      {/* Box-stitched folded strap tab gripped by crimp */}
+      <mesh position={[0, 0.48, 0]}>
+        <boxGeometry args={[0.37, 0.22, 0.068]} />
+        <meshStandardMaterial color="#1d212d" roughness={0.9} metalness={0.02} />
+      </mesh>
+      {/* Brushed steel crimp collar */}
+      <mesh position={[0, 0.35, 0]}>
+        <boxGeometry args={[0.41, 0.14, 0.092]} />
+        <meshStandardMaterial
+          color="#d2d6de"
+          metalness={0.92}
+          roughness={1}
+          roughnessMap={brushedRoughness}
+        />
+      </mesh>
+      {/* D-ring connecting crimp down to swivel */}
+      <mesh position={[0, 0.22, 0]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.145, 0.028, 12, 24, Math.PI]} />
+        <meshStandardMaterial color="#d8dce3" metalness={0.94} roughness={0.2} />
+      </mesh>
+      <mesh position={[-0.145, 0.22, 0]}>
+        <cylinderGeometry args={[0.028, 0.028, 0.12, 10]} />
+        <meshStandardMaterial color="#d8dce3" metalness={0.94} roughness={0.2} />
+      </mesh>
+      <mesh position={[0.145, 0.22, 0]}>
+        <cylinderGeometry args={[0.028, 0.028, 0.12, 10]} />
+        <meshStandardMaterial color="#d8dce3" metalness={0.94} roughness={0.2} />
+      </mesh>
+      {/* Swivel barrel joint */}
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.062, 0.072, 0.16, 18]} />
+        <meshStandardMaterial
+          color="#c5cad4"
+          metalness={0.93}
+          roughness={1}
+          roughnessMap={brushedRoughness}
+        />
+      </mesh>
+      {/* Lobster clasp hook passing visibly into the punched card slot */}
+      <mesh position={[0, -0.04, 0.008]} rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[0.125, 0.026, 12, 24]} />
+        <meshStandardMaterial color="#dcdfe6" metalness={0.95} roughness={0.18} />
+      </mesh>
+      {/* Spring trigger thumb tab on lobster clasp */}
+      <mesh position={[0.05, 0.015, 0.05]} rotation={[0, 0, -0.42]}>
+        <boxGeometry args={[0.048, 0.09, 0.028]} />
+        <meshStandardMaterial color="#c2c7d1" metalness={0.92} roughness={0.24} />
+      </mesh>
+    </group>
+  );
 }
 
 interface BandRigProps {
@@ -185,22 +558,19 @@ interface BandRigProps {
 
 function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: BandRigProps) {
   const { size, viewport } = useThree();
-  const frontTex = useTexture('/images/id-front-card.webp');
-  const backTex = useCompositeBackTexture();
-  const strapTex = useStrapTexture();
+  const { frontTex, backTex } = useBadgeCardTextures();
+  const strapTex = useWovenStrapTextures();
+  const pvcRoughness = usePvcRoughnessTexture();
+  const brushedRoughness = useBrushedMetalTexture();
 
-  useMemo(() => {
-    frontTex.colorSpace = THREE.SRGBColorSpace;
-    frontTex.anisotropy = 4;
-  }, [frontTex]);
-
-  // Geometries allocated once & disposed on unmount
+  // Geometries allocated once with genuine punched slot holes
   const faceGeo = useMemo(
-    () => createRoundedCardFaceGeometry(CARD_WIDTH, CARD_HEIGHT, CARD_RADIUS),
+    () => createRoundedCardFaceGeometry(CARD_WIDTH, CARD_HEIGHT, CARD_RADIUS, PUNCH_SLOT),
     [],
   );
   const bodyGeo = useMemo(
-    () => createRoundedCardBodyGeometry(CARD_WIDTH, CARD_HEIGHT, CARD_RADIUS, CARD_DEPTH),
+    () =>
+      createRoundedCardBodyGeometry(CARD_WIDTH, CARD_HEIGHT, CARD_RADIUS, CARD_DEPTH, PUNCH_SLOT),
     [],
   );
   const strapGeo = useMemo(() => new THREE.BufferGeometry(), []);
@@ -210,16 +580,18 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
       faceGeo.dispose();
       bodyGeo.dispose();
       strapGeo.dispose();
-      strapTex.dispose();
+      strapTex.colorTex.dispose();
+      strapTex.bumpTex.dispose();
+      pvcRoughness.dispose();
+      brushedRoughness.dispose();
     };
-  }, [faceGeo, bodyGeo, strapGeo, strapTex]);
+  }, [faceGeo, bodyGeo, strapGeo, strapTex, pvcRoughness, brushedRoughness]);
 
-  // Anchor top-left (approx 16% from left edge on desktop, centered-top on narrow)
+  // Suspended directly from top-left edge of screen clear of desk clipboard & smartphone
   const isNarrow = size.width < 768;
-  const anchorX = isNarrow ? 0 : -viewport.width * 0.31;
-  const anchorY = viewport.height * 0.56;
+  const anchorX = isNarrow ? 0 : -viewport.width * 0.355;
+  const anchorY = viewport.height * 0.54;
 
-  // Rope chain rigid bodies: anchor -> j1 -> j2 -> j3 -> j4 -> card
   const fixedRef = useRef<RapierRigidBody>(null);
   const j1Ref = useRef<RapierRigidBody>(null);
   const j2Ref = useRef<RapierRigidBody>(null);
@@ -237,14 +609,13 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
   const dragTarget = useRef(new THREE.Vector3());
   const didDropRef = useRef(false);
 
-  // Rope joints chaining 5 segments from fixed anchor down to card top
+  // Rope joints connecting fixed top edge -> crimp -> clasp -> card slot
   useRopeJoint(fixedRef, j1Ref, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH * 0.9]);
   useRopeJoint(j1Ref, j2Ref, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
   useRopeJoint(j2Ref, j3Ref, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
   useRopeJoint(j3Ref, j4Ref, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
-  useRopeJoint(j4Ref, cardRef, [[0, 0, 0], [0, CARD_HEIGHT * 0.5 + 0.08, 0], 0.24]);
+  useRopeJoint(j4Ref, cardRef, [[0, 0, 0], [0, CARD_HEIGHT * 0.5 + 0.34, 0], 0.14]);
 
-  // Temp vectors (zero allocations inside useFrame)
   const vecA = useMemo(() => new THREE.Vector3(), []);
   const vecB = useMemo(() => new THREE.Vector3(), []);
   const vecC = useMemo(() => new THREE.Vector3(), []);
@@ -274,13 +645,12 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
     didDropRef.current = true;
     const body = cardRef.current;
     if (!body) return;
-    body.setTranslation({ x: anchorX + 0.22, y: anchorY + 2.2, z: 0.1 }, true);
-    body.setLinvel({ x: -0.35, y: -3.2, z: 0 }, true);
-    body.setAngvel({ x: 0.15, y: 0.4, z: -0.85 }, true);
+    body.setTranslation({ x: anchorX + 0.18, y: anchorY + 1.9, z: 0.08 }, true);
+    body.setLinvel({ x: -0.28, y: -3.0, z: 0 }, true);
+    body.setAngvel({ x: 0.12, y: 0.3, z: -0.65 }, true);
     onPlaySound?.('peel');
   }, [dropped, anchorX, anchorY, onPlaySound]);
 
-  // Cursor affordance while hovering/dragging
   const [hovered, setHovered] = useState(false);
   useEffect(() => {
     document.body.style.cursor = dragging ? 'grabbing' : hovered ? 'grab' : '';
@@ -309,7 +679,7 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
     dragTarget.current.set(
       e.point.x - dragOffset.current.x,
       e.point.y - dragOffset.current.y,
-      0.18,
+      0.16,
     );
   };
 
@@ -321,7 +691,6 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
     );
     setDragging(false);
 
-    // If user barely moved the pointer, treat as click-to-flip
     const dist = Math.hypot(
       e.clientX - dragStartPx.current.x,
       e.clientY - dragStartPx.current.y,
@@ -345,32 +714,31 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
   );
   const curve = useMemo(() => new THREE.CatmullRomCurve3(curvePts), [curvePts]);
 
-  useFrame((_, rawDelta) => {
+  useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.04);
 
-    // Spring-damper flip around Y axis (0 = front, PI = back)
+    // Damped spring flip around Y axis
     const targetAngle = flipped ? Math.PI : 0;
-    const stiffness = 130;
-    const damping = 15;
-    const force = (targetAngle - flipAngleRef.current) * stiffness;
-    flipVelRef.current += (force - flipVelRef.current * damping) * dt;
+    const force = (targetAngle - flipAngleRef.current) * 130;
+    flipVelRef.current += (force - flipVelRef.current * 15) * dt;
     flipAngleRef.current += flipVelRef.current * dt;
     if (flipGroupRef.current) {
       flipGroupRef.current.rotation.y = flipAngleRef.current;
     }
 
-    // Drive kinematic position when dragging
     const cardBody = cardRef.current;
     if (dragging && cardBody) {
       cardBody.wakeUp();
       cardBody.setNextKinematicTranslation({
         x: dragTarget.current.x,
         y: dragTarget.current.y,
-        z: 0.15,
+        z: 0.14,
       });
+    } else if (dropped && hovered && cardBody) {
+      // Gentle physical hover breeze impulse scaled slightly by pointer x
+      cardBody.applyImpulse({ x: state.pointer.x * 0.008, y: 0, z: 0 }, true);
     }
 
-    // Subtle velocity-scaled air swish when badge swings briskly (throttled in SoundEngine)
     if (dropped && cardBody) {
       const lv = cardBody.linvel();
       const speed = Math.hypot(lv.x, lv.y);
@@ -379,7 +747,7 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
       }
     }
 
-    // Update woven strap ribbon geometry along live rope joint translations
+    // Update wide (~20 mm proportional) woven polyester ribbon strap into crimp top
     const bodies = [fixedRef.current, j1Ref.current, j2Ref.current, j3Ref.current, j4Ref.current];
     if (bodies.every(Boolean) && cardBody) {
       for (let i = 0; i < 5; i++) {
@@ -388,27 +756,26 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
       }
       const ct = cardBody.translation();
       const cr = cardBody.rotation();
-      vecA.set(0, CARD_HEIGHT * 0.5 + 0.08, 0).applyQuaternion(
+      vecA.set(0, CARD_HEIGHT * 0.5 + 0.42, 0).applyQuaternion(
         new THREE.Quaternion(cr.x, cr.y, cr.z, cr.w),
       );
       curvePts[5].set(ct.x + vecA.x, ct.y + vecA.y, ct.z + vecA.z);
 
       const samples = 24;
-      const halfWidth = 0.125;
+      const halfWidth = 0.185; // ~20 mm lanyard proportion vs 54 mm wide PVC badge
       for (let i = 0; i <= samples; i++) {
         const u = i / samples;
         curve.getPoint(u, vecA);
         curve.getTangent(u, vecB);
-        // Side perpendicular in XY plane
         vecC.set(-vecB.y, vecB.x, 0).normalize().multiplyScalar(halfWidth);
 
         const base = i * 6;
         strapPositions[base] = vecA.x - vecC.x;
         strapPositions[base + 1] = vecA.y - vecC.y;
-        strapPositions[base + 2] = vecA.z - 0.015;
+        strapPositions[base + 2] = vecA.z - 0.014;
         strapPositions[base + 3] = vecA.x + vecC.x;
         strapPositions[base + 4] = vecA.y + vecC.y;
-        strapPositions[base + 5] = vecA.z + 0.015;
+        strapPositions[base + 5] = vecA.z + 0.014;
 
         const uvBase = i * 4;
         strapUvs[uvBase] = 0;
@@ -417,15 +784,12 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
         strapUvs[uvBase + 3] = u;
       }
 
-      const posAttr = strapGeo.attributes.position as THREE.BufferAttribute;
-      const uvAttr = strapGeo.attributes.uv as THREE.BufferAttribute;
-      posAttr.needsUpdate = true;
-      uvAttr.needsUpdate = true;
+      (strapGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      (strapGeo.attributes.uv as THREE.BufferAttribute).needsUpdate = true;
       strapGeo.computeVertexNormals();
     }
   });
 
-  // Social links matched strictly from profile.ts
   const socialById = useMemo(() => {
     const map: Record<string, (typeof profile.socials)[number]> = {};
     for (const s of profile.socials) map[s.id] = s;
@@ -434,71 +798,48 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
 
   return (
     <>
-      {/* Woven physical lanyard strap mesh connecting joints */}
+      {/* 20 mm woven polyester lanyard strap with twill weave + bump + stitched hems */}
       <mesh geometry={strapGeo} frustumCulled={false}>
         <meshStandardMaterial
-          map={strapTex}
-          roughness={0.86}
-          metalness={0.05}
+          map={strapTex.colorTex}
+          bumpMap={strapTex.bumpTex}
+          bumpScale={0.018}
+          roughness={0.88}
+          metalness={0.02}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Top fixed anchor slightly above frame */}
+      {/* Fixed top-edge screen anchor */}
       <RigidBody ref={fixedRef} type="fixed" position={[anchorX, anchorY, 0]}>
         <BallCollider args={[0.04]} sensor />
       </RigidBody>
 
-      {/* 4 damped rope joint segments */}
-      <RigidBody
-        ref={j1Ref}
-        position={[anchorX, anchorY - SEGMENT_LENGTH, 0]}
-        linearDamping={2.4}
-        angularDamping={2.4}
-        colliders={false}
-      >
-        <BallCollider args={[0.06]} mass={0.18} />
-      </RigidBody>
-      <RigidBody
-        ref={j2Ref}
-        position={[anchorX, anchorY - SEGMENT_LENGTH * 2, 0]}
-        linearDamping={2.4}
-        angularDamping={2.4}
-        colliders={false}
-      >
-        <BallCollider args={[0.06]} mass={0.18} />
-      </RigidBody>
-      <RigidBody
-        ref={j3Ref}
-        position={[anchorX, anchorY - SEGMENT_LENGTH * 3, 0]}
-        linearDamping={2.4}
-        angularDamping={2.4}
-        colliders={false}
-      >
-        <BallCollider args={[0.06]} mass={0.18} />
-      </RigidBody>
-      <RigidBody
-        ref={j4Ref}
-        position={[anchorX, anchorY - SEGMENT_LENGTH * 4, 0]}
-        linearDamping={2.4}
-        angularDamping={2.4}
-        colliders={false}
-      >
-        <BallCollider args={[0.06]} mass={0.18} />
-      </RigidBody>
+      {/* Damped rope joint chain */}
+      {[j1Ref, j2Ref, j3Ref, j4Ref].map((ref, idx) => (
+        <RigidBody
+          key={idx}
+          ref={ref}
+          position={[anchorX, anchorY - SEGMENT_LENGTH * (idx + 1), 0]}
+          linearDamping={2.6}
+          angularDamping={2.6}
+          colliders={false}
+        >
+          <BallCollider args={[0.05]} mass={0.18} />
+        </RigidBody>
+      ))}
 
-      {/* Hanging ID badge rigid body */}
+      {/* Hanging bare matte PVC badge with real punched slot & metal clasp */}
       <RigidBody
         ref={cardRef}
         position={[anchorX, anchorY - SEGMENT_LENGTH * 4 - 1.5, 0]}
         type={dragging ? 'kinematicPosition' : 'dynamic'}
-        linearDamping={2.0}
-        angularDamping={2.5}
+        linearDamping={2.1}
+        angularDamping={2.6}
         colliders={false}
       >
-        <CuboidCollider args={[CARD_WIDTH / 2, CARD_HEIGHT / 2, CARD_DEPTH]} mass={1.1} />
+        <CuboidCollider args={[CARD_WIDTH / 2, CARD_HEIGHT / 2, CARD_DEPTH]} mass={1.15} />
 
-        {/* Flip spring group around Y axis */}
         <group
           ref={flipGroupRef}
           onPointerOver={() => setHovered(true)}
@@ -507,81 +848,69 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
         >
-          {/* Matte dark charcoal 3D plastic core slab */}
+          {/* Matte PVC core slab with chamfered edges & genuine punched slot cutout */}
           <mesh geometry={bodyGeo}>
             <meshPhysicalMaterial
-              color="#14151b"
-              roughness={0.34}
-              metalness={0.12}
-              clearcoat={0.5}
-              clearcoatRoughness={0.28}
-            />
-          </mesh>
-
-          {/* Chrome swivel clasp & top D-ring hardware */}
-          <group position={[0, CARD_HEIGHT / 2 + 0.14, 0]}>
-            <mesh position={[0, 0.12, 0]}>
-              <torusGeometry args={[0.14, 0.026, 12, 24]} />
-              <meshStandardMaterial color="#cfd3da" metalness={0.92} roughness={0.2} />
-            </mesh>
-            <mesh position={[0, -0.05, 0]}>
-              <cylinderGeometry args={[0.055, 0.07, 0.14, 16]} />
-              <meshStandardMaterial color="#b7bcc6" metalness={0.92} roughness={0.22} />
-            </mesh>
-            <mesh position={[0, -0.19, 0.01]} rotation={[0, Math.PI / 2, 0]}>
-              <torusGeometry args={[0.09, 0.022, 10, 20]} />
-              <meshStandardMaterial color="#d4d8df" metalness={0.92} roughness={0.22} />
-            </mesh>
-          </group>
-
-          {/* Front face — id-front-card.png (placed cleanly outside ExtrudeGeometry bevel) */}
-          <mesh geometry={faceGeo} position={[0, 0, CARD_DEPTH / 2 + 0.012]}>
-            <meshPhysicalMaterial
-              map={frontTex}
-              roughness={0.34}
+              color="#15171d"
+              roughness={0.44}
+              roughnessMap={pvcRoughness}
               metalness={0.04}
-              clearcoat={0.5}
-              clearcoatRoughness={0.28}
-              envMapIntensity={0.65}
-              transparent
-              alphaTest={0.2}
+              clearcoat={0.28}
+              clearcoatRoughness={0.42}
             />
           </mesh>
 
-          {/* Back face — id-back-card.png + composited real QR + 4 white Simple Icons */}
+          {/* Realistic brushed steel crimp, D-ring, swivel barrel & lobster clasp */}
+          <MetalClaspAssembly brushedRoughness={brushedRoughness} />
+
+          {/* Front programmatic artwork aligned pixel-for-pixel around punched slot */}
+          <mesh geometry={faceGeo} position={[0, 0, CARD_DEPTH / 2 + 0.0085]}>
+            <meshPhysicalMaterial
+              key={frontTex ? frontTex.uuid : 'front-loading'}
+              map={frontTex ?? undefined}
+              color={frontTex ? '#ffffff' : '#111217'}
+              roughness={0.42}
+              roughnessMap={pvcRoughness}
+              metalness={0.03}
+              clearcoat={0.28}
+              clearcoatRoughness={0.42}
+              envMapIntensity={0.62}
+            />
+          </mesh>
+
+          {/* Back programmatic artwork + real QR + 3 verified white social icons */}
           <mesh
             geometry={faceGeo}
-            position={[0, 0, -(CARD_DEPTH / 2 + 0.012)]}
+            position={[0, 0, -(CARD_DEPTH / 2 + 0.0085)]}
             rotation={[0, Math.PI, 0]}
           >
             <meshPhysicalMaterial
               key={backTex ? backTex.uuid : 'back-loading'}
               map={backTex ?? undefined}
-              color={backTex ? '#ffffff' : '#14151b'}
-              roughness={0.34}
-              metalness={0.04}
-              clearcoat={0.5}
-              clearcoatRoughness={0.28}
-              envMapIntensity={0.65}
-              transparent={Boolean(backTex)}
-              alphaTest={backTex ? 0.2 : 0}
+              color={backTex ? '#ffffff' : '#111217'}
+              roughness={0.42}
+              roughnessMap={pvcRoughness}
+              metalness={0.03}
+              clearcoat={0.28}
+              clearcoatRoughness={0.42}
+              envMapIntensity={0.62}
             />
           </mesh>
 
-          {/* Interactive hotspots mounted over the exact 4 icon squares when flipped */}
+          {/* Interactive link hotspots aligned precisely over the 3 verified icon boxes */}
           {flipped && (
             <Html
               transform
-              position={[0, 0, -(CARD_DEPTH / 2 + 0.024)]}
+              position={[0, 0, -(CARD_DEPTH / 2 + 0.022)]}
               rotation={[0, Math.PI, 0]}
               distanceFactor={4.05}
               style={{ pointerEvents: 'auto' }}
             >
               <div
                 className="relative"
-                style={{ width: '160px', height: '250px', pointerEvents: 'none' }}
+                style={{ width: '160px', height: '255px', pointerEvents: 'none' }}
               >
-                {ICON_SLOTS.map((slot) => {
+                {BACK_ICON_SLOTS.map((slot) => {
                   const social = socialById[slot.id];
                   if (!social || !social.isConfigured) return null;
                   return (
@@ -600,10 +929,10 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
                       }}
                       style={{
                         position: 'absolute',
-                        left: `${slot.left * 100}%`,
-                        top: `${slot.top * 100}%`,
-                        width: `${slot.width * 100}%`,
-                        height: `${slot.height * 100}%`,
+                        left: `${slot.x * 100}%`,
+                        top: `${slot.y * 100}%`,
+                        width: `${slot.size * 100}%`,
+                        height: `${(slot.size * TEX_W / TEX_H) * 100}%`,
                         pointerEvents: 'auto',
                         borderRadius: '4px',
                       }}
@@ -624,12 +953,13 @@ function LanyardBandRig(props: BandRigProps) {
   return (
     <>
       <Environment resolution={64} frames={1}>
-        <Lightformer intensity={1.6} position={[-4, 5, 4]} scale={[6, 6, 1]} color="#fffaf0" />
-        <Lightformer intensity={0.9} position={[4, -2, 3]} scale={[5, 5, 1]} color="#dce6ff" />
+        <Lightformer intensity={1.75} position={[-4, 5, 4]} scale={[6, 6, 1]} color="#fffaf0" />
+        <Lightformer intensity={0.95} position={[4, -2, 3]} scale={[5, 5, 1]} color="#dce6ff" />
+        <Lightformer intensity={0.6} position={[0, 3, -3]} scale={[4, 4, 1]} color="#ffffff" />
       </Environment>
 
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[-4, 6, 5]} intensity={1.35} color="#fff9ee" />
+      <ambientLight intensity={0.72} />
+      <directionalLight position={[-4, 6, 5]} intensity={1.4} color="#fff9ee" />
       <directionalLight position={[4, -2, 2]} intensity={0.45} color="#cbd8ff" />
 
       <Physics gravity={[0, -24, 0]} paused={!props.dropped} timeStep="vary">
@@ -640,8 +970,8 @@ function LanyardBandRig(props: BandRigProps) {
 }
 
 /**
- * Dedicated local transparent R3F canvas rendering the hanging ID card above the desk.
- * Lazy-loaded via React.lazy inside AboutDesk.tsx.
+ * Dedicated local transparent R3F canvas rendering the suspended bare matte PVC ID card,
+ * genuine punched slot cutout, brushed stainless clasp, and 20 mm woven stitched lanyard.
  */
 export function LanyardCard({
   dropped,

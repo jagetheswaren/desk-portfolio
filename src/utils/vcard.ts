@@ -2,6 +2,7 @@ import { profile } from '@/data/profile';
 
 /**
  * Builds and triggers a local client-side .vcf vCard download (zero backend).
+ * Privacy rule: phone number is intentionally excluded from public vCard downloads.
  */
 export function downloadVCard(): void {
   const lines = [
@@ -11,11 +12,10 @@ export function downloadVCard(): void {
     'N:K.;Jagetheswaren;;;',
     `TITLE:${profile.role} — ${profile.focus}`,
     `ORG:${profile.college}`,
-    `TEL;TYPE=CELL:${profile.phone.replace(/\s+/g, '')}`,
     `EMAIL;TYPE=INTERNET:${profile.email}`,
     `URL:${profile.contactHubUrl}`,
     `ADR;TYPE=HOME:;;Pollachi;Tamil Nadu;;India`,
-    'NOTE:Software Developer & B.Tech AI & Data Science. Portfolio Desk V3.',
+    'NOTE:Software Developer & B.Tech AI & Data Science.',
     'END:VCARD',
   ];
 

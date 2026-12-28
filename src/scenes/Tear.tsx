@@ -31,6 +31,7 @@ export interface TearHeroRefs {
   tornBottom: HTMLDivElement | null;
   paperBg: HTMLDivElement | null;
   yearTag: HTMLSpanElement | null;
+  actions: HTMLDivElement | null;
 }
 
 /**
@@ -45,6 +46,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
   const tornBottomRef = useRef<HTMLDivElement | null>(null);
   const paperBgRef = useRef<HTMLDivElement | null>(null);
   const yearTagRef = useRef<HTMLSpanElement | null>(null);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
 
   const bottomTear = useMemo(() => generateHorizontalTearPath(77112, 108, 1.45), []);
   const lenis = useLenis();
@@ -77,6 +79,9 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
     },
     get yearTag() {
       return yearTagRef.current;
+    },
+    get actions() {
+      return actionsRef.current;
     },
   }));
 
@@ -234,8 +239,12 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         </div>
       </div>
 
-      {/* Restrained direct archival actions flanking the portrait on the green strip */}
-      <div className="absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10">
+      {/* Restrained direct archival actions flanking the portrait on the green strip (revealed after tear clears) */}
+      <div
+        ref={actionsRef}
+        className="absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10"
+        style={{ willChange: 'opacity, transform' }}
+      >
         <span className="font-mono-label text-[0.64rem] font-semibold">
           <DecryptedText text="01 / DESK EDITION · V3" speedMs={22} />
         </span>

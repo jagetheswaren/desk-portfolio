@@ -24,9 +24,6 @@ Paper, a manila file folder, a physics lanyard ID card, sticky notes, 3D periphe
 <a href="mailto:jagetheswaren@gmail.com">
   <img src="https://img.shields.io/badge/EMAIL_ME-D1493F?style=for-the-badge&logo=gmail&logoColor=white" alt="Email Me" />
 </a>
-<a href="tel:+916382180313">
-  <img src="https://img.shields.io/badge/CALL_ME-+91_6382180313-2E5A4C?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Call Jagetheswaren" />
-</a>
 <a href="https://www.instagram.com/jagethex.__/">
   <img src="https://img.shields.io/badge/INSTAGRAM-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
 </a>
@@ -65,7 +62,7 @@ Zero-login, 100% locally bundled architecture where every primary route carries 
 | **`/`** | Tactile Editorial / Archival Desk (`#F4F1EA` / `#1F4FD8`) | `Fraunces` + `Archivo Black` + `JetBrains Mono` | Mail paper tear, Rapier 3D lanyard badge, GLB desk props, 3-tier folder stack, optical scanner, contact keyboard |
 | **`/work`** | Swiss Brutalist Contact Sheet (`#0E0E10` / `#E8623D`) | `Space Grotesk` + `Inter` + `IBM Plex Mono` | Monochrome portrait plate, tier filter (`layoutId`), Contact Sheet ↔ Index Table toggle, cursor preview, `AG-0*` tags |
 | **`/about`** | Warm Tactile Magazine Spread (`#F6F0E4` / `#2E5A4C`) | `Fraunces` + `Inter` + `JetBrains Mono` | Editorial studio portrait, overhead desk hardware spread, interactive **Gemini Anti-Gravity Workflows** matrix |
-| **`/contact`** | Minimalist Executive Stationery (`#F2F0EC` / `#1F4FD8`) | `Space Grotesk` + `Inter` + `IBM Plex Mono` | `+91 6382180313` (`tel:` + copy chime), `.vcf` vCard download, Zod-validated dispatch form with honeypot |
+| **`/contact`** | Minimalist Executive Stationery (`#F2F0EC` / `#1F4FD8`) | `Space Grotesk` + `Inter` + `IBM Plex Mono` | Email copy chime, `.vcf` vCard download (no phone), verified profiles, Zod-validated dispatch form with honeypot |
 | **`/projects/:slug`** | Editorial Case Study Dossier (Cutting Mat) | `Fraunces` + `Inter` + `JetBrains Mono` | Ink-stamp title, metadata ledger, scrubbed screenshot, sticky notes, linked `AG-0*` nodes, exact GitHub languages bar |
 
 <table>
@@ -102,7 +99,7 @@ Zero-login, 100% locally bundled architecture where every primary route carries 
       <img src="docs/screenshots/v3-contact-stationery.png" alt="V3 /contact Executive Stationery" width="100%" />
       <br />
       <strong><code>/contact</code> — Executive Stationery &amp; Dispatch</strong><br />
-      <sub>One-click <code>tel:+916382180313</code>, copy chime + spark, <code>.vcf</code> vCard download, Zod-validated <code>mailto:</code> dispatch.</sub>
+      <sub>Copy email with chime + spark, <code>.vcf</code> vCard download (no phone), Zod-validated <code>mailto:</code> dispatch.</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshots/v3-project-playforge.png" alt="V3 PLAYFORGE case study dossier" width="100%" />
@@ -185,7 +182,7 @@ Three questions only, laid out across one continuous physical desk plus dedicate
       <img src="docs/screenshots/v3-home-footer-keyboard.png" alt="Scene 7 mechanical keyboard contact section" width="88%" />
       <br />
       <strong>Scene 7 — Mechanical Contact Keyboard (V3)</strong><br />
-      <sub>Sculpted keyboard chassis framing 5 tactile keycaps, direct <code>+91 6382180313</code> call/copy, <code>Send a dispatch →</code> link to <code>/contact</code>, procedural Web Audio switch clicks, and <code>Back to top ↑</code>.</sub>
+      <sub>Sculpted keyboard chassis framing 4 verified tactile keycaps (Email, LinkedIn, GitHub, Instagram), <code>Send a dispatch →</code> link to <code>/contact</code>, procedural Web Audio switch clicks, and <code>Back to top ↑</code>.</sub>
     </td>
   </tr>
 </table>

@@ -19,53 +19,55 @@ interface PropPlacement {
 
 const DESK_PROPS: PropPlacement[] = [
   {
-    // raw [1.63, 1.90, 0.83] -> Z is thinnest, so keep facing camera flat with slight natural tilt
+    // White over-ear headphones placed cleanly on right edge facing slightly inward
+    // (rotated so inner ear-cup geometry faces cleanly without cross-bar view)
     url: '/models/white-wireless-headphones.glb',
-    fx: 0.41,
-    fy: -0.02,
-    sizeFrac: 0.19,
-    rotation: [0.08, -0.22, -0.44],
+    fx: 0.42,
+    fy: -0.05,
+    sizeFrac: 0.165,
+    rotation: [0.18, -0.36, -0.32],
     enterOffset: [1.6, 0.2],
-    parallaxSpeed: 0.26,
-  },
-  {
-    // raw [0.11, 0.034, 0.11] -> Y is thinnest, rotate X by PI/2 for top-down
-    url: '/models/wireless-mouse.glb',
-    fx: -0.4,
-    fy: -0.26,
-    sizeFrac: 0.095,
-    rotation: [Math.PI / 2, 0.08, 0.34],
-    enterOffset: [-1.4, 0.2],
-    parallaxSpeed: 0.18,
-  },
-  {
-    // raw [0.95, 1.92, 0.15] -> Z is thinnest, screen already faces +Z!
-    url: '/models/modern-smartphone.glb',
-    fx: -0.42,
-    fy: 0.06,
-    sizeFrac: 0.125,
-    rotation: [0.04, 0.06, 0.22],
-    enterOffset: [-1.5, -0.15],
     parallaxSpeed: 0.22,
   },
   {
-    // raw [0.45, 0.048, 0.29] -> Y is thinnest, pull up to fy=-0.30 so full key deck is visible
-    url: '/models/mechanical-keyboard.glb',
-    fx: 0.32,
-    fy: -0.32,
-    sizeFrac: 0.25,
-    rotation: [Math.PI / 2 - 0.1, 0.04, 0.16],
-    enterOffset: [0.4, -1.4],
-    parallaxSpeed: 0.24,
+    // Wireless mouse tucked bottom-left well clear of ID card & FLIP button
+    url: '/models/wireless-mouse.glb',
+    fx: -0.41,
+    fy: -0.25,
+    sizeFrac: 0.09,
+    rotation: [Math.PI / 2, 0.08, 0.3],
+    enterOffset: [-1.4, 0.2],
+    parallaxSpeed: 0.16,
   },
   {
+    // Smartphone moved to upper-right desk gap completely clear of hanging ID badge & sticky note
+    url: '/models/modern-smartphone.glb',
+    fx: 0.255,
+    fy: 0.24,
+    sizeFrac: 0.105,
+    rotation: [0.04, -0.05, -0.14],
+    enterOffset: [1.4, 0.45],
+    parallaxSpeed: 0.18,
+  },
+  {
+    // Mechanical keyboard positioned cleanly at lower-right corner
+    url: '/models/mechanical-keyboard.glb',
+    fx: 0.33,
+    fy: -0.36,
+    sizeFrac: 0.23,
+    rotation: [Math.PI / 2 - 0.1, 0.04, 0.12],
+    enterOffset: [0.4, -1.4],
+    parallaxSpeed: 0.2,
+  },
+  {
+    // Blue ballpoint pen resting horizontally above the manila folder clear of the sticky note
     url: '/models/ballpoint-pen.glb',
-    fx: 0.29,
-    fy: 0.32,
-    sizeFrac: 0.12,
-    rotation: [Math.PI / 2, 0.08, -0.78],
-    enterOffset: [1.1, 1.0],
-    parallaxSpeed: 0.15,
+    fx: 0.03,
+    fy: 0.425,
+    sizeFrac: 0.115,
+    rotation: [Math.PI / 2, 0.06, -1.52],
+    enterOffset: [0.3, 1.0],
+    parallaxSpeed: 0.12,
   },
 ];
 

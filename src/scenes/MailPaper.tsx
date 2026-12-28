@@ -176,7 +176,10 @@ export function MailPaperScene() {
             });
           });
           if (hero.portrait) {
-            gsap.set(hero.portrait, { y: 28, scale: 0.92, opacity: 0.15 });
+            gsap.set(hero.portrait, { y: 28, scale: 0.92, opacity: 1 });
+          }
+          if (hero.actions) {
+            gsap.set(hero.actions, { opacity: 0, y: 10 });
           }
           if (hero.factsLeft) {
             gsap.set(hero.factsLeft, { x: -18, opacity: 0 });
@@ -431,18 +434,31 @@ export function MailPaperScene() {
             );
           });
 
-          // Cut-out portrait scales 0.92 -> 1 and rises 28px into place
+          // Cut-out portrait stays 100% opaque behind the mail halves (no green bleed through shirt!)
           if (hero.portrait) {
             tl.to(
               hero.portrait,
               {
                 y: 0,
                 scale: 1,
-                opacity: 1,
                 duration: 0.28,
                 ease: 'power3.out',
               },
               0.5,
+            );
+          }
+
+          // Reveal bottom action strip only once the tearing mail halves clear past it
+          if (hero.actions) {
+            tl.to(
+              hero.actions,
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.14,
+                ease: 'power2.out',
+              },
+              0.72,
             );
           }
 

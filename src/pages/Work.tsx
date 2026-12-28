@@ -62,7 +62,7 @@ export function WorkPage() {
         <header className="grid gap-10 border-b border-[var(--page-border)] pb-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <p
-              className="text-[0.7rem] uppercase tracking-[0.18em] text-[var(--page-accent)]"
+              className="min-h-[2.4em] text-[0.7rem] uppercase tracking-[0.18em] text-[var(--page-accent)] sm:min-h-0"
               style={{ fontFamily: 'var(--page-font-mono)' }}
             >
               <DecryptedText text="ARCHIVE / CONTACT SHEET · 2026" />

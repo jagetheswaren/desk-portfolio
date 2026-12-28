@@ -4,7 +4,6 @@ import { profile, type SocialLink } from '@/data/profile';
 import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
-import { ClickSpark } from '@/components/react-bits/ClickSpark';
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
   email: '/icons/gmail.svg',
@@ -47,16 +46,6 @@ export function ContactScene() {
       showToast('Copied email');
     } catch {
       showToast(profile.email);
-    }
-  };
-
-  const copyPhone = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.phone);
-      play('copyChime');
-      showToast('Copied phone');
-    } catch {
-      showToast(profile.phone);
     }
   };
 
@@ -107,37 +96,19 @@ export function ContactScene() {
           {profile.email}
         </button>
 
-        {/* Direct phone slot + copy + dispatch route */}
+        {/* Direct dispatch route (phone intentionally omitted for privacy) */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={profile.phoneHref}
-            onClick={() => play('click')}
-            className="font-mono-label inline-flex min-h-[44px] items-center border border-white/25 px-3.5 py-1.5 text-[0.68rem] font-semibold text-[var(--color-paper)] transition-colors hover:border-[#f7e37e] hover:text-[#f7e37e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
-          >
-            {profile.phone}
-          </a>
-          <ClickSpark color="#f7e37e">
-            <button
-              type="button"
-              onClick={() => {
-                void copyPhone();
-              }}
-              className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center border border-white/25 bg-[#1e222c] px-3 py-1.5 text-[0.64rem] font-semibold text-[var(--color-paper)] transition-colors hover:border-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
-            >
-              Copy Phone
-            </button>
-          </ClickSpark>
           <Link
             to="/contact"
             onClick={() => play('click')}
-            className="font-mono-label inline-flex min-h-[44px] items-center border border-[var(--color-paper)] bg-[var(--color-paper)] px-3.5 py-1.5 text-[0.64rem] font-bold text-[#0b0b0f] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
+            className="font-mono-label inline-flex min-h-[44px] items-center border border-[var(--color-paper)] bg-[var(--color-paper)] px-4 py-1.5 text-[0.64rem] font-bold text-[#0b0b0f] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
           >
             Send a dispatch →
           </Link>
         </div>
 
         <p className="font-mono-label mt-4 text-[0.65rem] text-[var(--color-paper)]/65">
-          Press any keycap below · Click email or phone to copy
+          Press any keycap below · Click email above to copy
         </p>
       </div>
 
@@ -165,11 +136,11 @@ export function ContactScene() {
             ))}
           </div>
 
-          {/* Primary interactive contact row: 5 tactile keycaps */}
+          {/* Primary interactive contact row: 4 verified tactile keycaps */}
           <div
             role="group"
             aria-label="Contact links"
-            className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
           >
             {profile.socials.map((social) => {
               const isDown = pressedId === social.id;
@@ -198,9 +169,7 @@ export function ContactScene() {
                       ? '0 0px 0 #0a0c10, inset 0 2px 4px rgba(0,0,0,0.22)'
                       : '0 6px 0 #0a0c10, 0 10px 18px rgba(0,0,0,0.35)',
                   }}
-                  className={`group flex h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-[#0b0b0f]/40 bg-[var(--color-paper)] px-3 text-[var(--color-ink)] transition-[transform,box-shadow] duration-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2 sm:h-28 ${
-                    social.id === 'email' ? 'col-span-2 sm:col-span-1' : ''
-                  }`}
+                  className="group flex h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-[#0b0b0f]/40 bg-[var(--color-paper)] px-3 text-[var(--color-ink)] transition-[transform,box-shadow] duration-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2 sm:h-28"
                 >
                   <img
                     src={ICON_BY_ID[social.id]}
