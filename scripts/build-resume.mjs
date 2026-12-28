@@ -354,7 +354,7 @@ try {
   const rawPdf = pdfBuf.toString('latin1');
   const pages = (rawPdf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
   const uris = [...new Set([...rawPdf.matchAll(/\/URI\s*\(([^)]+)\)/g)].map((m) => m[1]))];
-  const hasPhone = /6382180313/.test(rawPdf);
+  const hasPhone = /\\b[6-9]\\d{9}\\b/.test(rawPdf);
   const hasAreas = /AREAS OF INTEREST/i.test(RESUME_HTML);
 
   console.log(JSON.stringify({

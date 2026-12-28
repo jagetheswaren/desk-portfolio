@@ -39,7 +39,8 @@ export function BlurRevealText({
   }
 
   return (
-    <span className={`inline ${className}`} style={style} aria-label={text}>
+    <span className={`inline ${className}`} style={style}>
+      <span className="sr-only">{text}</span>
       {words.map((word, idx) => (
         <motion.span
           key={`${word}-${idx}`}

@@ -34,6 +34,6 @@ Audited repository: `c:\Users\jaget\Desktop\pofi` (`github.com/jagetheswaren/des
   - Missing tablet (`768×1024`, `1024×768`) and large desktop/small mobile (`1920×1080`, `1440×900`, `430×932`, `360×800`) QA sweeps → executed in V3 verification phase.
 
 ## 5. Missing Product & Personal Slots Added in V3
-- Dedicated multi-route architecture: **`/work`** (Swiss Brutalist Contact Sheet), **`/about`** (Warm Magazine Spread + 4K Nano Banana portrait + hardware showcase), **`/contact`** (Executive Stationery + `+91 6382180313` + `.vcf` vCard download + Zod inquiry form).
+- Dedicated multi-route architecture: **`/work`** (Swiss Brutalist Contact Sheet), **`/about`** (Warm Magazine Spread + 4K Nano Banana portrait + hardware showcase), **`/contact`** (Executive Stationery + `+91 [redacted-phone]` + `.vcf` vCard download + Zod inquiry form).
 - Dedicated **Gemini Anti-Gravity** interactive capabilities matrix in `src/data/skills.ts`, surfaced on `/about` and linked to repositories on `/work`.
 - Vendored open-source **React Bits** primitives under `src/components/react-bits/`.

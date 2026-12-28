@@ -64,7 +64,7 @@
 | **Project details (`/projects/:slug`)** | Exists | **8.5 / 10** | Metadata ledger, scrubbed screenshot, sticky notes, `AG-0*` link | Add real README screenshots for `PLAYFORGE` / `NEUROCORE` when supplied |
 | **Timeline (`Timeline.tsx`)** | Exists on `/` | **8 / 10** | Torn-top slips slide in smoothly | Add real hackathons/internships once user supplies dates |
 | **Resume Scanner (`Scanner.tsx`)** | Exists on `/` | **7.5 / 10** | Scan light bar & safe guard toast work | **BLOCKER**: `public/images/resume.pdf` missing; add physical glass reflection & carriage rail |
-| **Contact (`/contact` & `scenes/Contact.tsx`)** | Exists | **9 / 10** | `tel:`, copy chime, `.vcf`, Zod form, keycaps work | Confirm keeping `+91 6382180313` public; configure X handle |
+| **Contact (`/contact` & `scenes/Contact.tsx`)** | Exists | **9 / 10** | `tel:`, copy chime, `.vcf`, Zod form, keycaps work | Confirm keeping `+91 [redacted-phone]` public; configure X handle |
 
 ---
 
@@ -114,7 +114,7 @@
 8. **`DecryptedText` eyebrow scramble wrapping on `320px` mobile** (`scratch/phase00/09-contact-320.png`, `10-work-320.png`)
    - *Fix:* Apply `whitespace-nowrap` / slightly shorter label or fixed `min-h` so text never shifts vertically while unscrambling on `320px` screens.
 9. **Touch target polish on `/` inline Featured index chips** (`PLAYFORGE`, `NEUROCORE`, `TideWatch`, `HackSync AI` measured `24px` tall on `390×844`).
-10. **Verify public phone display approval:** `+91 6382180313` is already live in V3 `profile.ts`, `/contact`, `scenes/Contact.tsx`, `Scanner.tsx`, and `.vcf` — re-confirm before keeping it public.
+10. **Verify public phone display approval:** `+91 [redacted-phone]` is already live in V3 `profile.ts`, `/contact`, `scenes/Contact.tsx`, `Scanner.tsx`, and `.vcf` — re-confirm before keeping it public.
 
 ---
 
@@ -136,6 +136,6 @@
 1. **ID card lanyard mounting:** Hang directly from the **top edge of the screen** like a suspended employee badge (recommended — matches cutting-mat desk & keeps face clear), **or** loop around a visible fabric neck strap?
 2. **ID card sleeve:** Bare rounded matte laminated PVC card with real punched slot, **or** card tucked inside a matte translucent PVC holder sleeve?
 3. **Where should the upgraded 3D ID badge live?** Keep it on `/` (cutting-mat desk Scene 3) only, **or** also embed a lighter interactive badge preview on `/about`?
-4. **Public phone number:** Confirm keeping **`+91 6382180313`** publicly displayed on `/contact`, footer, Scanner, and `.vcf` vCard (or hide it)?
+4. **Public phone number:** Confirm keeping **`+91 [redacted-phone]`** publicly displayed on `/contact`, footer, Scanner, and `.vcf` vCard (or hide it)?
 5. **Missing real assets/content:** Provide `public/images/resume.pdf`, X handle (if any), and any real hackathon/game jam/internship dates for `src/data/experience.ts`.
 6. **Nano Banana portrait regeneration:** Approve using the crisp `1122×1402` uploaded studio portrait (`media_1798439286779_e1aadc6d.jpg`) to upgrade the hero cutout, ID badge portrait, and `og-image.jpg` (zero Gemini watermarks).

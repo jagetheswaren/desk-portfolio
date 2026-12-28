@@ -31,7 +31,7 @@ All 11 automated tests passed locally:
 - Missing Resend env vars → `503 NOT_CONFIGURED` with `requiredEnv` list
 - Rate limiting (`>5` req / IP window) → `429 RATE_LIMITED` (`Retry-After`)
 - CRLF header stripping + mocked Resend upstream → `200 SUCCESS`
-- Private phone number (`6382180313`) scan across `src/`, `public/`, `api/`, `index.html` → `0` hits
+- Private phone number (`[redacted-phone]`) scan across `src/`, `public/`, `api/`, `index.html` → `0` hits
 
 ## 3. Build & Browser QA
 - **Build:** `tsc -b && vite build` passed in `7.05s` (`0` TypeScript errors).

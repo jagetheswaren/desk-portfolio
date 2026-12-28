@@ -317,7 +317,7 @@ export function ProjectDetailPage() {
         <header className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-center">
           <div ref={stampRef} className="lg:col-span-8" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="border border-[var(--color-ink)]/18 px-6 py-5 shadow-[var(--shadow-paper-high)] sm:px-10 sm:py-7">
-              <p className="font-mono-label text-[0.65rem] font-bold text-[var(--accent-projects)]">
+              <p className="font-mono-label text-[0.65rem] font-bold text-[#9e4f16]">
                 PROJECT DOSSIER · {project.pushedAt?.slice(0, 10) ?? 'PUBLIC'}
               </p>
               <h1 className="font-display mt-2 text-[clamp(2.2rem,5.2vw,4.1rem)] font-black leading-[0.98] text-[var(--color-ink)]">
@@ -394,7 +394,7 @@ export function ProjectDetailPage() {
                 />
               ) : (
                 <div className="flex h-full w-full flex-col justify-between bg-[var(--color-paper)] p-10 sm:p-14">
-                  <span className="font-mono-label text-[length:var(--fs-xs)] text-[var(--accent-projects)]">
+                  <span className="font-mono-label text-[length:var(--fs-xs)] font-semibold text-[#9e4f16]">
                     {project.repoName}
                   </span>
                   <p className="font-display text-[clamp(2rem,5vw,3.6rem)] font-black leading-[1.02] text-[var(--color-ink)]">

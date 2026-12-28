@@ -163,12 +163,12 @@ export function ProfileSpotlightCard({
 
       {/* Name & Role */}
       <div className="mt-4">
-        <h3
+        <p
           className={`text-[1.4rem] font-bold leading-tight tracking-[-0.025em] ${inkText}`}
           style={{ fontFamily: 'var(--page-font-display)' }}
         >
           {name}
-        </h3>
+        </p>
         <p className={`mt-1 text-sm font-medium ${subtleText}`}>{role}</p>
       </div>
 

@@ -36,7 +36,7 @@ Both previews succeeded after Nano Banana capacity recovered and are saved **sep
 ---
 
 ## 3. Cumulative Fixes Preserved (V3.1 → V3.3)
-- **Privacy:** `0` occurrences of `6382180313` in source, README, HTML, `.vcf` vCard, and live rendered DOM across all 4 routes.
+- **Privacy:** `0` occurrences of `[redacted-phone]` in source, README, HTML, `.vcf` vCard, and live rendered DOM across all 4 routes.
 - **Unconfigured X removed:** `4` verified footer keycaps (`Email`, `LinkedIn`, `GitHub`, `Instagram`), `3` verified icons on 3D & mobile ID card back.
 - **3D PVC ID Badge & Woven Lanyard:** Genuine punched stadium slot (`Shape.holes`), bare matte laminated PVC, box-and-cross stitched collar tab, brushed steel crimp/D-ring/swivel/lobster clasp, ~20 mm woven twill strap with cobalt edge trim & dashed hem stitching, programmatic `1024×1630` front/back canvas artwork, real `512×512` QR code, unmodified resize `id-portrait-clean.webp` (`45.9 KB`).
 - **Scene defects fixed:** Mid-tear ghost bleed eliminated, desk props collision-free (blue pen in open corridor, smartphone upper-right, headphones inside ruler margin), solid opaque kraft project folders, brushed aluminum scanner carriage rail + glass sheen + mm guide ticks, `320px` eyebrow stability.

@@ -218,10 +218,12 @@ export async function POST(request: Request): Promise<Response> {
   const safeFrom = stripHeaderControls(fromEmail);
   const safeMessage = parsed.data.message.replace(/\0/g, '').trim();
 
+  const submittedAt = new Date().toISOString();
   const plainText = [
     'Portfolio Inquiry',
     `From: ${safeName} <${safeReplyTo}>`,
     `Topic: ${safeTopic}`,
+    `Submitted: ${submittedAt}`,
     '',
     safeMessage,
   ].join('\n');

@@ -27,7 +27,7 @@
 1. **Lanyard mounting:** Suspended employee ID badge hanging directly from the **top edge of the screen** — ~20 mm woven polyester strap with visible twill threads, stitched edge hems, box-stitched fold, brushed steel crimp, D-ring, and swivel lobster clasp.
 2. **Card construction:** **Bare matte laminated PVC card** (rounded corners, subtle micro-grain wear, genuine punched slot cutout via `Shape.holes`, **no** translucent sleeve).
 3. **Badge placement:** Upgraded main 3D badge on `/` (Scene 3 cutting-mat desk). `/about` stays lightweight without a duplicate 3D canvas.
-4. **Privacy (Mandatory):** **Remove `+91 6382180313`** from `profile.ts`, `/contact`, footer keyboard, `Scanner.tsx`, downloadable `.vcf` vCard, and `README.md`.
+4. **Privacy (Mandatory):** **Remove `+91 [redacted-phone]`** from `profile.ts`, `/contact`, footer keyboard, `Scanner.tsx`, downloadable `.vcf` vCard, and `README.md`.
 5. **Missing content:** Keep `resume.pdf` safe guard (no fake PDF), **remove unconfigured X keycap / empty X slot** until a verified handle is provided, keep verified education entries only.
 6. **Portrait protection:** Do **NOT** run Nano Banana portrait generation or edit Jagetheswaren's face until the user approves the exact proposed prompts (listed at Gate B). Purely programmatic crop/format conversion of his real uploaded `1122×1402` photo (`media_1798439286779_e1aadc6d.jpg`) is used strictly inside the ID card photo window.
 

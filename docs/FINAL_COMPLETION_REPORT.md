@@ -65,7 +65,7 @@
 
 ## Security
 - `npm audit --omit=dev`: `0 vulnerabilities`.
-- Private phone number scan (`6382180313`) across `src/`, `public/`, `api/`, `index.html`: `0` hits.
+- Private phone number scan (`[redacted-phone]`) across `src/`, `public/`, `api/`, `index.html`: `0` hits.
 - Zero `.env` files committed; `.vercel` gitignored.
 - Live Vercel headers confirmed: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 

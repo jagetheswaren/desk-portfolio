@@ -1333,6 +1333,8 @@ export function StickerPeel({
           src={imageSrc}
           alt={alt}
           width={width}
+          height={width}
+          loading="lazy"
           className="block h-auto w-full select-none"
           style={{ filter: 'drop-shadow(1.5px 3px 6px rgba(0, 0, 0, 0.32))' }}
           draggable={false}

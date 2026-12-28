@@ -359,7 +359,7 @@ function ProfileCardBase({
             <>
               <span className="profile-card__scrim" />
               <div className="profile-card__info">
-                {name && <h3 className="profile-card__name">{name}</h3>}
+                {name && <p className="profile-card__name">{name}</p>}
                 {title && <p className="profile-card__title">{title}</p>}
               </div>
             </>

@@ -64,7 +64,7 @@
 ---
 
 ## 8. Privacy & Security Audit
-- Phone number (`6382180313`): **`0` occurrences** in `src/`, `index.html`, `README.md`, `public/`, and live rendered DOM across all 4 routes.
+- Phone number (`[redacted-phone]`): **`0` occurrences** in `src/`, `index.html`, `README.md`, `public/`, and live rendered DOM across all 4 routes.
 - Secrets / API keys / private keys: **`ZERO_SECRETS`**.
 - `.env*` files: **None present**.
 - Unconfigured X profile: **Omitted** from `profile.ts`, keyboard footer, ID card back, and `/contact`.
