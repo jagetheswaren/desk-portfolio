@@ -3,7 +3,6 @@ import { AnimatePresence, motion, type MotionStyle } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const ASCII_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-_#';
-const TAMIL_SCRAMBLE = ['அ', 'ஆ', 'இ', 'உ', 'க', 'ச', 'த', 'ந', 'ப', 'ம', 'ய', 'ர', 'ல', 'வ', 'ழ', 'ற', 'ன'];
 
 function splitGraphemes(text: string): string[] {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
@@ -265,7 +264,6 @@ export function MetricTick({
  */
 export function TamilAwareScramble({
   text,
-  lang = 'en',
   className = '',
   speedMs = 26,
   trigger = 'mount',
@@ -283,7 +281,7 @@ export function TamilAwareScramble({
   useEffect(() => {
     setOutput(text);
     if (trigger === 'mount') setRunKey((k) => k + 1);
-  }, [text, lang, trigger]);
+  }, [text, trigger]);
 
   useEffect(() => {
     if (reduced || runKey === 0) {
@@ -292,7 +290,7 @@ export function TamilAwareScramble({
     }
 
     const clusters = splitGraphemes(text);
-    const pool = lang === 'ta' ? TAMIL_SCRAMBLE : ASCII_GLYPHS.split('');
+    const pool = ASCII_GLYPHS.split('');
     let step = 0;
     const total = clusters.length;
     const timer = window.setInterval(() => {
@@ -312,7 +310,7 @@ export function TamilAwareScramble({
     }, speedMs);
 
     return () => window.clearInterval(timer);
-  }, [text, lang, speedMs, runKey, reduced]);
+  }, [text, speedMs, runKey, reduced]);
 
   return (
     <span

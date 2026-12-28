@@ -68,8 +68,8 @@ export interface TerminalRainProps {
   style?: CSSProperties;
 }
 
-const DEFAULT_TAMIL_GLYPHS =
-  'அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநபமயரலவழளறனஜஷஸஹ0123456789ABCDEF0123456789ABCDEF';
+const DEFAULT_GLYPHS =
+  'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF';
 
 interface StreamDrop {
   colIdx: number;
@@ -120,7 +120,7 @@ function splitGlyphPool(raw: string): string[] {
     if (list.length > 0) return list;
   }
   const fallback = Array.from(raw).filter((c) => c.trim().length > 0);
-  return fallback.length > 0 ? fallback : Array.from(DEFAULT_TAMIL_GLYPHS);
+  return fallback.length > 0 ? fallback : Array.from(DEFAULT_GLYPHS);
 }
 
 /**
@@ -132,21 +132,21 @@ function splitGlyphPool(raw: string): string[] {
 export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(function TerminalRain(
   {
     colors = ['#9D7BFF', '#FFD6F5'],
-    backgroundColor = '#070609',
+    backgroundColor = '#0A0A0A',
     mode = 'auto',
-    glyphs = DEFAULT_TAMIL_GLYPHS,
-    fontFamily = '"Noto Sans Tamil", "Nirmala UI", "JetBrains Mono", monospace',
-    glyphSize = 15,
-    spacing = 1.0,
-    density = 0.7,
-    trail = 22,
+    glyphs = DEFAULT_GLYPHS,
+    fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+    glyphSize = 18,
+    spacing = 1,
+    density = 0.45,
+    trail = 16,
     speed = 1,
     variance = 0.5,
     angle = 0,
     shuffle = 0.35,
     mirror = false,
-    depth = 0.68,
-    glow = 0.9,
+    depth = 0.6,
+    glow = 0.72,
     intensity = 1,
     interactive = true,
     bulletTime = true,
@@ -198,7 +198,7 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
     const db = Math.round(pb * 0.65);
 
     const pool = splitGlyphPool(glyphs);
-    const pick = () => pool[Math.floor(Math.random() * pool.length)] ?? 'அ';
+    const pick = () => pool[Math.floor(Math.random() * pool.length)] ?? 'ｱ';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const safeGlyphSize = clamp(glyphSize, 10, 38);
