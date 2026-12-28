@@ -98,13 +98,68 @@ export function createRoundedCardBodyGeometry(
   slot?: PunchSlotSpec,
 ): THREE.ExtrudeGeometry {
   const shape = createRoundedRectShape(width, height, radius, slot);
+  const bevelThickness = depth * 0.16;
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelThickness: depth * 0.16,
-    bevelSize: depth * 0.08,
+    bevelThickness,
+    bevelSize: depth * 0.09,
+    bevelSegments: 4,
+    curveSegments: 24,
+  });
+  geo.translate(0, 0, -depth / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a brushed stainless-steel stadium eyelet/grommet sleeve wrapping around
+ * the punched lanyard slot on both front & back faces and through the slot wall.
+ */
+export function createPunchEyeletGeometry(
+  slot: PunchSlotSpec,
+  totalCardThickness: number,
+  rimWidth = 0.03,
+): THREE.ExtrudeGeometry {
+  const outer = new THREE.Shape();
+  const ow = (slot.width + rimWidth * 2) / 2;
+  const oh = (slot.height + rimWidth * 2) / 2;
+  const or = oh;
+  const cy = slot.centerY;
+
+  outer.moveTo(-ow + or, cy - oh);
+  outer.lineTo(ow - or, cy - oh);
+  outer.quadraticCurveTo(ow, cy - oh, ow, cy - oh + or);
+  outer.lineTo(ow, cy + oh - or);
+  outer.quadraticCurveTo(ow, cy + oh, ow - or, cy + oh);
+  outer.lineTo(-ow + or, cy + oh);
+  outer.quadraticCurveTo(-ow, cy + oh, -ow, cy + oh - or);
+  outer.lineTo(-ow, cy - oh + or);
+  outer.quadraticCurveTo(-ow, cy - oh, -ow + or, cy - oh);
+
+  const iw = slot.width / 2;
+  const ih = slot.height / 2;
+  const ir = ih;
+  const hole = new THREE.Path();
+  hole.moveTo(-iw + ir, cy - ih);
+  hole.lineTo(iw - ir, cy - ih);
+  hole.quadraticCurveTo(iw, cy - ih, iw, cy - ih + ir);
+  hole.lineTo(iw, cy + ih - ir);
+  hole.quadraticCurveTo(iw, cy + ih, iw - ir, cy + ih);
+  hole.lineTo(-iw + ir, cy + ih);
+  hole.quadraticCurveTo(-iw, cy + ih, -iw, cy + ih - ir);
+  hole.lineTo(-iw, cy - ih + ir);
+  hole.quadraticCurveTo(-iw, cy - ih, -iw + ir, cy - ih);
+  outer.holes.push(hole);
+
+  const depth = totalCardThickness + 0.008;
+  const geo = new THREE.ExtrudeGeometry(outer, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
     bevelSegments: 3,
-    curveSegments: 20,
+    curveSegments: 24,
   });
   geo.translate(0, 0, -depth / 2);
   geo.computeVertexNormals();
