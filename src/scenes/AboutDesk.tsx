@@ -628,16 +628,16 @@ export function AboutDeskScene() {
         </div>
       </div>
 
-      {/* Layer 3: Fixed transparent R3F canvas hosting the physics Lanyard ID Card (falls back to accessible HTML PVC card if WebGL fails) */}
+      {/* Layer 3: React Bits pure-Three.js Lanyard ID Card — w-[48%] gives wide swing clearance while anchor="left" (27%) centers it cleanly at ~13% */}
       <div
         ref={lanyardWrapRef}
-        className="pointer-events-none absolute inset-0 z-[var(--z-lanyard)] hidden md:block"
+        className="pointer-events-none absolute inset-y-0 left-0 z-[var(--z-lanyard)] hidden w-[48%] md:block"
       >
         {mount3D && !webglFailed ? (
           <ErrorBoundary
             label="LanyardCard3D"
             fallback={
-              <div className="pointer-events-auto absolute left-[5.5%] top-[18%]">
+              <div className="pointer-events-auto absolute left-[27%] top-[18%] -translate-x-1/2">
                 <PvcCardFallback flipped={cardFlipped} qrDataUrl={qrDataUrl} compact />
               </div>
             }
@@ -649,11 +649,12 @@ export function AboutDeskScene() {
                 onToggleFlip={handleToggleFlip}
                 onPlaySound={(s, intensity) => playRef.current(s, intensity)}
                 onContextLost={() => setWebglFailed(true)}
+                className={lanyardDropped ? 'pointer-events-auto' : 'pointer-events-none'}
               />
             </Suspense>
           </ErrorBoundary>
         ) : webglFailed ? (
-          <div className="pointer-events-auto absolute left-[5.5%] top-[18%]">
+          <div className="pointer-events-auto absolute left-[27%] top-[18%] -translate-x-1/2">
             <PvcCardFallback flipped={cardFlipped} qrDataUrl={qrDataUrl} compact />
           </div>
         ) : null}
