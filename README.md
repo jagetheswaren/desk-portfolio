@@ -29,9 +29,9 @@ Paper tear reveals, a pure Three.js physics lanyard ID card, 30 free-dragging We
 
 <br /><br />
 
-<img src="https://img.shields.io/badge/Version-V8_Production-A9D565?style=flat-square&labelColor=0B0B0F" alt="V8 Production" />
-<img src="https://img.shields.io/badge/Resume-A4_Vector_PDF-0B0B0F?style=flat-square&labelColor=1F4FD8" alt="A4 Vector Resume PDF" />
-<img src="https://img.shields.io/badge/API_Tests-11%2F11_Passed-2E5A4C?style=flat-square&labelColor=0B0B0F" alt="11/11 API Tests Passed" />
+<img src="https://img.shields.io/badge/Version-V9_Production-A9D565?style=flat-square&labelColor=0B0B0F" alt="V9 Production" />
+<img src="https://img.shields.io/badge/Lighthouse_A11y_BP_SEO-100_100_100-1F4FD8?style=flat-square&labelColor=0B0B0F" alt="Lighthouse 100 Accessibility Best Practices SEO" />
+<img src="https://img.shields.io/badge/API_Tests-14%2F14_Passed-2E5A4C?style=flat-square&labelColor=0B0B0F" alt="14/14 API Tests Passed" />
 <img src="https://img.shields.io/badge/npm_audit-0_Vulnerabilities-A9D565?style=flat-square&labelColor=0B0B0F" alt="0 Vulnerabilities" />
 
 </div>
