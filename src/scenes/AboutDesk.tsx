@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { profile } from '@/data/profile';
 import { experienceEntries } from '@/data/experience';
+import { deskSkills } from '@/data/skills';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { generateQrDataUrl } from '@/utils/qr';
@@ -14,15 +15,6 @@ import { PaperStrip } from '@/components/PaperStrip';
 // Lazy-load heavy 3D canvases only when approaching Scene 3 (~2 viewports away)
 const LazyLanyardCard = lazy(() => import('@/three/LanyardCard'));
 const LazyDeskProps3D = lazy(() => import('@/three/DeskProps3D'));
-
-const DESK_STICKERS = [
-  { id: 'python', label: 'Python', icon: '/icons/python-color.svg', tilt: -6 },
-  { id: 'typescript', label: 'TypeScript', icon: '/icons/typescript-color.svg', tilt: 4 },
-  { id: 'react', label: 'React', icon: '/icons/react-color.svg', tilt: -3 },
-  { id: 'nodejs', label: 'Node.js', icon: '/icons/nodejs-color.svg', tilt: 5 },
-  { id: 'threejs', label: 'Three.js', icon: '/icons/threejs-color.svg', tilt: -5 },
-  { id: 'git', label: 'Git', icon: '/icons/git-color.svg', tilt: 3 },
-] as const;
 
 /**
  * Crisp white printed ruler ticks & centimeter numbers along all 4 edges
@@ -154,12 +146,13 @@ export function AboutDeskScene() {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   useEffect(() => {
+    if (!cardFlipped || qrDataUrl) return;
     void generateQrDataUrl(profile.contactHubUrl, {
       size: 360,
       darkColor: '#0B0B0F',
       lightColor: '#ECE5DB',
     }).then(setQrDataUrl);
-  }, []);
+  }, [cardFlipped, qrDataUrl]);
 
   const reducedMotion = useReducedMotion();
   const { play } = useAudio();
@@ -253,7 +246,7 @@ export function AboutDeskScene() {
             gsap.set(el, {
               scale: 0.6,
               opacity: 0,
-              rotation: DESK_STICKERS[idx].tilt * 2.4,
+              rotation: deskSkills[idx].tilt * 2.4,
             });
           }
         });
@@ -323,7 +316,7 @@ export function AboutDeskScene() {
             {
               scale: 1,
               opacity: 1,
-              rotation: DESK_STICKERS[idx].tilt,
+              rotation: deskSkills[idx].tilt,
               duration: 0.06,
               ease: 'back.out(1.6)',
             },
@@ -382,8 +375,6 @@ export function AboutDeskScene() {
         if (lanyardWrap) {
           tl.to(lanyardWrap, { opacity: 0, duration: 0.14, ease: 'power1.in' }, 0.86);
         }
-
-        ScrollTrigger.refresh();
       });
 
       // Mobile (< 768px): vertical stack, reveal ID card immediately when visible
@@ -606,7 +597,7 @@ export function AboutDeskScene() {
             </PaperStrip>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 xl:gap-2">
-            {DESK_STICKERS.map((s, idx) => (
+            {deskSkills.map((s, idx) => (
               <div
                 key={s.id}
                 ref={(el) => {
@@ -643,7 +634,7 @@ export function AboutDeskScene() {
               dropped={lanyardDropped}
               flipped={cardFlipped}
               onToggleFlip={handleToggleFlip}
-              onPlaySound={(s) => playRef.current(s)}
+              onPlaySound={(s, intensity) => playRef.current(s, intensity)}
             />
           </Suspense>
         )}
@@ -740,7 +731,7 @@ export function AboutDeskScene() {
             handleToggleFlip();
             playRef.current('click');
           }}
-          className="font-mono-label mx-auto cursor-pointer border border-[var(--color-paper)] bg-[var(--color-ink)] px-4 py-2 text-[0.68rem] text-[var(--color-paper)]"
+          className="font-mono-label mx-auto inline-flex min-h-[44px] cursor-pointer items-center border border-[var(--color-paper)] bg-[var(--color-ink)] px-4 py-2 text-[0.68rem] text-[var(--color-paper)]"
         >
           {cardFlipped ? 'SHOW FRONT' : 'FLIP ID CARD'}
         </button>
@@ -768,7 +759,7 @@ export function AboutDeskScene() {
         </article>
 
         <div className="flex flex-wrap justify-center gap-2">
-          {DESK_STICKERS.map((s) => (
+          {deskSkills.map((s) => (
             <Sticker key={s.id} className="rounded-sm px-2.5 py-1.5">
               <img src={s.icon} alt={s.label} width={18} height={18} className="h-[18px] w-[18px]" />
               <span className="font-mono-label text-[0.62rem] font-semibold text-[var(--color-ink)]">

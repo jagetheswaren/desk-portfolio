@@ -12,7 +12,7 @@ import { Toast } from '@/components/Toast';
 /**
  * Scene 6 — Flatbed resume scanner lying on the blue cutting mat.
  * Scrolling sweeps a bright horizontal light bar top-to-bottom across the glass,
- * revealing the resume sheet behind it via clip-path. Plays /audio/scanner.mp3 once on enter.
+ * revealing the resume sheet behind it via clip-path. Plays a procedural scanner hum once on enter.
  * Button downloads /images/resume.pdf (safely checks existence first so no 404 HTML saves as PDF).
  */
 export function ScannerScene() {
@@ -105,8 +105,6 @@ export function ScannerScene() {
 
         tl.to(bar, { top: '100%', ease: 'none', duration: 0.96 }, 0);
         tl.to(bar, { opacity: 0, duration: 0.04, ease: 'power1.out' }, 0.96);
-
-        ScrollTrigger.refresh();
       });
 
       mm.add('(max-width: 767px)', () => {
@@ -163,7 +161,7 @@ export function ScannerScene() {
           <button
             type="button"
             onClick={() => void handleDownload()}
-            className="font-mono-label cursor-pointer border border-[var(--color-paper)]/55 bg-[var(--color-ink)]/70 px-3 py-1.5 text-[0.62rem] font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center border border-[var(--color-paper)]/55 bg-[var(--color-ink)]/70 px-3 py-1.5 text-[0.62rem] font-semibold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] md:min-h-0"
           >
             Direct PDF ↓
           </button>
@@ -221,6 +219,7 @@ export function ScannerScene() {
                 </div>
                 <div className="text-right text-[0.7rem] leading-snug text-[var(--color-ink-muted)]">
                   <p>{profile.email}</p>
+                  <p>{profile.phone}</p>
                   <p>{profile.location}</p>
                 </div>
               </div>
@@ -284,7 +283,7 @@ export function ScannerScene() {
           <button
             type="button"
             onClick={() => void handleDownload()}
-            className="font-mono-label inline-flex cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
+            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
           >
             Download resume (PDF)
           </button>

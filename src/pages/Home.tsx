@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SoundToggle } from '@/components/SoundToggle';
 import { SectionNav } from '@/components/SectionNav';
 import { LoaderScene } from '@/scenes/Loader';
@@ -10,6 +12,20 @@ import { ScannerScene } from '@/scenes/Scanner';
 import { ContactScene } from '@/scenes/Contact';
 
 export function HomePage() {
+  // Single batched ScrollTrigger refresh after all scenes mount and fonts settle
+  useEffect(() => {
+    let active = true;
+    const id = window.requestAnimationFrame(() => {
+      void document.fonts?.ready.then(() => {
+        if (active) ScrollTrigger.refresh();
+      });
+    });
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(id);
+    };
+  }, []);
+
   return (
     <main className="relative w-full overflow-x-clip">
       <SectionNav />

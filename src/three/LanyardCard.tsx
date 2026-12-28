@@ -49,7 +49,7 @@ export interface LanyardCardProps {
   /** Controlled or external flip trigger (e.g. accessible button outside canvas). */
   flipped: boolean;
   onToggleFlip: () => void;
-  onPlaySound?: (sound: 'click' | 'peel') => void;
+  onPlaySound?: (sound: 'click' | 'peel' | 'badgeSwish', intensity?: number) => void;
   className?: string;
 }
 
@@ -180,7 +180,7 @@ interface BandRigProps {
   dropped: boolean;
   flipped: boolean;
   onToggleFlip: () => void;
-  onPlaySound?: (sound: 'click' | 'peel') => void;
+  onPlaySound?: (sound: 'click' | 'peel' | 'badgeSwish', intensity?: number) => void;
 }
 
 function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: BandRigProps) {
@@ -368,6 +368,15 @@ function LanyardPhysicsWorld({ dropped, flipped, onToggleFlip, onPlaySound }: Ba
         y: dragTarget.current.y,
         z: 0.15,
       });
+    }
+
+    // Subtle velocity-scaled air swish when badge swings briskly (throttled in SoundEngine)
+    if (dropped && cardBody) {
+      const lv = cardBody.linvel();
+      const speed = Math.hypot(lv.x, lv.y);
+      if (speed > 1.8) {
+        onPlaySound?.('badgeSwish', Math.min(1.2, speed / 4.2));
+      }
     }
 
     // Update woven strap ribbon geometry along live rope joint translations

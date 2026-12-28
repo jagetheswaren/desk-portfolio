@@ -1,6 +1,5 @@
 import { useMemo, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { experienceEntries } from '@/data/experience';
 import { useAudio } from '@/hooks/useAudio';
@@ -88,8 +87,6 @@ export function TimelineScene() {
             startAt,
           );
         });
-
-        ScrollTrigger.refresh();
       });
 
       return () => mm.revert();

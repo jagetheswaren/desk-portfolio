@@ -1,0 +1,56 @@
+/* Per-page design system overrides — imported by src/styles/theme.css */
+
+[data-theme='home'] {
+  --page-bg: #f4f1ea;
+  --page-surface: #ebe6da;
+  --page-ink: #0b0b0f;
+  --page-muted: #3d3d46;
+  --page-subtle: #666670;
+  --page-border: rgba(11, 11, 15, 0.16);
+  --page-accent: #1f4fd8;
+  --page-font-display: 'Fraunces', Georgia, serif;
+  --page-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --page-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme='work'] {
+  --page-bg: #0e0e10;
+  --page-surface: #161619;
+  --page-surface-elevated: #1e1e23;
+  --page-ink: #ededea;
+  --page-muted: #a6a6ae;
+  --page-subtle: #8b8b93;
+  --page-border: #2a2a30;
+  --page-accent: #e8623d; /* Signal vermilion (AA >= 5.3:1 on dark & #0e0e10 ink) */
+  --page-font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --page-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --page-font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme='about'] {
+  --page-bg: #f6f0e4;
+  --page-surface: #eae1cf;
+  --page-surface-elevated: #fbf7ef;
+  --page-ink: #1b1917;
+  --page-muted: #4b463e;
+  --page-subtle: #666056;
+  --page-border: rgba(27, 25, 23, 0.16);
+  --page-accent: #2e5a4c; /* Forest editorial ink */
+  --page-font-display: 'Fraunces', Georgia, serif;
+  --page-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --page-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme='contact'] {
+  --page-bg: #f2f0ec;
+  --page-surface: #ffffff;
+  --page-surface-elevated: #e8e5df;
+  --page-ink: #111111;
+  --page-muted: #494845;
+  --page-subtle: #5e5d59;
+  --page-border: rgba(17, 17, 17, 0.18);
+  --page-accent: #1f4fd8; /* Fountain blue */
+  --page-font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --page-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --page-font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+}

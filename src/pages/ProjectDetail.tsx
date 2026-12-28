@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { getNextProject, getProjectBySlug } from '@/data/projects';
+import { geminiAntiGravityNodes } from '@/data/skills';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createSeededRandom } from '@/utils/seededRandom';
@@ -250,6 +251,7 @@ export function ProjectDetailPage() {
   }
 
   const showScreenshot = Boolean(project.screenshotUrl) && !imgFailed;
+  const linkedAgNodes = geminiAntiGravityNodes.filter((n) => n.linkedRepos.includes(project.slug));
   const featureItems =
     project.features.length > 0
       ? project.features
@@ -260,20 +262,30 @@ export function ProjectDetailPage() {
   return (
     <main
       ref={pageRef}
+      data-theme="work"
       className="cutting-mat-surface min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
     >
       <SoundToggle />
       <div className="mx-auto max-w-5xl">
         {/* Top desk return navigation */}
-        <nav aria-label="Project navigation" className="flex flex-wrap items-center justify-between gap-4">
-          <Link
-            to="/"
-            onClick={() => playRef.current('click')}
-            className="font-mono-label inline-flex items-center gap-2 border border-[var(--color-paper)] bg-[var(--color-ink)] px-3.5 py-2 text-[length:var(--fs-xs)] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
-            style={{ color: '#f4f1ea' }}
-          >
-            ← Back to desk
-          </Link>
+        <nav aria-label="Project navigation" className="flex flex-wrap items-center justify-between gap-4 md:pr-36">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/"
+              onClick={() => playRef.current('click')}
+              className="font-mono-label inline-flex min-h-[44px] items-center gap-2 border border-[var(--color-paper)] bg-[var(--color-ink)] px-3.5 py-2 text-[length:var(--fs-xs)] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2 md:min-h-0"
+              style={{ color: '#f4f1ea' }}
+            >
+              ← Back to desk
+            </Link>
+            <Link
+              to="/work"
+              onClick={() => playRef.current('click')}
+              className="font-mono-label inline-flex min-h-[44px] items-center gap-2 border border-[var(--color-paper)]/70 bg-[var(--color-paper)] px-3.5 py-2 text-[length:var(--fs-xs)] font-semibold text-[var(--color-ink)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2 md:min-h-0"
+            >
+              All Work
+            </Link>
+          </div>
           <span className="font-mono-label text-[0.68rem] text-[var(--color-paper)]/85">
             ARCHIVE / {project.repoName}
           </span>
@@ -456,6 +468,27 @@ export function ProjectDetailPage() {
                 </div>
               ))}
             </div>
+
+            {linkedAgNodes.length > 0 && (
+              <div className="mt-6 border-t border-[var(--color-ink)]/14 pt-5">
+                <p className="font-mono-label text-[0.62rem] font-bold text-[var(--color-ink-subtle)]">
+                  Gemini Anti-Gravity Capabilities
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {linkedAgNodes.map((node) => (
+                    <Link
+                      key={node.id}
+                      to="/about#gemini-anti-gravity"
+                      onClick={() => playRef.current('click')}
+                      className="font-mono-label inline-flex items-center gap-2 border border-[var(--color-ink)]/25 bg-[var(--color-paper-warm)] px-3 py-1.5 text-[0.64rem] font-semibold text-[var(--color-ink)] transition-colors hover:border-[#1f4fd8] hover:text-[#1f4fd8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1f4fd8]"
+                    >
+                      <span className="font-bold text-[#1f4fd8]">{node.code}</span>
+                      <span>{node.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {project.languages.length > 0 && (
               <div className="mt-8 border-t border-[var(--color-ink)]/14 pt-6">

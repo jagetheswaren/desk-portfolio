@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { profile, type SocialLink } from '@/data/profile';
 import { useAudio } from '@/hooks/useAudio';
 import { useLenis } from '@/hooks/useLenis';
 import { Toast } from '@/components/Toast';
+import { ClickSpark } from '@/components/react-bits/ClickSpark';
 
 const ICON_BY_ID: Record<SocialLink['id'], string> = {
   email: '/icons/gmail.svg',
@@ -18,7 +20,7 @@ const BOTTOM_ROW_BLANKS = ['CTRL', 'OPT', 'SPACE', 'CMD', '←', '↓', '→'];
 
 /**
  * Scene 7 — Contact keyboard occupying the bottom third of the screen.
- * Pressing a real keycap (pointer down) depresses it with /audio/click.mp3.
+ * Pressing a real keycap (pointer down) depresses it with a procedural Web Audio switch click.
  * On pointer up: Email copies to clipboard + shows 'Copied' toast; other links open in new tab.
  */
 export function ContactScene() {
@@ -41,9 +43,20 @@ export function ContactScene() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      showToast('Copied');
+      play('copyChime');
+      showToast('Copied email');
     } catch {
       showToast(profile.email);
+    }
+  };
+
+  const copyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.phone);
+      play('copyChime');
+      showToast('Copied phone');
+    } catch {
+      showToast(profile.phone);
     }
   };
 
@@ -86,16 +99,45 @@ export function ContactScene() {
         <button
           type="button"
           onClick={() => {
-            play('click');
             void copyEmail();
           }}
-          className="font-display mt-3 cursor-pointer whitespace-nowrap text-[clamp(1.22rem,4.5vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4"
+          className="font-display mt-3 inline-flex min-h-[44px] cursor-pointer items-center whitespace-nowrap text-[clamp(1.22rem,4.5vw,3.85rem)] font-black leading-tight text-[var(--color-paper)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-4 sm:min-h-0"
           aria-label={`Copy email address ${profile.email}`}
         >
           {profile.email}
         </button>
-        <p className="font-mono-label mt-3 text-[0.65rem] text-[var(--color-paper)]/65">
-          Press any keycap below · Click email above to copy
+
+        {/* Direct phone slot + copy + dispatch route */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={profile.phoneHref}
+            onClick={() => play('click')}
+            className="font-mono-label inline-flex min-h-[44px] items-center border border-white/25 px-3.5 py-1.5 text-[0.68rem] font-semibold text-[var(--color-paper)] transition-colors hover:border-[#f7e37e] hover:text-[#f7e37e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
+          >
+            {profile.phone}
+          </a>
+          <ClickSpark color="#f7e37e">
+            <button
+              type="button"
+              onClick={() => {
+                void copyPhone();
+              }}
+              className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center border border-white/25 bg-[#1e222c] px-3 py-1.5 text-[0.64rem] font-semibold text-[var(--color-paper)] transition-colors hover:border-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
+            >
+              Copy Phone
+            </button>
+          </ClickSpark>
+          <Link
+            to="/contact"
+            onClick={() => play('click')}
+            className="font-mono-label inline-flex min-h-[44px] items-center border border-[var(--color-paper)] bg-[var(--color-paper)] px-3.5 py-1.5 text-[0.64rem] font-bold text-[#0b0b0f] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
+          >
+            Send a dispatch →
+          </Link>
+        </div>
+
+        <p className="font-mono-label mt-4 text-[0.65rem] text-[var(--color-paper)]/65">
+          Press any keycap below · Click email or phone to copy
         </p>
       </div>
 
@@ -194,7 +236,7 @@ export function ContactScene() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[var(--color-paper)]/72">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p className="font-mono-label text-[0.62rem]">
-              {profile.name} · Desk Edition v2.0
+              {profile.name} · Desk Edition v3.0
             </p>
             <div className="hidden items-center gap-3 sm:flex">
               {profile.socials
@@ -215,7 +257,7 @@ export function ContactScene() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="font-mono-label cursor-pointer text-[0.62rem] text-[var(--color-paper)]/82 underline decoration-white/30 underline-offset-4 hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center text-[0.62rem] text-[var(--color-paper)]/82 underline decoration-white/30 underline-offset-4 hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] sm:min-h-0"
           >
             Back to top ↑
           </button>

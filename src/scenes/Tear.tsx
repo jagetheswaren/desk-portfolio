@@ -1,7 +1,10 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { profile } from '@/data/profile';
 import { useLenis } from '@/hooks/useLenis';
 import { generateHorizontalTearPath } from '@/utils/tearPath';
+import { Magnet } from '@/components/react-bits/Magnet';
+import { DecryptedText } from '@/components/react-bits/DecryptedText';
 
 /**
  * Exact per-letter baseline offset & rotation from Section 8 brief:
@@ -234,23 +237,26 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
       {/* Restrained direct archival actions flanking the portrait on the green strip */}
       <div className="absolute inset-x-6 bottom-3.5 z-[17] hidden items-center justify-between text-[var(--color-ink)] sm:flex sm:inset-x-10">
         <span className="font-mono-label text-[0.64rem] font-semibold">
-          01 / DESK EDITION · V2
+          <DecryptedText text="01 / DESK EDITION · V3" speedMs={22} />
         </span>
         <div className="pointer-events-auto flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => jumpTo('scene-projects')}
-            className="font-mono-label cursor-pointer border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-ink)] shadow-[0_2px_0_var(--color-ink)] transition-transform active:translate-y-[2px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
-          >
-            Explore Projects →
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpTo('scene-scanner')}
-            className="font-mono-label cursor-pointer border border-[var(--color-ink)] bg-[var(--color-ink)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-paper)] transition-transform active:translate-y-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
-          >
-            Resume ↓
-          </button>
+          <Magnet strength={0.2}>
+            <Link
+              to="/work"
+              className="font-mono-label inline-flex items-center border border-[var(--color-ink)] bg-[var(--color-paper)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-ink)] shadow-[0_2px_0_var(--color-ink)] transition-transform active:translate-y-[2px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
+            >
+              Explore Work →
+            </Link>
+          </Magnet>
+          <Magnet strength={0.2}>
+            <button
+              type="button"
+              onClick={() => jumpTo('scene-scanner')}
+              className="font-mono-label cursor-pointer border border-[var(--color-ink)] bg-[var(--color-ink)] px-3 py-1.5 text-[0.62rem] font-bold text-[var(--color-paper)] transition-transform active:translate-y-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-ink)]"
+            >
+              Resume ↓
+            </button>
+          </Magnet>
         </div>
       </div>
     </div>

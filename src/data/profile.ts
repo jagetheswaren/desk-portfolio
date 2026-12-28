@@ -3,7 +3,6 @@ export interface SocialLink {
   label: string;
   href: string;
   handle: string;
-  /** Empty href indicates a placeholder until the user supplies it. */
   isConfigured: boolean;
 }
 
@@ -13,11 +12,14 @@ export const profile = {
   role: 'Software Developer',
   focus: 'AI & Data Science',
   college: 'Sri Eshwar College of Engineering',
-  location: 'Tamil Nadu, India',
+  location: 'Pollachi, Tamil Nadu, India',
   degree: 'B.Tech AI & Data Science',
   email: 'jagetheswaren@gmail.com',
+  phone: '+91 6382180313',
+  phoneHref: 'tel:+916382180313',
+  availability: 'Open for software engineering internships, AI builds & collaborations',
   githubUsername: 'jagetheswaren',
-  /** Contact hub URL encoded into the ID card back QR code. Edit to point at your live hub URL. */
+  /** Contact hub URL encoded into the ID card back QR code. */
   contactHubUrl: 'https://github.com/jagetheswaren',
   heroFactsLeft: ['Jagetheswaren K.', 'Software Developer'],
   heroFactsRight: ['AI & Data Science', 'Sri Eshwar College of Engineering', 'Tamil Nadu, India'],

@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { featuredProjects, projects, type ProjectItem } from '@/data/projects';
 import { useAudio } from '@/hooks/useAudio';
@@ -141,8 +140,6 @@ export function ProjectsStackScene() {
             );
           }
         }
-
-        ScrollTrigger.refresh();
       });
 
       return () => mm.revert();

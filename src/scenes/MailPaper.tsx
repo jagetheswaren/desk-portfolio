@@ -1,6 +1,5 @@
 import { useMemo, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { profile } from '@/data/profile';
 import { useAudio } from '@/hooks/useAudio';
@@ -477,9 +476,6 @@ export function MailPaperScene() {
           if (hero.paperBg) {
             tl.to(hero.paperBg, { y: -10, duration: 0.22, ease: 'none' }, 0.78);
           }
-
-          // Ensure ScrollTrigger stays accurate if fonts/images settle
-          ScrollTrigger.refresh();
         },
       );
 
