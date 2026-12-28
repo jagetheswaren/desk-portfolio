@@ -60,14 +60,14 @@ const DESK_PROPS: PropPlacement[] = [
     parallaxSpeed: 0.2,
   },
   {
-    // Blue ballpoint pen resting horizontally above the manila folder clear of the sticky note
+    // Blue ballpoint pen resting cleanly in wide-open cobalt corridor right of folder (zero clipping)
     url: '/models/ballpoint-pen.glb',
-    fx: 0.03,
-    fy: 0.425,
+    fx: 0.265,
+    fy: -0.02,
     sizeFrac: 0.115,
-    rotation: [Math.PI / 2, 0.06, -1.52],
-    enterOffset: [0.3, 1.0],
-    parallaxSpeed: 0.12,
+    rotation: [Math.PI / 2, 0.05, 0.22],
+    enterOffset: [0.8, 0.8],
+    parallaxSpeed: 0.14,
   },
 ];
 

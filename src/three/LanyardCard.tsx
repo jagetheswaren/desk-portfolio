@@ -118,16 +118,16 @@ function useWovenStrapTextures() {
       bctx.stroke();
     }
 
-    // Subtle cobalt edge trim stripes matching the badge accent
-    cctx.fillStyle = '#1f4fd8';
-    cctx.fillRect(14, 0, 8, H);
-    cctx.fillRect(W - 22, 0, 8, H);
+    // Subtle cobalt edge trim stripes matching the badge accent (crisp under raking light)
+    cctx.fillStyle = '#2b66ff';
+    cctx.fillRect(14, 0, 10, H);
+    cctx.fillRect(W - 24, 0, 10, H);
 
     // Visible woven hem stitching along both borders
-    cctx.strokeStyle = 'rgba(220,226,240,0.34)';
-    cctx.lineWidth = 2.2;
-    cctx.setLineDash([7, 6]);
-    [28, W - 28].forEach((sx) => {
+    cctx.strokeStyle = 'rgba(235,240,255,0.5)';
+    cctx.lineWidth = 2.6;
+    cctx.setLineDash([8, 6]);
+    [30, W - 30].forEach((sx) => {
       cctx.beginPath();
       cctx.moveTo(sx, 0);
       cctx.lineTo(sx, H);
@@ -282,7 +282,7 @@ function useBadgeCardTextures(): {
       f.save();
       f.translate(28, 1280);
       f.rotate(-Math.PI / 2);
-      f.fillStyle = 'rgba(244,241,234,0.34)';
+      f.fillStyle = 'rgba(244,241,234,0.58)';
       f.font = '500 20px "JetBrains Mono", monospace';
       f.fillText('DEV-2026  ·  SECE  ·  POLLACHI TN  ·  VERIFIED PUBLIC BADGE', 0, 0);
       f.restore();
@@ -344,7 +344,7 @@ function useBadgeCardTextures(): {
       f.font = '500 46px "Inter", sans-serif';
       f.fillText(profile.role, TEX_W / 2, 1262);
 
-      f.fillStyle = 'rgba(244,241,234,0.52)';
+      f.fillStyle = 'rgba(244,241,234,0.74)';
       f.font = '500 24px "JetBrains Mono", monospace';
       f.fillText('AI & DATA SCIENCE  ·  SECE', TEX_W / 2, 1318);
 
@@ -490,24 +490,56 @@ function useBadgeCardTextures(): {
   return textures;
 }
 
+function useBoxStitchTabTexture(): THREE.CanvasTexture {
+  return useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 160;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#1f2330';
+    ctx.fillRect(0, 0, 256, 160);
+    // Subtle cobalt edge stripes matching lanyard strap
+    ctx.fillStyle = '#2b66ff';
+    ctx.fillRect(14, 0, 10, 160);
+    ctx.fillRect(232, 0, 10, 160);
+    // Authentic box-and-cross stitching securing the strap loop above the steel crimp
+    ctx.strokeStyle = 'rgba(236,241,252,0.72)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([9, 6]);
+    ctx.strokeRect(48, 28, 160, 104);
+    ctx.beginPath();
+    ctx.moveTo(48, 28);
+    ctx.lineTo(208, 132);
+    ctx.moveTo(208, 28);
+    ctx.lineTo(48, 132);
+    ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+}
+
 /**
  * Brushed stainless steel lanyard crimp, box-stitched end fold, D-ring,
  * swivel collar, and lobster-clasp J-hook passing directly through the punched slot.
  */
 function MetalClaspAssembly({ brushedRoughness }: { brushedRoughness: THREE.CanvasTexture }) {
+  const boxStitchTex = useBoxStitchTabTexture();
+  useEffect(() => () => boxStitchTex.dispose(), [boxStitchTex]);
+
   return (
     <group position={[0, CARD_HEIGHT / 2 - 0.04, 0]}>
       {/* Box-stitched folded strap tab gripped by crimp */}
       <mesh position={[0, 0.48, 0]}>
-        <boxGeometry args={[0.37, 0.22, 0.068]} />
-        <meshStandardMaterial color="#1d212d" roughness={0.9} metalness={0.02} />
+        <boxGeometry args={[0.37, 0.22, 0.07]} />
+        <meshStandardMaterial map={boxStitchTex} roughness={0.88} metalness={0.02} />
       </mesh>
       {/* Brushed steel crimp collar */}
       <mesh position={[0, 0.35, 0]}>
-        <boxGeometry args={[0.41, 0.14, 0.092]} />
+        <boxGeometry args={[0.415, 0.145, 0.095]} />
         <meshStandardMaterial
-          color="#d2d6de"
-          metalness={0.92}
+          color="#e2e6ee"
+          metalness={0.94}
           roughness={1}
           roughnessMap={brushedRoughness}
         />

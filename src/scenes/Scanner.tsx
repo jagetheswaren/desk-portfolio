@@ -192,13 +192,21 @@ export function ScannerScene() {
             <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r-2 border-t-2 border-white/25" />
             <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-white/25" />
             <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 border-b-2 border-r-2 border-white/25" />
-            {/* Dark interior glass surface visible before light bar passes */}
+            {/* Subtle glass platen sheen & left-edge mm guide ticks */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 backgroundImage:
-                  'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(255,255,255,0.03) 100%)',
+                  'linear-gradient(125deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.02) 24%, transparent 48%, rgba(255,255,255,0.03) 76%, transparent 100%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-4 left-1.5 w-1.5 opacity-35"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(to bottom, #f4f1ea 0px, #f4f1ea 1px, transparent 1px, transparent 10px)',
               }}
             />
 
