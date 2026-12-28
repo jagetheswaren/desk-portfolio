@@ -445,14 +445,22 @@ export function ScannerScene() {
           </div>
         </div>
 
-        {/* Actions: Download real PDF + Local private PDF inspector upload */}
+        {/* Actions: View Resume, Download real PDF, + Local private PDF inspector upload */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => void inspectBundled()}
+            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--color-paper)]/75 bg-[#0f131b]/88 px-4 py-2.5 text-[0.64rem] font-bold text-[var(--color-paper)] transition-colors hover:bg-[var(--color-paper)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+          >
+            View Resume
+          </button>
+
           <button
             type="button"
             onClick={() => void handleDownload()}
             className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-5 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
           >
-            Download resume (PDF)
+            Download Resume (PDF)
           </button>
 
           <input

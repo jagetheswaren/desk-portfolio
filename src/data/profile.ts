@@ -46,7 +46,7 @@ export const profile = {
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/jagetheswaren-k',
+      href: 'https://www.linkedin.com/in/jagetheswaren-k/',
       handle: 'in/jagetheswaren-k',
       isConfigured: true,
     },

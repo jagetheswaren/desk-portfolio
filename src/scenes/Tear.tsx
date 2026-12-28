@@ -194,6 +194,32 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         <p className="mt-2.5 hidden max-w-[24ch] text-xs leading-relaxed text-[var(--color-ink)]/80 sm:block">
           Building intelligent software, AI tools, and interactive 3D web experiences.
         </p>
+        <div className="mt-2.5 hidden flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-label text-[0.58rem] font-semibold text-[var(--color-ink)]/80 sm:flex">
+          <a
+            href="https://github.com/jagetheswaren"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[var(--color-ink)]/35 underline-offset-2 hover:text-[#1f4fd8]"
+          >
+            GitHub ↗
+          </a>
+          <a
+            href="https://www.linkedin.com/in/jagetheswaren-k/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[var(--color-ink)]/35 underline-offset-2 hover:text-[#1f4fd8]"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            href={profile.leetcodeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[var(--color-ink)]/35 underline-offset-2 hover:text-[#1f4fd8]"
+          >
+            LeetCode ↗
+          </a>
+        </div>
       </div>
 
       {/* Small side facts — right side */}
@@ -261,7 +287,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         style={{ willChange: 'opacity, transform' }}
       >
         <span className="font-mono-label text-[0.64rem] font-semibold">
-          <DecryptedText text="01 / DESK EDITION · V4" speedMs={22} />
+          <DecryptedText text="01 / DESK EDITION · V8" speedMs={22} />
         </span>
         <div className="pointer-events-auto flex items-center gap-2.5">
           <Magnet strength={0.2}>

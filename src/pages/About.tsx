@@ -504,6 +504,26 @@ export function AboutPage() {
               </div>
             </div>
           </div>
+
+          {/* Categorized Verified Technical Skills Ledger (no fabricated percentages) */}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {profile.skillsGroups.map((group) => (
+              <div
+                key={group.category}
+                className="border border-[#FFD6F5]/14 bg-[#0b0910]/84 p-5 backdrop-blur-md"
+              >
+                <p
+                  className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9D7BFF]"
+                  style={{ fontFamily: MONO_FONT }}
+                >
+                  {group.category}
+                </p>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#e6e0f0]">
+                  {group.items.join(' · ')}
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Verified Education Ledger + Typography Colophon */}
