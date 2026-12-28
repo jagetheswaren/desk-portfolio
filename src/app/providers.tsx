@@ -6,6 +6,7 @@ import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { MotionConfig } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { soundEngine, type SoundEffect } from '@/lib/audio/SoundEngine';
+import { GyroscopeCursor } from '@/components/GyroscopeCursor';
 
 // Single global GSAP plugin registration
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
@@ -83,7 +84,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <AudioContext.Provider value={audioValue}>
-        <LenisContext.Provider value={lenisInstance}>{children}</LenisContext.Provider>
+        <LenisContext.Provider value={lenisInstance}>
+          {children}
+          <GyroscopeCursor color="#3b21ff" outlineColor="#fff8fa" />
+        </LenisContext.Provider>
       </AudioContext.Provider>
     </MotionConfig>
   );
