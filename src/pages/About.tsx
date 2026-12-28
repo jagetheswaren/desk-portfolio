@@ -86,7 +86,7 @@ export function AboutPage() {
           {/* Compact React Bits SpotlightCard with small AI studio portrait */}
           <div className="lg:col-span-5 lg:flex lg:justify-end">
             <ProfileSpotlightCard
-              theme="light"
+              theme="dark"
               spotlightColor="#7c3aed"
               avatarSrc={ASSETS.portraits.aboutStudioAi.w640}
               avatarAlt="Editorial portrait of Jagetheswaren K. in a dark charcoal overshirt"
