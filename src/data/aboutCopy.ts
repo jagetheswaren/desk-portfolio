@@ -102,7 +102,7 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
       'Good software feels like a well-made physical object — clear edges, honest weight, nothing wasted.',
     primaryCta: 'Explore Archive →',
     secondaryCta: 'Get in touch',
-    rainCaption: 'TAMIL SCRIPT · TERMINAL RAIN / GLOW ON #0A0A0A',
+    rainCaption: 'TAMIL SCRIPT · TERMINAL RAIN / GLOW ON #070609',
     terminalLines: [
       'whoami --role="Software Developer"',
       'study --degree="B.Tech AI & Data Science · SECE"',
@@ -249,7 +249,7 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
     ],
     colophonTitle: 'Typographic Rain Note',
     colophonBody:
-      'Streams of Tamil vowels and consonants fall in layered columns (#26afff trails, #E8FFF0 lead glyphs) over obsidian #0A0A0A. Auto-switches to glow mode on dark surfaces and renders a static frame for reduced-motion preferences.',
+      'Streams of Tamil vowels, consonants, and hex digits fall in cell-locked multi-stream columns over #070609. Switch live between Violet (#9D7BFF / #FFD6F5) and Cyan (#26afff / #E8FFF0) palettes, or pause anytime.',
   },
 
   ta: {
@@ -271,7 +271,7 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
       'நல்ல மென்பொருள் என்பது கையால் நேர்த்தியாகச் செய்யப்பட்ட ஒரு பொருளைப் போல — தெளிவான வடிவம், தேவையற்றது எதுவுமில்லை.',
     primaryCta: 'திட்டங்களைக் காண்க →',
     secondaryCta: 'தொடர்பு கொள்ள',
-    rainCaption: 'தமிழ் எழுத்துக்கள் · டெர்மினல் மழை (#0A0A0A)',
+    rainCaption: 'தமிழ் எழுத்துக்கள் · டெர்மினல் மழை (#070609)',
     terminalLines: [
       'whoami --பணி="மென்பொருள் மேம்பாட்டாளர்"',
       'study --பட்டம்="B.Tech AI & தரவு அறிவியல் · SECE"',
@@ -418,6 +418,6 @@ export const ABOUT_COPY: Record<AboutLang, AboutLocaleCopy> = {
     ],
     colophonTitle: 'தமிழ் எழுத்து மழைக் குறிப்பு',
     colophonBody:
-      'தமிழ் உயிர் மற்றும் மெய்யெழுத்துக்கள் கருப்பு (#0A0A0A) பின்னணியில் #26afff மற்றும் #E8FFF0 ஒளி நிறங்களில் இரு அடுக்குகளாகப் பொழிகின்றன. குறைந்த அசைவு விருப்பம் இருந்தால் அசைவு தானாக நிற்கும்.',
+      'தமிழ் எழுத்துக்களும் எண்களும் #070609 கருப்புப் பின்னணியில் அடுக்கு ஒளி நெடுவரிசைகளாகப் பொழிகின்றன. ஊதா (#9D7BFF / #FFD6F5) மற்றும் நீல (#26afff / #E8FFF0) நிறங்களுக்கிடையே உடனுக்குடன் மாற்றலாம்.',
   },
 };

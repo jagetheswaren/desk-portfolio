@@ -139,7 +139,7 @@ export function InkGradientText({
   const reduced = useReducedMotion();
   const gradient =
     tone === 'dark'
-      ? 'linear-gradient(100deg, #26afff 0%, #E8FFF0 38%, #63c7ff 68%, #26afff 100%)'
+      ? 'linear-gradient(100deg, #9D7BFF 0%, #FFD6F5 38%, #c7b2ff 68%, #9D7BFF 100%)'
       : 'linear-gradient(100deg, #0b5d99 0%, #26afff 42%, #1d5b4c 72%, #0b5d99 100%)';
 
   return (
@@ -203,14 +203,14 @@ export function TypewriterReadout({
 
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`} style={style}>
-      <span className="text-[#26afff]" aria-hidden="true">
+      <span className="text-[#9D7BFF]" aria-hidden="true">
         $
       </span>
       <span className="sr-only">{safeLine}</span>
       <span aria-hidden="true">{displayed}</span>
       <span
         aria-hidden="true"
-        className={`inline-block h-[1em] w-[2px] bg-[#E8FFF0] ${reduced ? 'opacity-60' : 'animate-pulse'}`}
+        className={`inline-block h-[1em] w-[2px] bg-[#FFD6F5] ${reduced ? 'opacity-60' : 'animate-pulse'}`}
       />
     </span>
   );
@@ -249,10 +249,10 @@ export function MetricTick({
 
   return (
     <div className={className}>
-      <span className="block font-mono text-2xl font-bold tabular-nums text-[#E8FFF0] sm:text-3xl">
+      <span className="block font-mono text-2xl font-bold tabular-nums text-[#FFD6F5] sm:text-3xl">
         {String(shown).padStart(2, '0')}
       </span>
-      <span className="mt-1 block text-[0.64rem] uppercase tracking-[0.14em] text-[#9eb6c2]">
+      <span className="mt-1 block text-[0.64rem] uppercase tracking-[0.14em] text-[#a99ec2]">
         {label}
       </span>
     </div>

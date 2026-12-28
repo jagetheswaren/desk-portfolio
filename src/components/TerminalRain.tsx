@@ -33,15 +33,15 @@ export interface TerminalRainProps {
   trail?: number;
   /** Fall speed multiplier. */
   speed?: number;
-  /** How much fall speed varies between columns, from 0 to 1. */
+  /** How much fall speed varies between columns, from 0 (uniform) to 1. */
   variance?: number;
   /** Tilt of the rain in degrees, as if blown by wind. */
   angle?: number;
-  /** How often glyphs in the trails change character, from 0 to 1. */
+  /** How often glyphs in the trails change character, from 0 (frozen) to 1. */
   shuffle?: number;
   /** Draw every glyph mirrored horizontally. */
   mirror?: boolean;
-  /** Visibility of a second, smaller and slower background layer of rain, from 0 to 1. */
+  /** Visibility of a second, smaller and slower background layer of rain, from 0 (off) to 1. */
   depth?: number;
   /** Soft bloom around bright glyphs, from 0 to 3. */
   glow?: number;
@@ -69,21 +69,20 @@ export interface TerminalRainProps {
 }
 
 const DEFAULT_TAMIL_GLYPHS =
-  'அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநபமயரலவழளறனஜஷஸஹ01{}/;+<>:';
+  'அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநபமயரலவழளறனஜஷஸஹ0123456789ABCDEF0123456789ABCDEF';
 
 interface StreamDrop {
+  colIdx: number;
   colX: number;
-  y: number;
-  speedMul: number;
+  headRow: number; // continuous row position (snaps cleanly per cell)
+  speedRows: number; // rows per second
   trailLen: number;
   fontSize: number;
-  layer: 0 | 1; // 0 = distant depth layer, 1 = foreground primary layer
-  glyphs: string[];
-  shuffleAccum: number;
+  lineH: number;
+  layer: 0 | 1; // 0 = distant depth layer, 1 = crisp foreground stream
+  cellGlyphs: Map<number, string>; // deterministic glyph per row index so glyphs stay locked like real terminals
   alpha: number;
-  active: boolean;
-  delay: number;
-  boost: number; // extra luminance on click-burst streams
+  boost: number; // extra bloom on click-burst streams
 }
 
 interface BurstWave {
@@ -91,7 +90,7 @@ interface BurstWave {
   cy: number;
   age: number;
   maxRadius: number;
-  nextColTriggered: Set<number>;
+  triggeredCols: Set<number>;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -102,7 +101,7 @@ function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.trim().replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
   const n = Number.parseInt(full, 16);
-  if (Number.isNaN(n)) return [38, 175, 255];
+  if (Number.isNaN(n)) return [157, 123, 255];
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
@@ -126,35 +125,35 @@ function splitGlyphPool(raw: string): string[] {
 
 /**
  * Custom full-featured open-source Terminal Rain canvas background.
- * Supports layered depth, Tamil/custom grapheme pools, auto/glow/ink modes,
- * wind tilt, mirror mode, bullet-time pointer slowdown, click-burst cascades,
- * reduced-motion static frame, and imperative ref.burst(x, y).
+ * Engineered with cell-locked falling ribbons, multiple staggered streams per column,
+ * additive incandescent bloom halos, Tamil/custom grapheme pools, wind tilt, mirror mode,
+ * bullet-time pointer slowdown, click-burst cascades, reduced-motion static frame, and ref.burst.
  */
 export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(function TerminalRain(
   {
     colors = ['#9D7BFF', '#FFD6F5'],
-    backgroundColor = '#0A0A0A',
+    backgroundColor = '#070609',
     mode = 'auto',
     glyphs = DEFAULT_TAMIL_GLYPHS,
-    fontFamily = 'system-ui, ui-monospace, SFMono-Regular, monospace',
-    glyphSize = 18,
-    spacing = 1,
-    density = 0.45,
-    trail = 16,
+    fontFamily = '"Noto Sans Tamil", "Nirmala UI", "JetBrains Mono", monospace',
+    glyphSize = 15,
+    spacing = 1.0,
+    density = 0.7,
+    trail = 22,
     speed = 1,
     variance = 0.5,
     angle = 0,
     shuffle = 0.35,
     mirror = false,
-    depth = 0.6,
-    glow = 0.22,
+    depth = 0.68,
+    glow = 0.9,
     intensity = 1,
     interactive = true,
     bulletTime = true,
-    slowRadius = 170,
-    slowStrength = 0.6,
+    slowRadius = 175,
+    slowStrength = 0.65,
     clickBurst = true,
-    burstSize = 1,
+    burstSize = 1.2,
     paused = false,
     quality = 1,
     children,
@@ -190,6 +189,10 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
 
     const [pr, pg, pb] = hexToRgb(primaryHex);
     const [lr, lg, lb] = hexToRgb(leadHex);
+    // Hot core highlight tinted gently toward leadHex (incandescent film-title head)
+    const hr = Math.round(lr + (255 - lr) * 0.72);
+    const hg = Math.round(lg + (255 - lg) * 0.72);
+    const hb = Math.round(lb + (255 - lb) * 0.72);
     const dr = Math.round(pr * 0.35);
     const dg = Math.round(pg * 0.45);
     const db = Math.round(pb * 0.65);
@@ -198,10 +201,10 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
     const pick = () => pool[Math.floor(Math.random() * pool.length)] ?? 'அ';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const safeGlyphSize = clamp(glyphSize, 10, 42);
+    const safeGlyphSize = clamp(glyphSize, 10, 38);
     const safeSpacing = clamp(spacing, 0.6, 3);
     const safeDensity = clamp(density, 0, 1);
-    const safeTrail = Math.max(4, Math.round(trail));
+    const safeTrail = Math.max(6, Math.round(trail));
     const safeVariance = clamp(variance, 0, 1);
     const safeShuffle = clamp(shuffle, 0, 1);
     const safeDepth = clamp(depth, 0, 1);
@@ -212,45 +215,109 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
     const safeBurstSize = clamp(burstSize, 0, 3);
     const rad = (angle * Math.PI) / 180;
 
+    // Pre-render a single soft radial bloom sprite once (zero per-frame shadowBlur -> locked 60fps!)
+    const bloomSprite = document.createElement('canvas');
+    bloomSprite.width = 96;
+    bloomSprite.height = 96;
+    const bctx = bloomSprite.getContext('2d');
+    if (bctx) {
+      const grad = bctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+      grad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, 0.85)`);
+      grad.addColorStop(0.22, `rgba(${lr}, ${lg}, ${lb}, 0.52)`);
+      grad.addColorStop(0.5, `rgba(${pr}, ${pg}, ${pb}, 0.22)`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bctx.fillStyle = grad;
+      bctx.fillRect(0, 0, 96, 96);
+    }
+
+    // Pre-render a compact baked-glow sprite per glyph for incandescent head/near-head chars
+    const headGlyphCache = new Map<string, HTMLCanvasElement>();
+    const getHeadSprite = (ch: string): HTMLCanvasElement => {
+      let sp = headGlyphCache.get(ch);
+      if (sp) return sp;
+      sp = document.createElement('canvas');
+      const pad = 16;
+      const box = Math.ceil(safeGlyphSize * 1.8) + pad * 2;
+      sp.width = box;
+      sp.height = box;
+      const sctx = sp.getContext('2d');
+      if (sctx) {
+        sctx.font = `500 ${safeGlyphSize}px ${fontFamily}`;
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        if (isGlow && safeGlow > 0) {
+          sctx.shadowColor = `rgba(${pr}, ${pg}, ${pb}, 0.95)`;
+          sctx.shadowBlur = Math.round(12 * safeGlow);
+          sctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, 0.95)`;
+          sctx.fillText(ch, box / 2, box / 2);
+          sctx.shadowColor = `rgba(${lr}, ${lg}, ${lb}, 0.9)`;
+          sctx.shadowBlur = Math.round(5 * safeGlow);
+        }
+        sctx.fillStyle = isGlow ? `rgba(${hr}, ${hg}, ${hb}, 1)` : `rgba(${pr}, ${pg}, ${pb}, 1)`;
+        sctx.fillText(ch, box / 2, box / 2);
+      }
+      headGlyphCache.set(ch, sp);
+      return sp;
+    };
+
     let width = 0;
     let height = 0;
     let dpr = 1;
     let padSpan = 0;
-    let frontDrops: StreamDrop[] = [];
-    let backDrops: StreamDrop[] = [];
+    let frontCols: number[] = [];
+    let streams: StreamDrop[] = [];
     let bursts: BurstWave[] = [];
     let rafId = 0;
     let lastTime = 0;
 
     const pointer = { x: -9999, y: -9999, active: false };
 
-    const makeStream = (colX: number, layer: 0 | 1, randomY: boolean, forceActive = false, startY?: number): StreamDrop => {
-      const fs = layer === 1 ? safeGlyphSize : Math.max(10, Math.round(safeGlyphSize * 0.72));
+    const makeStream = (
+      colIdx: number,
+      colX: number,
+      layer: 0 | 1,
+      randomRow: boolean,
+      startHeadRow?: number,
+      boost = 0,
+    ): StreamDrop => {
+      const fs = layer === 1 ? safeGlyphSize : Math.max(10, Math.round(safeGlyphSize * 0.76));
+      const lineH = Math.round(fs * 1.12); // tight cell ribbon spacing just like classic terminal rain
+      const totalRows = Math.ceil((height + padSpan * 2) / lineH);
       const len = layer === 1
-        ? Math.max(5, Math.round(safeTrail * (0.7 + Math.random() * 0.6)))
-        : Math.max(4, Math.round(safeTrail * (0.55 + Math.random() * 0.4)));
-      const speedMul = 1 - safeVariance * 0.5 + Math.random() * safeVariance * 1.15;
-      const active = forceActive || Math.random() < (layer === 1 ? safeDensity : safeDensity * 0.75);
+        ? Math.max(8, Math.round(safeTrail * (0.55 + Math.random() * 0.85)))
+        : Math.max(6, Math.round(safeTrail * (0.45 + Math.random() * 0.65)));
+      const speedMul = 1 - safeVariance * 0.55 + Math.random() * safeVariance * 1.25;
+      const baseRowsPerSec = (layer === 1 ? 6.2 : 3.2) * Math.max(0.05, speed);
+      const headRow =
+        startHeadRow !== undefined
+          ? startHeadRow
+          : randomRow
+            ? Math.random() * (totalRows + len) - len * 0.25
+            : -Math.random() * 14 - 1;
       return {
+        colIdx,
         colX,
-        y: startY !== undefined
-          ? startY
-          : randomY
-            ? Math.random() * (height + len * fs * 1.35) - len * fs * 0.5
-            : -fs * (1 + Math.random() * 6),
-        speedMul: layer === 1 ? speedMul : speedMul * 0.58,
+        headRow,
+        speedRows: baseRowsPerSec * speedMul,
         trailLen: len,
         fontSize: fs,
+        lineH,
         layer,
-        glyphs: Array.from({ length: len }, pick),
-        shuffleAccum: Math.random(),
+        cellGlyphs: new Map<number, string>(),
         alpha: layer === 1
-          ? (0.58 + Math.random() * 0.4) * clamp(safeIntensity, 0.2, 1.4)
-          : (0.28 + Math.random() * 0.22) * safeDepth * clamp(safeIntensity, 0.2, 1.4),
-        active,
-        delay: active ? 0 : 0.4 + Math.random() * 4.5,
-        boost: forceActive ? 1 : 0,
+          ? (0.72 + Math.random() * 0.28) * clamp(safeIntensity, 0.2, 1.4)
+          : (0.26 + Math.random() * 0.2) * safeDepth * clamp(safeIntensity, 0.2, 1.4),
+        boost,
       };
+    };
+
+    const getCellGlyph = (s: StreamDrop, row: number): string => {
+      let ch = s.cellGlyphs.get(row);
+      if (!ch) {
+        ch = pick();
+        s.cellGlyphs.set(row, ch);
+      }
+      return ch;
     };
 
     const init = () => {
@@ -262,20 +329,48 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      padSpan = Math.abs(Math.sin(rad)) * Math.max(width, height) + 60;
-      const colStepFront = Math.max(12, Math.round(safeGlyphSize * safeSpacing * 1.25));
-      const colStepBack = Math.max(10, Math.round(safeGlyphSize * safeSpacing * 1.05));
+      padSpan = Math.abs(Math.sin(rad)) * Math.max(width, height) + 28;
+      // Match reference video cadence (~30px pitch across 1440px, interleaved with faint background depth columns)
+      const frontPitch = Math.max(16, Math.round(safeGlyphSize * 1.95 * safeSpacing));
+      const backPitch = Math.max(14, Math.round(frontPitch * 0.88));
 
-      frontDrops = [];
-      for (let x = -padSpan; x <= width + padSpan; x += colStepFront) {
-        frontDrops.push(makeStream(x, 1, true));
+      frontCols = [];
+      streams = [];
+
+      // Background depth layer: 1–2 streams per column
+      if (safeDepth > 0.02) {
+        let bIdx = 0;
+        for (let x = -padSpan + backPitch * 0.5; x <= width + padSpan; x += backPitch) {
+          const count = Math.random() < safeDensity * 0.9 ? (Math.random() < 0.45 ? 2 : 1) : 0;
+          for (let k = 0; k < count; k += 1) {
+            streams.push(makeStream(bIdx, x, 0, true));
+          }
+          bIdx += 1;
+        }
       }
 
-      backDrops = [];
-      if (safeDepth > 0.02) {
-        for (let x = -padSpan; x <= width + padSpan; x += colStepBack) {
-          backDrops.push(makeStream(x + colStepBack * 0.45, 0, true));
+      // Foreground bright layer: staggered multiple streams running simultaneously in columns
+      let fIdx = 0;
+      for (let x = -padSpan + 14; x <= width + padSpan; x += frontPitch) {
+        frontCols.push(x);
+        const streamsInCol =
+          Math.random() < safeDensity
+            ? Math.random() < 0.58
+              ? 2
+              : 1
+            : Math.random() < safeDensity * 0.35
+              ? 1
+              : 0;
+        for (let k = 0; k < streamsInCol; k += 1) {
+          const drop = makeStream(fIdx, x, 1, true);
+          // Spread second stream vertically so heads never stack together
+          if (k === 1) {
+            const totalRows = Math.ceil(height / drop.lineH);
+            drop.headRow = (drop.headRow + totalRows * (0.45 + Math.random() * 0.2)) % (totalRows + drop.trailLen);
+          }
+          streams.push(drop);
         }
+        fIdx += 1;
       }
     };
 
@@ -283,30 +378,44 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
       if (safeBurstSize <= 0) return;
       const cx = clamp(fx, 0, 1) * width;
       const cy = clamp(fy, 0, 1) * height;
-      const colStep = Math.max(12, Math.round(safeGlyphSize * safeSpacing * 1.25));
-      const maxRadius = Math.max(colStep * 2.5, colStep * (2.5 + safeBurstSize * 3.8));
-      bursts.push({ cx, cy, age: 0, maxRadius, nextColTriggered: new Set() });
-      // Ensure loop wakes even after a brief idle pause check
+      const colStep = Math.max(16, Math.round(safeGlyphSize * 1.95 * safeSpacing));
+      const maxRadius = Math.max(colStep * 2.5, colStep * (2.5 + safeBurstSize * 4.5));
+      bursts.push({ cx, cy, age: 0, maxRadius, triggeredCols: new Set() });
       if (!rafId && !reduce) rafId = requestAnimationFrame(tick);
     };
 
     burstTriggerRef.current = triggerBurst;
 
-    const updateStreams = (list: StreamDrop[], dt: number, layer: 0 | 1) => {
-      const baseVel = (layer === 1 ? 82 : 48) * Math.max(0.05, speed);
-      for (let i = 0; i < list.length; i += 1) {
-        const s = list[i];
-        if (!s.active) {
-          s.delay -= dt;
-          if (s.delay <= 0) {
-            list[i] = makeStream(s.colX, layer, false, Math.random() < safeDensity);
+    const stepSimulation = (dt: number) => {
+      // Process cascading click-burst waves fanning outward column by column
+      for (let b = bursts.length - 1; b >= 0; b -= 1) {
+        const wave = bursts[b];
+        wave.age += dt;
+        const waveRadius = wave.age * (300 + safeBurstSize * 140);
+        for (let c = 0; c < frontCols.length; c += 1) {
+          if (wave.triggeredCols.has(c)) continue;
+          if (Math.abs(frontCols[c] - wave.cx) <= waveRadius) {
+            wave.triggeredCols.add(c);
+            const lineH = Math.round(safeGlyphSize * 1.12);
+            const rowAtClick = wave.cy / lineH + (Math.random() - 0.5) * 1.8;
+            streams.push(makeStream(c, frontCols[c], 1, false, rowAtClick, 1));
           }
-          continue;
         }
+        if (waveRadius > wave.maxRadius) bursts.splice(b, 1);
+      }
+
+      // Cap total concurrent streams cleanly so bursts never accumulate unboundedly
+      if (streams.length > frontCols.length * 4) {
+        streams.splice(0, streams.length - frontCols.length * 4);
+      }
+
+      for (let i = streams.length - 1; i >= 0; i -= 1) {
+        const s = streams[i];
+        const headY = s.headRow * s.lineH;
 
         let timeScale = 1;
         if (interactive && bulletTime && pointer.active) {
-          const dist = Math.hypot(s.colX - pointer.x, s.y - pointer.y);
+          const dist = Math.hypot(s.colX - pointer.x, headY - pointer.y);
           if (dist < slowRadius) {
             const f = 1 - dist / slowRadius;
             timeScale = 1 - safeSlowStrength * f * f;
@@ -314,112 +423,126 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
         }
 
         const localDt = dt * timeScale;
-        s.y += baseVel * s.speedMul * localDt;
-        if (s.boost > 0) s.boost = Math.max(0, s.boost - dt * 0.9);
+        const prevRow = Math.floor(s.headRow);
+        s.headRow += s.speedRows * localDt;
+        const currRow = Math.floor(s.headRow);
 
-        if (safeShuffle > 0) {
-          s.shuffleAccum += localDt * (2 + safeShuffle * 10);
-          if (s.shuffleAccum >= 1) {
-            s.shuffleAccum = 0;
-            s.glyphs.pop();
-            s.glyphs.unshift(pick());
-            if (s.glyphs.length > 3 && Math.random() < safeShuffle) {
-              const idx = 1 + Math.floor(Math.random() * (s.glyphs.length - 2));
-              s.glyphs[idx] = pick();
-            }
+        if (s.boost > 0) s.boost = Math.max(0, s.boost - dt * 0.75);
+
+        // Lock new cell glyphs as the head enters each row; shuffle occasional trail cells
+        if (currRow !== prevRow) {
+          s.cellGlyphs.set(currRow, pick());
+          // Trim expired glyphs behind the tail
+          const oldestKeep = currRow - s.trailLen - 2;
+          for (const key of s.cellGlyphs.keys()) {
+            if (key < oldestKeep) s.cellGlyphs.delete(key);
           }
         }
+        if (safeShuffle > 0 && Math.random() < safeShuffle * localDt * 4.5) {
+          const rOffset = 1 + Math.floor(Math.random() * Math.max(1, s.trailLen - 2));
+          s.cellGlyphs.set(currRow - rOffset, pick());
+        }
 
-        const lineH = s.fontSize * 1.24;
-        if (s.y - s.trailLen * lineH > height + padSpan) {
-          list[i] = makeStream(s.colX, layer, false, Math.random() < safeDensity);
+        // Respawn stream cleanly when tail clears bottom edge
+        if ((s.headRow - s.trailLen) * s.lineH > height + padSpan + 40) {
+          if (s.boost > 0) {
+            // Let burst extras retire naturally once finished
+            streams.splice(i, 1);
+          } else {
+            streams[i] = makeStream(s.colIdx, s.colX, s.layer, false);
+          }
         }
       }
     };
 
-    const drawLayer = (list: StreamDrop[], layer: 0 | 1) => {
-      const fs = layer === 1 ? safeGlyphSize : Math.max(10, Math.round(safeGlyphSize * 0.72));
-      const lineH = fs * 1.24;
-      ctx.font = `${layer === 1 ? 600 : 400} ${fs}px ${fontFamily}`;
+    const drawLayer = (layer: 0 | 1) => {
+      const fs = layer === 1 ? safeGlyphSize : Math.max(10, Math.round(safeGlyphSize * 0.76));
+      const lineH = Math.round(fs * 1.12);
+      ctx.font = `${layer === 1 ? 500 : 400} ${fs}px ${fontFamily}`;
 
-      for (let i = 0; i < list.length; i += 1) {
-        const s = list[i];
-        if (!s.active) continue;
+      for (let i = 0; i < streams.length; i += 1) {
+        const s = streams[i];
+        if (s.layer !== layer) continue;
 
-        const boostAlpha = s.boost * 0.45;
+        const leadRow = Math.floor(s.headRow);
+        const leadY = leadRow * lineH;
+
+        // Wide incandescent radial halo stamped once via pre-rendered bloomSprite
+        if (isGlow && layer === 1 && safeGlow > 0 && leadY > -fs * 3 && leadY < height + fs * 3) {
+          const bloomR = fs * (2.4 + safeGlow * 1.35 + s.boost * 1.1);
+          ctx.globalAlpha = clamp((0.36 + s.boost * 0.24) * safeGlow, 0, 0.78);
+          ctx.drawImage(bloomSprite, s.colX - bloomR, leadY - bloomR, bloomR * 2, bloomR * 2);
+          ctx.globalAlpha = 1;
+        }
+
         for (let g = 0; g < s.trailLen; g += 1) {
-          const gy = s.y - g * lineH;
+          const row = leadRow - g;
+          const gy = row * lineH;
           if (gy < -padSpan - lineH || gy > height + padSpan + lineH) continue;
 
           const t = 1 - g / s.trailLen;
-          const fade = Math.pow(t, 1.55);
-          const a = clamp((s.alpha + boostAlpha) * fade, 0, 1);
-          if (a < 0.015) continue;
+          const fade = Math.pow(t, 1.85);
+          const baseAlpha = (s.alpha + s.boost * 0.35) * fade;
+          if (baseAlpha < 0.02) continue;
 
-          const ch = s.glyphs[g] ?? 'அ';
-          ctx.save();
-          ctx.translate(s.colX, gy);
-          if (mirror) ctx.scale(-1, 1);
+          const ch = getCellGlyph(s, row);
 
-          if (g === 0) {
-            if (isGlow) {
-              if (safeGlow > 0 && layer === 1) {
-                ctx.shadowColor = `rgba(${pr}, ${pg}, ${pb}, ${clamp(0.7 + safeGlow * 0.25, 0, 1)})`;
-                ctx.shadowBlur = Math.round((8 + s.boost * 12) * safeGlow);
-              }
-              ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${clamp(a * 1.35 + s.boost * 0.35, 0, 1)})`;
+          if (g <= 1 && isGlow && layer === 1) {
+            const sp = getHeadSprite(ch);
+            ctx.globalAlpha = clamp(g === 0 ? baseAlpha * 1.3 : baseAlpha * 0.95, 0, 1);
+            if (mirror) {
+              ctx.save();
+              ctx.translate(s.colX, gy);
+              ctx.scale(-1, 1);
+              ctx.drawImage(sp, -sp.width / 2, -sp.height / 2);
+              ctx.restore();
             } else {
-              ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${clamp(a * 1.2, 0, 1)})`;
+              ctx.drawImage(sp, s.colX - sp.width / 2, gy - sp.height / 2);
             }
-          } else {
-            if (isGlow) {
-              // Brief transition from lead mint-white tint to primary cyan trail
-              const leadMix = g <= 2 ? (3 - g) / 4 : 0;
-              const rr = Math.round(pr + (lr - pr) * leadMix);
-              const rg = Math.round(pg + (lg - pg) * leadMix);
-              const rb = Math.round(pb + (lb - pb) * leadMix);
-              if (safeGlow > 0.3 && g <= 2 && layer === 1) {
-                ctx.shadowColor = `rgba(${pr}, ${pg}, ${pb}, 0.5)`;
-                ctx.shadowBlur = Math.round(5 * safeGlow);
-              }
-              ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, ${a.toFixed(3)})`;
-            } else {
-              const inkMix = Math.min(1, g / (s.trailLen * 0.65));
-              const rr = Math.round(pr + (dr - pr) * inkMix);
-              const rg = Math.round(pg + (dg - pg) * inkMix);
-              const rb = Math.round(pb + (db - pb) * inkMix);
-              ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, ${a.toFixed(3)})`;
-            }
+            ctx.globalAlpha = 1;
+            continue;
           }
 
-          ctx.fillText(ch, 0, 0);
-          ctx.restore();
+          if (g === 0) {
+            ctx.fillStyle = isGlow
+              ? `rgba(${lr}, ${lg}, ${lb}, ${clamp(baseAlpha * 1.15, 0, 0.85).toFixed(3)})`
+              : `rgba(${pr}, ${pg}, ${pb}, ${clamp(baseAlpha * 1.25, 0, 1).toFixed(3)})`;
+          } else if (g <= 5 && isGlow && layer === 1) {
+            const mix = (6 - g) / 6;
+            const rr = Math.round(pr + (lr - pr) * mix * 0.72);
+            const rg = Math.round(pg + (lg - pg) * mix * 0.72);
+            const rb = Math.round(pb + (lb - pb) * mix * 0.72);
+            ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, ${clamp(baseAlpha, 0, 1).toFixed(3)})`;
+          } else if (isGlow) {
+            ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${clamp(baseAlpha, 0, 1).toFixed(3)})`;
+          } else {
+            const inkMix = Math.min(1, g / (s.trailLen * 0.65));
+            const rr = Math.round(pr + (dr - pr) * inkMix);
+            const rg = Math.round(pg + (dg - pg) * inkMix);
+            const rb = Math.round(pb + (db - pb) * inkMix);
+            ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, ${clamp(baseAlpha, 0, 1).toFixed(3)})`;
+          }
+
+          if (mirror) {
+            ctx.save();
+            ctx.translate(s.colX, gy);
+            ctx.scale(-1, 1);
+            ctx.fillText(ch, 0, 0);
+            ctx.restore();
+          } else {
+            ctx.fillText(ch, s.colX, gy);
+          }
         }
       }
     };
 
-    const drawFrame = (dt: number, stepMotion: boolean) => {
-      if (stepMotion) {
-        // Process active click-burst ripple waves fanning out column by column
-        for (let b = bursts.length - 1; b >= 0; b -= 1) {
-          const wave = bursts[b];
-          wave.age += dt;
-          const waveRadius = wave.age * (260 + safeBurstSize * 120);
-          frontDrops.forEach((drop, idx) => {
-            if (wave.nextColTriggered.has(idx)) return;
-            if (Math.abs(drop.colX - wave.cx) <= waveRadius) {
-              wave.nextColTriggered.add(idx);
-              frontDrops[idx] = makeStream(drop.colX, 1, false, true, wave.cy + (Math.random() - 0.5) * 24);
-            }
-          });
-          if (waveRadius > wave.maxRadius) bursts.splice(b, 1);
-        }
+    const drawFrame = (dt: number, animate: boolean) => {
+      if (animate) stepSimulation(dt);
 
-        if (safeDepth > 0.02) updateStreams(backDrops, dt, 0);
-        updateStreams(frontDrops, dt, 1);
-      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = backgroundColor;
+      ctx.fillRect(0, 0, width, height);
 
-      ctx.clearRect(0, 0, width, height);
       ctx.save();
       if (angle !== 0) {
         ctx.translate(width / 2, height / 2);
@@ -429,10 +552,13 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      if (safeDepth > 0.02) drawLayer(backDrops, 0);
-      drawLayer(frontDrops, 1);
+      // Use additive light blending in glow mode so overlapping halos look cinematic & crisp
+      if (isGlow) ctx.globalCompositeOperation = 'screen';
 
-      // Subtle bullet-time focus ring indicator (barely visible halo when slowing time)
+      if (safeDepth > 0.02) drawLayer(0);
+      drawLayer(1);
+
+      ctx.globalCompositeOperation = 'source-over';
       if (isGlow && interactive && bulletTime && pointer.active && !reduce) {
         const g = ctx.createRadialGradient(
           pointer.x,
@@ -442,8 +568,8 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
           pointer.y,
           slowRadius,
         );
-        g.addColorStop(0, `rgba(${pr}, ${pg}, ${pb}, 0.09)`);
-        g.addColorStop(0.55, `rgba(${lr}, ${lg}, ${lb}, 0.03)`);
+        g.addColorStop(0, `rgba(${pr}, ${pg}, ${pb}, 0.08)`);
+        g.addColorStop(0.5, `rgba(${lr}, ${lg}, ${lb}, 0.025)`);
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -480,8 +606,10 @@ export const TerminalRain = forwardRef<TerminalRainHandle, TerminalRainProps>(fu
 
     const onPointerDown = (e: PointerEvent) => {
       if (!interactive || !clickBurst || pausedRef.current || reduce) return;
-      // Avoid firing a burst when clicking interactive controls (links/buttons/inputs)
-      if (e.target instanceof Element && e.target.closest('a, button, input, textarea, select, [role="button"]')) {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('a, button, input, textarea, select, [role="button"]')
+      ) {
         return;
       }
       const rect = root.getBoundingClientRect();
