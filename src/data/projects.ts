@@ -48,6 +48,8 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
   neurocore: {
     name: 'NEUROCORE',
     tier: 'featured',
+    // Clear self-referencing GitHub URL so "LIVE DEMOS" counts only actual hosted demos
+    liveUrl: undefined,
     order: 1,
   },
   tidewatch: {
@@ -100,7 +102,12 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
 
   // --- Tier 3: Archive ---
   'vel-studio-web': { tier: 'archive', order: 9 },
-  bloodbank: { tier: 'archive', order: 10 },
+  bloodbank: {
+    description:
+      'Medical inventory management system for regional blood centers, hospital transfusion departments, and voluntary donor registries.',
+    tier: 'archive',
+    order: 10,
+  },
   'lunar-habitat-environmental-control': { tier: 'archive', order: 11 },
   'livemorph-ai': { tier: 'archive', order: 12 },
   popai: {
@@ -116,7 +123,12 @@ const OVERRIDES: Partial<Record<string, Partial<ProjectItem>>> = {
       'Hands-on full-stack learning portfolio covering React, Node.js, MongoDB, PulseWorks AI, and Gemini + Pinecone RAG projects.',
     order: 15,
   },
-  springbootapp: { tier: 'archive', order: 16 },
+  springbootapp: {
+    description:
+      'Project LEAP Spring Boot task manager featuring both a responsive Thymeleaf web interface and a REST API.',
+    tier: 'archive',
+    order: 16,
+  },
 };
 
 const rawItems = generated as Array<Omit<ProjectItem, 'tier'>>;
