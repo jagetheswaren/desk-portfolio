@@ -8,6 +8,7 @@ import { deskSkills } from '@/data/skills';
 import { useAudio } from '@/hooks/useAudio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { generateQrDataUrl } from '@/utils/qr';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Sticker } from '@/components/Sticker';
 import { StickyNote } from '@/components/StickyNote';
 import { PaperStrip } from '@/components/PaperStrip';
@@ -143,6 +144,7 @@ export function AboutDeskScene() {
   const [mount3D, setMount3D] = useState(false);
   const [lanyardDropped, setLanyardDropped] = useState(false);
   const [cardFlipped, setCardFlipped] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   useEffect(() => {
@@ -414,9 +416,11 @@ export function AboutDeskScene() {
       {/* Lazy-loaded 3D desk props canvas (headphones, mouse, smartphone, keyboard, pen) */}
       {mount3D && !reducedMotion && (
         <div className="hidden md:block">
-          <Suspense fallback={null}>
-            <LazyDeskProps3D progressRef={progressRef} />
-          </Suspense>
+          <ErrorBoundary fallback={null} label="DeskProps3D">
+            <Suspense fallback={null}>
+              <LazyDeskProps3D progressRef={progressRef} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
 
@@ -623,21 +627,75 @@ export function AboutDeskScene() {
         </div>
       </div>
 
-      {/* Layer 3: Fixed transparent R3F canvas hosting the physics Lanyard ID Card */}
+      {/* Layer 3: Fixed transparent R3F canvas hosting the physics Lanyard ID Card (falls back to accessible HTML PVC card if WebGL fails) */}
       <div
         ref={lanyardWrapRef}
         className="pointer-events-none absolute inset-0 z-[var(--z-lanyard)] hidden md:block"
       >
-        {mount3D && (
-          <Suspense fallback={null}>
-            <LazyLanyardCard
-              dropped={lanyardDropped}
-              flipped={cardFlipped}
-              onToggleFlip={handleToggleFlip}
-              onPlaySound={(s, intensity) => playRef.current(s, intensity)}
-            />
-          </Suspense>
-        )}
+        {mount3D && !webglFailed ? (
+          <ErrorBoundary
+            label="LanyardCard3D"
+            fallback={
+              <div className="pointer-events-auto absolute left-[5.5%] top-[18%] flex flex-col items-center gap-3">
+                <div className="relative aspect-[54/86] w-[206px] overflow-hidden rounded-[12px] border border-[#2a2e38] bg-[#111217] text-[#f4f1ea] shadow-[0_20px_42px_rgba(6,10,24,0.5)]">
+                  <div aria-hidden="true" className="absolute left-1/2 top-[3.6%] h-[12px] w-[48px] -translate-x-1/2 rounded-full border border-white/25 bg-[#1f4fd8]" />
+                  {!cardFlipped ? (
+                    <div className="relative flex h-full flex-col justify-between p-4 pt-8">
+                      <img src="/images/id-portrait-clean.webp" alt="Jagetheswaren K. portrait" width={720} height={900} className="mx-auto block aspect-[4/5] w-[78%] rounded-md border-2 border-[#f4f1ea]/90 object-cover object-top grayscale contrast-105" />
+                      <div className="text-center">
+                        <p className="font-display text-base font-black text-[#f4f1ea]">{profile.name}</p>
+                        <p className="font-mono-label mt-1 text-[0.58rem] text-[#f4f1ea]/82">{profile.role}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-between p-4 pt-9">
+                      <div className="w-[74%] rounded-md bg-[#f4f1ea] p-2">
+                        {qrDataUrl && <img src={qrDataUrl} alt="QR code linking to GitHub contact hub" className="block aspect-square w-full" />}
+                      </div>
+                      <a href={profile.contactHubUrl} target="_blank" rel="noopener noreferrer" className="font-mono-label text-[0.6rem] font-semibold text-[#f4f1ea] underline">
+                        Open GitHub Hub ↗
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            }
+          >
+            <Suspense fallback={null}>
+              <LazyLanyardCard
+                dropped={lanyardDropped}
+                flipped={cardFlipped}
+                onToggleFlip={handleToggleFlip}
+                onPlaySound={(s, intensity) => playRef.current(s, intensity)}
+                onContextLost={() => setWebglFailed(true)}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        ) : webglFailed ? (
+          <div className="pointer-events-auto absolute left-[5.5%] top-[18%] flex flex-col items-center gap-3">
+            <div className="relative aspect-[54/86] w-[206px] overflow-hidden rounded-[12px] border border-[#2a2e38] bg-[#111217] text-[#f4f1ea] shadow-[0_20px_42px_rgba(6,10,24,0.5)]">
+              <div aria-hidden="true" className="absolute left-1/2 top-[3.6%] h-[12px] w-[48px] -translate-x-1/2 rounded-full border border-white/25 bg-[#1f4fd8]" />
+              {!cardFlipped ? (
+                <div className="relative flex h-full flex-col justify-between p-4 pt-8">
+                  <img src="/images/id-portrait-clean.webp" alt="Jagetheswaren K. portrait" width={720} height={900} className="mx-auto block aspect-[4/5] w-[78%] rounded-md border-2 border-[#f4f1ea]/90 object-cover object-top grayscale contrast-105" />
+                  <div className="text-center">
+                    <p className="font-display text-base font-black text-[#f4f1ea]">{profile.name}</p>
+                    <p className="font-mono-label mt-1 text-[0.58rem] text-[#f4f1ea]/82">{profile.role}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex h-full flex-col items-center justify-between p-4 pt-9">
+                  <div className="w-[74%] rounded-md bg-[#f4f1ea] p-2">
+                    {qrDataUrl && <img src={qrDataUrl} alt="QR code linking to GitHub contact hub" className="block aspect-square w-full" />}
+                  </div>
+                  <a href={profile.contactHubUrl} target="_blank" rel="noopener noreferrer" className="font-mono-label text-[0.6rem] font-semibold text-[#f4f1ea] underline">
+                    Open GitHub Hub ↗
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Accessible keyboard control moved ABOVE lanyard canvas stacking context (z-55) */}
@@ -652,10 +710,21 @@ export function AboutDeskScene() {
             handleToggleFlip();
             playRef.current('click');
           }}
-          className="font-mono-label cursor-pointer border border-[var(--color-paper)]/80 bg-[var(--color-ink)]/92 px-3 py-1.5 text-[0.65rem] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5"
+          className="font-mono-label cursor-pointer border border-[var(--color-paper)]/80 bg-[var(--color-ink)]/92 px-3 py-1.5 text-[0.65rem] text-[var(--color-paper)] shadow-[var(--shadow-paper-low)] transition-transform active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
         >
           {cardFlipped ? 'SHOW ID FRONT' : 'FLIP ID CARD'}
         </button>
+        {cardFlipped && (
+          <a
+            href={profile.contactHubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => playRef.current('click')}
+            className="font-mono-label inline-flex items-center border border-[var(--color-paper)]/80 bg-[var(--color-paper)] px-3 py-1.5 text-[0.65rem] font-semibold text-[var(--color-ink)] shadow-[var(--shadow-paper-low)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+          >
+            QR LINK ↗
+          </a>
+        )}
       </div>
 
       {/* Soft dim overlay used during 80 -> 100% handover to Projects */}

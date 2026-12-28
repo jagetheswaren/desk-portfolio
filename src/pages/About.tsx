@@ -9,6 +9,7 @@ import { ASSETS } from '@/data/assets';
 import { useAudio } from '@/hooks/useAudio';
 import { motionPresets } from '@/lib/motion/presets';
 import { SectionNav } from '@/components/SectionNav';
+import { RouteMeta } from '@/components/RouteMeta';
 import { SoundToggle } from '@/components/SoundToggle';
 import { DecryptedText } from '@/components/react-bits/DecryptedText';
 import { Noise } from '@/components/react-bits/Noise';
@@ -27,6 +28,10 @@ export function AboutPage() {
       style={{ fontFamily: 'var(--page-font-body)' }}
     >
       <Noise opacity={0.045} />
+      <RouteMeta
+        title="About — Jagetheswaren K."
+        description="Background, verified education, technical stack, and Gemini Anti-Gravity engineering workflows of Jagetheswaren K."
+      />
       <SectionNav tone="light" />
       <SoundToggle tone="light" />
 

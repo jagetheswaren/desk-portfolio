@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { profile } from '@/data/profile';
 import { downloadVCard } from '@/utils/vcard';
 import { useAudio } from '@/hooks/useAudio';
+import { RouteMeta } from '@/components/RouteMeta';
 import { SectionNav } from '@/components/SectionNav';
 import { SoundToggle } from '@/components/SoundToggle';
 import { Toast } from '@/components/Toast';
@@ -19,10 +20,33 @@ const inquirySchema = z.object({
   website: z.string().max(0).optional(), // honeypot anti-spam
 });
 
+type DeliveryState =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; message: string }
+  | { kind: 'not_configured'; message: string; requiredEnv: string[]; mailtoUrl: string }
+  | { kind: 'error'; message: string };
+
+interface ApiResponseBody {
+  ok?: boolean;
+  code?: string;
+  message?: string;
+  requiredEnv?: string[];
+  errors?: Record<string, string>;
+}
+
+function buildMailtoDraft(data: { name: string; email: string; topic: string; message: string }) {
+  const subject = encodeURIComponent(`[Portfolio] ${data.topic} — ${data.name}`);
+  const body = encodeURIComponent(
+    `From: ${data.name} (${data.email})\nTopic: ${data.topic}\n\n${data.message}`,
+  );
+  return `mailto:${profile.email}?subject=${subject}&body=${body}`;
+}
+
 export function ContactPage() {
   const { play } = useAudio();
   const [toast, setToast] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [delivery, setDelivery] = useState<DeliveryState>({ kind: 'idle' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     name: '',
@@ -34,7 +58,7 @@ export function ContactPage() {
 
   const notify = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((p) => (p === msg ? null : p)), 2500);
+    window.setTimeout(() => setToast((p) => (p === msg ? null : p)), 2600);
   };
 
   const copyValue = async (value: string, label: string) => {
@@ -47,7 +71,7 @@ export function ContactPage() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const parsed = inquirySchema.safeParse(form);
     if (!parsed.success) {
@@ -57,23 +81,94 @@ export function ContactPage() {
         if (!fieldErrors[key]) fieldErrors[key] = issue.message;
       }
       setErrors(fieldErrors);
+      setDelivery({ kind: 'idle' });
       play('click');
       return;
     }
 
-    // Ignore spam bots triggering hidden honeypot
-    if (parsed.data.website) return;
+    if (parsed.data.website) {
+      setDelivery({ kind: 'error', message: 'Submission rejected by spam check.' });
+      return;
+    }
 
     setErrors({});
-    setSubmitted(true);
-    play('copyChime');
-    notify('Draft ready — opening mail client');
+    setDelivery({ kind: 'sending' });
+    play('click');
 
-    const subject = encodeURIComponent(`[Portfolio] ${parsed.data.topic} — ${parsed.data.name}`);
-    const body = encodeURIComponent(
-      `From: ${parsed.data.name} (${parsed.data.email})\nTopic: ${parsed.data.topic}\n\n${parsed.data.message}`,
-    );
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    const mailtoUrl = buildMailtoDraft(parsed.data);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      });
+
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        // Static preview hosts return HTML SPA fallback (200) or 404/405 for /api/*
+        setDelivery({
+          kind: 'not_configured',
+          message:
+            'No live serverless mail endpoint is active on this host yet. Configure server-side email credentials or send directly with your mail app below.',
+          requiredEnv: ['RESEND_API_KEY', 'CONTACT_TO_EMAIL', 'CONTACT_FROM_EMAIL'],
+          mailtoUrl,
+        });
+        return;
+      }
+
+      const data = (await res.json()) as ApiResponseBody;
+
+      if (res.ok && data.ok) {
+        setDelivery({
+          kind: 'sent',
+          message: data.message ?? 'Message delivered via server email service.',
+        });
+        setForm({
+          name: '',
+          email: '',
+          topic: 'Internship / Role',
+          message: '',
+          website: '',
+        });
+        play('copyChime');
+        notify('Message delivered');
+        return;
+      }
+
+      if (res.status === 503 || data.code === 'NOT_CONFIGURED') {
+        setDelivery({
+          kind: 'not_configured',
+          message:
+            data.message ??
+            'Server email delivery is not configured yet. No message was sent.',
+          requiredEnv: data.requiredEnv ?? [
+            'RESEND_API_KEY',
+            'CONTACT_TO_EMAIL',
+            'CONTACT_FROM_EMAIL',
+          ],
+          mailtoUrl,
+        });
+        return;
+      }
+
+      if (res.status === 400 && data.errors) {
+        setErrors(data.errors);
+      }
+
+      setDelivery({
+        kind: 'error',
+        message: data.message ?? `Submission failed (HTTP ${res.status}). Please email directly.`,
+      });
+    } catch {
+      setDelivery({
+        kind: 'not_configured',
+        message:
+          'Could not reach /api/contact on this host. No message was sent — use your mail app directly below.',
+        requiredEnv: ['RESEND_API_KEY', 'CONTACT_TO_EMAIL', 'CONTACT_FROM_EMAIL'],
+        mailtoUrl,
+      });
+    }
   };
 
   return (
@@ -82,6 +177,10 @@ export function ContactPage() {
       className="relative min-h-screen overflow-x-clip bg-[var(--page-bg)] text-[var(--page-ink)]"
       style={{ fontFamily: 'var(--page-font-body)' }}
     >
+      <RouteMeta
+        title="Contact — Jagetheswaren K."
+        description="Contact Jagetheswaren K. via direct email, vCard download, LinkedIn, GitHub, Instagram, or the validated inquiry form."
+      />
       <Noise opacity={0.03} />
       <SectionNav tone="light" />
       <SoundToggle tone="light" />
@@ -104,8 +203,8 @@ export function ContactPage() {
             Reach Out Directly
           </h1>
           <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--page-muted)]">
-            {profile.availability}. Prefer clear async communication — copy email, save my contact
-            card, or prepare a structured dispatch below.
+            {profile.availability}. Prefer clear async communication — email directly, copy the
+            address, save my contact card, or send a structured inquiry.
           </p>
         </header>
 
@@ -127,6 +226,14 @@ export function ContactPage() {
                 {profile.email}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href={`mailto:${profile.email}`}
+                  onClick={() => play('click')}
+                  className="inline-flex min-h-[44px] items-center border border-[var(--page-ink)] bg-[var(--page-accent)] px-4 text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#fbfaf7] sm:min-h-[40px]"
+                  style={{ fontFamily: 'var(--page-font-mono)' }}
+                >
+                  Open Mail App ↗
+                </a>
                 <ClickSpark color="#1F4FD8">
                   <button
                     type="button"
@@ -187,7 +294,7 @@ export function ContactPage() {
             </div>
           </section>
 
-          {/* Right Zero-Login Dispatch Form (Zod + Honeypot + mailto) */}
+          {/* Right Server-Backed Inquiry Form (honest delivery state — zero fake success) */}
           <section
             aria-labelledby="dispatch-heading"
             className="border border-[var(--page-border)] bg-[var(--page-surface)] p-6 shadow-[var(--shadow-paper-mid)] sm:p-9 lg:col-span-7"
@@ -197,7 +304,7 @@ export function ContactPage() {
                 className="text-[0.62rem] uppercase tracking-[0.16em] text-[var(--page-accent)]"
                 style={{ fontFamily: 'var(--page-font-mono)' }}
               >
-                FORM / NO LOGIN REQUIRED
+                SERVER ENDPOINT · /api/contact (RESEND)
               </p>
               <h2
                 id="dispatch-heading"
@@ -208,7 +315,7 @@ export function ContactPage() {
               </h2>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-6 space-y-5">
               {/* Hidden honeypot anti-spam field */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="website">Website</label>
@@ -236,6 +343,7 @@ export function ContactPage() {
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    aria-invalid={Boolean(errors.name)}
                     className="mt-1.5 min-h-[44px] w-full border border-[var(--page-border)] bg-[var(--page-bg)] px-3.5 text-sm text-[var(--page-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)]"
                     placeholder="Your name"
                   />
@@ -257,6 +365,7 @@ export function ContactPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    aria-invalid={Boolean(errors.email)}
                     className="mt-1.5 min-h-[44px] w-full border border-[var(--page-border)] bg-[var(--page-bg)] px-3.5 text-sm text-[var(--page-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)]"
                     placeholder="you@company.com"
                   />
@@ -304,6 +413,7 @@ export function ContactPage() {
                   rows={5}
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  aria-invalid={Boolean(errors.message)}
                   className="mt-1.5 w-full resize-y border border-[var(--page-border)] bg-[var(--page-bg)] p-3.5 text-sm text-[var(--page-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--page-accent)]"
                   placeholder="Share a quick brief about the role, project, or timeline…"
                 />
@@ -316,22 +426,61 @@ export function ContactPage() {
                 <Magnet strength={0.2}>
                   <button
                     type="submit"
-                    className="inline-flex min-h-[46px] cursor-pointer items-center border border-[var(--page-ink)] bg-[var(--page-accent)] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbfaf7] shadow-[0_3px_0_#111111] transition-transform active:translate-y-[3px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111] focus-visible:outline-offset-2"
+                    disabled={delivery.kind === 'sending'}
+                    className="inline-flex min-h-[46px] cursor-pointer items-center border border-[var(--page-ink)] bg-[var(--page-accent)] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbfaf7] shadow-[0_3px_0_#111111] transition-transform active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111] focus-visible:outline-offset-2"
                     style={{ fontFamily: 'var(--page-font-mono)' }}
                   >
-                    Prepare Dispatch →
+                    {delivery.kind === 'sending' ? 'Sending…' : 'Send Inquiry →'}
                   </button>
                 </Magnet>
 
-                {submitted && (
+                {delivery.kind === 'sent' && (
                   <p
-                    className="text-[0.66rem] text-[#2e5a4c]"
+                    role="status"
+                    className="text-[0.68rem] font-semibold text-[#2e5a4c]"
                     style={{ fontFamily: 'var(--page-font-mono)' }}
                   >
-                    Validated · Ready in mail client
+                    {delivery.message}
                   </p>
                 )}
               </div>
+
+              {delivery.kind === 'not_configured' && (
+                <div
+                  role="status"
+                  className="border border-[#9e4f16]/45 bg-[#fff8ef] p-4 text-sm text-[#4a2608]"
+                >
+                  <p
+                    className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#9e4f16]"
+                    style={{ fontFamily: 'var(--page-font-mono)' }}
+                  >
+                    Configuration Required · Message Not Sent
+                  </p>
+                  <p className="mt-1.5 leading-relaxed">{delivery.message}</p>
+                  <p
+                    className="mt-2 text-[0.64rem]"
+                    style={{ fontFamily: 'var(--page-font-mono)' }}
+                  >
+                    Missing server env: {delivery.requiredEnv.join(', ')}
+                  </p>
+                  <a
+                    href={delivery.mailtoUrl}
+                    className="mt-3 inline-flex min-h-[40px] items-center border border-[#9e4f16] bg-[#9e4f16] px-3.5 text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#fbfaf7]"
+                    style={{ fontFamily: 'var(--page-font-mono)' }}
+                  >
+                    Open Mail App With Draft ↗
+                  </a>
+                </div>
+              )}
+
+              {delivery.kind === 'error' && (
+                <div
+                  role="alert"
+                  className="border border-[#b23830]/45 bg-[#fff5f5] p-4 text-sm text-[#6b1b15]"
+                >
+                  {delivery.message}
+                </div>
+              )}
             </form>
           </section>
         </div>

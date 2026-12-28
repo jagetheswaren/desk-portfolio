@@ -127,7 +127,7 @@ export function SectionNav({ tone = 'light' }: SectionNavProps) {
                 </ul>
               </div>
               <p className="font-mono-label text-[0.6rem] text-[#666670]">
-                Jagetheswaren K. · V3
+                Jagetheswaren K. · V4
               </p>
             </motion.nav>
           </motion.div>

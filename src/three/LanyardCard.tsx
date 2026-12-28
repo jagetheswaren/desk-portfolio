@@ -49,6 +49,7 @@ export interface LanyardCardProps {
   flipped: boolean;
   onToggleFlip: () => void;
   onPlaySound?: (sound: 'click' | 'peel' | 'badgeSwish', intensity?: number) => void;
+  onContextLost?: () => void;
   className?: string;
 }
 
@@ -1010,6 +1011,7 @@ export function LanyardCard({
   flipped,
   onToggleFlip,
   onPlaySound,
+  onContextLost,
   className = '',
 }: LanyardCardProps) {
   return (
@@ -1021,6 +1023,16 @@ export function LanyardCard({
         dpr={[1, MAX_CANVAS_DPR]}
         camera={{ position: [0, 0, 8.2], fov: 42 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            'webglcontextlost',
+            (ev) => {
+              ev.preventDefault();
+              onContextLost?.();
+            },
+            { once: true },
+          );
+        }}
         style={{ pointerEvents: dropped ? 'auto' : 'none', width: '100%', height: '100%' }}
       >
         <LanyardBandRig

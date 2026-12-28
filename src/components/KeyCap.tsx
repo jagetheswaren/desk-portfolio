@@ -23,11 +23,17 @@ export function KeyCap({
   ariaLabel,
 }: KeyCapProps) {
   if (href) {
+    const safeRel =
+      target === '_blank'
+        ? rel
+          ? Array.from(new Set([...rel.split(/\s+/), 'noopener', 'noreferrer'])).join(' ')
+          : 'noopener noreferrer'
+        : rel;
     return (
       <a
         href={href}
         target={target}
-        rel={rel}
+        rel={safeRel}
         onClick={onPress}
         aria-label={ariaLabel}
         className={`${KEYCAP_CLASSES} ${className}`}

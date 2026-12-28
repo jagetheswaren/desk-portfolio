@@ -205,7 +205,7 @@ export function ContactScene() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[var(--color-paper)]/72">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p className="font-mono-label text-[0.62rem]">
-              {profile.name} · Desk Edition v3.0
+              {profile.name} · Desk Edition v4.0
             </p>
             <div className="hidden items-center gap-3 sm:flex">
               {profile.socials

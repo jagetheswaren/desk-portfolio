@@ -166,6 +166,11 @@ export function DeskProps3D({ progressRef }: { progressRef: MutableRefObject<num
         dpr={[1, MAX_CANVAS_DPR]}
         camera={{ position: [0, 0, 10], fov: 36 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener('webglcontextlost', (ev) => ev.preventDefault(), {
+            once: true,
+          });
+        }}
         style={{ width: '100%', height: '100%' }}
       >
         <Environment resolution={64} frames={1}>

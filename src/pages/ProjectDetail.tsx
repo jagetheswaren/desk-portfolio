@@ -13,6 +13,7 @@ import { StickyNote } from '@/components/StickyNote';
 import { Sticker } from '@/components/Sticker';
 import { KeyCap } from '@/components/KeyCap';
 import { PaperStrip } from '@/components/PaperStrip';
+import { RouteMeta } from '@/components/RouteMeta';
 import { SoundToggle } from '@/components/SoundToggle';
 
 /** Maps real GitHub languages/topics to local Simple Icons / Devicon SVGs. */
@@ -232,6 +233,11 @@ export function ProjectDetailPage() {
   if (!project) {
     return (
       <main className="cutting-mat-surface flex min-h-screen items-center justify-center px-6">
+        <RouteMeta
+          title="Project Not Found — Jagetheswaren K."
+          description="The requested project folder could not be found."
+          noIndex
+        />
         <div className="paper-sheet max-w-md -rotate-1 p-10 text-center">
           <p className="font-mono-label text-[length:var(--fs-xs)] text-[var(--color-ink-subtle)]">
             Folder Missing
@@ -239,12 +245,20 @@ export function ProjectDetailPage() {
           <h1 className="font-display mt-3 text-3xl font-black text-[var(--color-ink)]">
             Project not found
           </h1>
-          <Link
-            to="/"
-            className="font-mono-label mt-6 inline-block border border-[var(--color-ink)] bg-[var(--color-paper-warm)] px-4 py-2 text-[length:var(--fs-xs)] text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
-          >
-            ← Back to desk
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <Link
+              to="/work"
+              className="font-mono-label inline-flex min-h-[44px] items-center border border-[var(--color-ink)] bg-[var(--color-ink)] px-4 py-2 text-[length:var(--fs-xs)] font-semibold text-[var(--color-paper)]"
+            >
+              All Work
+            </Link>
+            <Link
+              to="/"
+              className="font-mono-label inline-flex min-h-[44px] items-center border border-[var(--color-ink)] bg-[var(--color-paper-warm)] px-4 py-2 text-[length:var(--fs-xs)] text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e]"
+            >
+              ← Back to desk
+            </Link>
+          </div>
         </div>
       </main>
     );
@@ -265,6 +279,10 @@ export function ProjectDetailPage() {
       data-theme="work"
       className="cutting-mat-surface min-h-screen overflow-x-clip px-5 py-10 text-[var(--color-ink)] sm:px-10 sm:py-14"
     >
+      <RouteMeta
+        title={`${project.name} — Case Study | Jagetheswaren K.`}
+        description={project.description || project.problem || `Repository case study for ${project.name}.`}
+      />
       <SoundToggle />
       <div className="mx-auto max-w-5xl">
         {/* Top desk return navigation */}

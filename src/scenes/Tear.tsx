@@ -246,7 +246,7 @@ export const TearHeroLayer = forwardRef<TearHeroRefs>(function TearHeroLayer(_, 
         style={{ willChange: 'opacity, transform' }}
       >
         <span className="font-mono-label text-[0.64rem] font-semibold">
-          <DecryptedText text="01 / DESK EDITION · V3" speedMs={22} />
+          <DecryptedText text="01 / DESK EDITION · V4" speedMs={22} />
         </span>
         <div className="pointer-events-auto flex items-center gap-2.5">
           <Magnet strength={0.2}>

@@ -23,6 +23,7 @@ export function ScannerScene() {
   const playedRef = useRef(false);
 
   const [toast, setToast] = useState<string | null>(null);
+  const [resumeStatus, setResumeStatus] = useState<'idle' | 'checking' | 'missing'>('idle');
 
   const reducedMotion = useReducedMotion();
   const { play } = useAudio();
@@ -36,13 +37,16 @@ export function ScannerScene() {
 
   const handleDownload = async () => {
     playRef.current('click');
+    setResumeStatus('checking');
     try {
       const res = await fetch(profile.resumePath, { method: 'HEAD' });
       const contentType = res.headers.get('content-type') ?? '';
       if (!res.ok || !contentType.includes('pdf')) {
-        showToast('Drop public/images/resume.pdf to enable download');
+        setResumeStatus('missing');
+        showToast('Resume PDF not uploaded yet (public/images/resume.pdf)');
         return;
       }
+      setResumeStatus('idle');
       const a = document.createElement('a');
       a.href = profile.resumePath;
       a.download = 'Jagetheswaren-K-Resume.pdf';
@@ -50,7 +54,8 @@ export function ScannerScene() {
       a.click();
       a.remove();
     } catch {
-      showToast('Drop public/images/resume.pdf to enable download');
+      setResumeStatus('missing');
+      showToast('Resume PDF not uploaded yet (public/images/resume.pdf)');
     }
   };
 
@@ -297,14 +302,23 @@ export function ScannerScene() {
         </div>
 
         {/* Download resume action */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-4 flex flex-col items-center justify-center gap-2">
           <button
             type="button"
+            disabled={resumeStatus === 'checking'}
             onClick={() => void handleDownload()}
-            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
+            className="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--color-ink)] bg-[var(--color-paper)] px-6 py-2.5 text-[length:var(--fs-xs)] font-bold text-[var(--color-ink)] shadow-[0_4px_0_var(--color-ink)] transition-transform duration-100 active:translate-y-[4px] active:shadow-none disabled:cursor-wait disabled:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e37e] focus-visible:outline-offset-2"
           >
-            Download resume (PDF)
+            {resumeStatus === 'checking' ? 'Checking PDF…' : 'Download resume (PDF)'}
           </button>
+          {resumeStatus === 'missing' && (
+            <p
+              role="status"
+              className="font-mono-label text-[0.62rem] text-[#f4f1ea]/90"
+            >
+              PDF file not yet uploaded at public/images/resume.pdf
+            </p>
+          )}
         </div>
       </div>
 
