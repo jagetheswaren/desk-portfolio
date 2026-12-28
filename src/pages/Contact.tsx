@@ -373,6 +373,24 @@ export function ContactPage() {
                       </a>
                     </li>
                   ))}
+                <li>
+                  <a
+                    href={profile.leetcodeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => play('click')}
+                    onMouseEnter={() => play('hoverTick')}
+                    className="flex min-h-[44px] items-center justify-between text-sm text-[var(--page-ink)] hover:text-[var(--page-accent)]"
+                  >
+                    <span className="font-medium">LeetCode</span>
+                    <span
+                      className="text-[0.66rem] text-[var(--page-subtle)]"
+                      style={{ fontFamily: 'var(--page-font-mono)' }}
+                    >
+                      {profile.leetcodeHandle} ↗
+                    </span>
+                  </a>
+                </li>
               </ul>
             </div>
           </section>

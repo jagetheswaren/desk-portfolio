@@ -17,6 +17,7 @@ import { RouteMeta } from '@/components/RouteMeta';
 import { SoundToggle } from '@/components/SoundToggle';
 import { FreeStickerLayer } from '@/components/FreeStickerLayer';
 import { getProjectStickers } from '@/data/stickers';
+import { ProjectModel3D } from '@/three/ProjectModel3D';
 
 /** Maps real GitHub languages/topics to local Simple Icons / Devicon SVGs. */
 const TECH_ICON_MAP: Record<string, string> = {
@@ -312,14 +313,14 @@ export function ProjectDetailPage() {
           </span>
         </nav>
 
-        {/* Beat 1: Title Ink Stamp on Paper Strip */}
-        <header className="mt-12 flex flex-col items-start">
-          <div ref={stampRef} style={{ willChange: 'transform, opacity' }}>
+        {/* Beat 1: Title Ink Stamp on Paper Strip + Interactive Procedural 3D Project Model */}
+        <header className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div ref={stampRef} className="lg:col-span-8" style={{ willChange: 'transform, opacity' }}>
             <PaperStrip className="border border-[var(--color-ink)]/18 px-6 py-5 shadow-[var(--shadow-paper-high)] sm:px-10 sm:py-7">
               <p className="font-mono-label text-[0.65rem] font-bold text-[var(--accent-projects)]">
                 PROJECT DOSSIER · {project.pushedAt?.slice(0, 10) ?? 'PUBLIC'}
               </p>
-              <h1 className="font-display mt-2 text-[clamp(2.2rem,6vw,4.6rem)] font-black leading-[0.98] text-[var(--color-ink)]">
+              <h1 className="font-display mt-2 text-[clamp(2.2rem,5.2vw,4.1rem)] font-black leading-[0.98] text-[var(--color-ink)]">
                 {project.name}
               </h1>
               {project.description && (
@@ -368,6 +369,13 @@ export function ProjectDetailPage() {
                 )}
               </dl>
             </PaperStrip>
+          </div>
+          <div className="lg:col-span-4">
+            <ProjectModel3D
+              slug={project.slug}
+              primaryLanguage={project.languages[0]?.name}
+              tier={project.tier}
+            />
           </div>
         </header>
 

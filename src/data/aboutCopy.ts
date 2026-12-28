@@ -45,7 +45,7 @@ export const ABOUT_COPY = {
     'origin --place="Pollachi, Tamil Nadu, India"',
     'status --open="internships · AI builds · collaborations"',
   ],
-  body: 'I am Jagetheswaren K., a B.Tech AI & Data Science student at Sri Eshwar College of Engineering in Tamil Nadu. I enjoy taking ideas from rough sketches to working software—across web platforms, backend systems, applied AI, and real-time 3D.',
+  body: 'I am Jagetheswaren K., a second-year B.Tech AI & Data Science student at Sri Eshwar College of Engineering, Coimbatore (Expected 2029), with hands-on internship exposure in web and application development and a focus on full-stack systems, applied AI, and real-time 3D.',
   quote:
     'Good software feels like a well-made physical object — clear edges, honest weight, nothing wasted.',
   primaryCta: 'Explore Archive →',
@@ -168,10 +168,10 @@ export const ABOUT_COPY = {
   education: [
     {
       id: 'sece-btech',
-      date: 'PRESENT',
-      title: 'B.Tech in Artificial Intelligence & Data Science',
+      date: 'EXPECTED 2029',
+      title: 'B.E./B.Tech. in Artificial Intelligence & Data Science',
       organization: 'Sri Eshwar College of Engineering',
-      location: 'Tamil Nadu',
+      location: 'Coimbatore, Tamil Nadu',
     },
     {
       id: 'pa-diploma',
@@ -183,8 +183,8 @@ export const ABOUT_COPY = {
     {
       id: 'pkd-school',
       date: 'SCHOOL',
-      title: 'Matric Higher Secondary School',
-      organization: 'P.K.D Matric Higher Secondary School',
+      title: 'Matric Higher Secondary School (SSLC: 235/500)',
+      organization: 'P.K.D. Matric Higher Secondary School',
       location: 'Pollachi, Tamil Nadu',
     },
   ] as AboutEduCopy[],

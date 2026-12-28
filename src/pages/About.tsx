@@ -11,6 +11,7 @@ import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 
 import { profile } from '@/data/profile';
+import { experienceEntries } from '@/data/experience';
 import { extendedSkills, geminiAntiGravityNodes } from '@/data/skills';
 import { getProjectBySlug } from '@/data/projects';
 import { ASSETS } from '@/data/assets';
@@ -194,6 +195,16 @@ export function AboutPage() {
                   {ABOUT_COPY.secondaryCta}
                 </Link>
               </Magnet>
+              <a
+                href={profile.leetcodeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => play('click')}
+                className="inline-flex min-h-[46px] items-center border border-[#FFD6F5]/20 bg-[#0b0910]/70 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#b4a9c9] transition-colors hover:border-[#FFD6F5] hover:text-[#FFD6F5]"
+                style={{ fontFamily: MONO_FONT }}
+              >
+                LeetCode ↗
+              </a>
             </div>
           </div>
 
@@ -540,6 +551,55 @@ export function AboutPage() {
                 </li>
               ))}
             </ol>
+
+            {/* Verified Internships & Certifications from uploaded resume */}
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              <div className="border border-[#FFD6F5]/14 bg-[#0b0910]/84 p-6 backdrop-blur-md">
+                <p
+                  className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9D7BFF]"
+                  style={{ fontFamily: MONO_FONT }}
+                >
+                  Internship Experience
+                </p>
+                <ul className="mt-4 space-y-4">
+                  {experienceEntries
+                    .filter((e) => e.category === 'internship')
+                    .map((item) => (
+                      <li key={item.id} className="border-l-2 border-[#9D7BFF]/60 pl-3.5">
+                        <p className="text-sm font-semibold text-[#fff9fd]">{item.title}</p>
+                        <p className="text-xs text-[#FFD6F5]/80">
+                          {item.organization}
+                          {item.location ? ` · ${item.location}` : ''}
+                        </p>
+                        {item.note && (
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#b4a9c9]">{item.note}</p>
+                        )}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+
+              <div className="border border-[#FFD6F5]/14 bg-[#0b0910]/84 p-6 backdrop-blur-md">
+                <p
+                  className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9D7BFF]"
+                  style={{ fontFamily: MONO_FONT }}
+                >
+                  Certifications &amp; Activities
+                </p>
+                <ul className="mt-4 space-y-3">
+                  {experienceEntries
+                    .filter((e) => e.category === 'hackathon' || e.category === 'activity')
+                    .map((item) => (
+                      <li key={item.id} className="border-l-2 border-[#FFD6F5]/40 pl-3.5">
+                        <p className="text-sm font-semibold text-[#fff9fd]">{item.title}</p>
+                        <p className="text-xs text-[#b4a9c9]">
+                          {item.organization} · {item.date}
+                        </p>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </div>
           </div>
 
           <aside className="flex flex-col justify-between border border-[#FFD6F5]/14 bg-[#0b0910]/84 p-6 backdrop-blur-md lg:col-span-3">
