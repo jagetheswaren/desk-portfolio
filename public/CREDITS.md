@@ -5,18 +5,18 @@ All third-party 3D models, textures, icons, portraits, and fonts bundled locally
 ## 3D Models (`/public/models`, Draco-compressed + 1024px WebP via `@gltf-transform/cli`)
 | File | Size | Source | License |
 | --- | --- | --- | --- |
-| `mechanical-keyboard.glb` | 101.1 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev) |
-| `compact-keyboard.glb` | 54.9 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev) |
+| `mechanical-keyboard.glb` | 101.1 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev; `Cable_Braid` stub primitive hidden in `DeskProps3D.tsx`) |
+| `compact-keyboard.glb` | 54.9 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev; reserve) |
 | `wireless-mouse.glb` | 35.7 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev) |
-| `desk-mat.glb` | 24.5 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev) |
-| `open-laptop-computer.glb` | 143.5 KB | https://mint.gg/free-3d-models/download/open-laptop-computer.glb | CC0 1.0 Universal |
-| `white-wireless-headphones.glb` | 149.7 KB | https://mint.gg/free-3d-models/download/white-wireless-headphones.glb | CC0 1.0 Universal |
+| `desk-mat.glb` | 24.5 KB | https://vinish.dev/free-3d-models/keyboards-and-mice | CC BY 4.0 (credit: vinish.dev; reserve) |
+| `open-laptop-computer.glb` | 143.5 KB | https://mint.gg/free-3d-models/download/open-laptop-computer.glb | CC0 1.0 Universal (reserve) |
 | `modern-smartphone.glb` | 102.9 KB | https://mint.gg/free-3d-models/download/modern-smartphone.glb | CC0 1.0 Universal |
-| `stapler.glb` | 117.8 KB | https://mint.gg/free-3d-models/download/stapler.glb | CC0 1.0 Universal |
+| `stapler.glb` | 117.8 KB | https://mint.gg/free-3d-models/download/stapler.glb | CC0 1.0 Universal (reserve) |
 | `ballpoint-pen.glb` | 112.9 KB | https://mint.gg/free-3d-models/download/ballpoint-pen.glb | CC0 1.0 Universal |
-| `binder-clip.glb` | 131.6 KB | https://mint.gg/free-3d-models/download/binder-clip.glb | CC0 1.0 Universal |
+| `binder-clip.glb` | 131.6 KB | https://mint.gg/free-3d-models/download/binder-clip.glb | CC0 1.0 Universal (reserve) |
+| `StudioHeadphones3D.tsx` | procedural (`~3.6 KB` JS) | Original Three.js + R3F geometry (`src/three/StudioHeadphones3D.tsx`) | CC0 / Original |
 
-*Total 3D models payload: ~974.6 KB (compressed down from ~9.3 MB).*
+*Note: defective `white-wireless-headphones.glb` (merged straight stem) is archived in `docs/archive/models/` and excluded from `dist/`. Active `public/models/` total payload: ~824.9 KB.*
 
 ## Paper Textures (`/public/textures`)
 | File | Size | Source | License |
