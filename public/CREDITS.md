@@ -1,6 +1,6 @@
 # Asset Credits & Licenses
 
-All third-party 3D models, textures, icons, and audio clips stored in `/public` are tracked here with their exact source and license.
+All third-party 3D models, textures, icons, portraits, and fonts bundled locally in `/public` are tracked here alongside [`docs/ASSET_MANIFEST.md`](../docs/ASSET_MANIFEST.md). Zero external CDNs or login-gated services are used at runtime.
 
 ## 3D Models (`/public/models`, Draco-compressed + 1024px WebP via `@gltf-transform/cli`)
 | File | Size | Source | License |
@@ -29,41 +29,31 @@ All third-party 3D models, textures, icons, and audio clips stored in `/public` 
 | `torn-edge-bottom.png` | 25.9 KB | Generated locally (seeded procedural cotton-fiber tear edge, 1920×200 PNG) | CC0 / Original |
 | `torn-edge-slip.png` | 3.2 KB | Generated locally (seeded procedural slip top edge, 800×64 PNG) | CC0 / Original |
 
-*Note: Vecteezy downloads were skipped because Vecteezy requires interactive browser sessions/attribution checks; ambientCG PBR scans (`Paper003` & `Paper004`) provide cleaner CC0 tiled textures with matching normal & roughness maps.*
-
 ## Icons & Tech Logos (`/public/icons`)
-- **Simple Icons** (`simple-icons@14.5.0`, CC0 1.0): `github.svg`, `instagram.svg`, `x.svg`, `gmail.svg`, `python.svg`, `typescript.svg`, `react.svg`, `nodedotjs.svg`, `threedotjs.svg`, `git.svg`, `javascript.svg`, `tailwindcss.svg`, `vite.svg`, `docker.svg`, `postgresql.svg`
+- **Simple Icons** (`simple-icons@14.5.0`, CC0 1.0, devDependency): `github.svg`, `instagram.svg`, `x.svg`, `gmail.svg`, `python.svg`, `typescript.svg`, `react.svg`, `nodedotjs.svg`, `threedotjs.svg`, `git.svg`, `javascript.svg`, `tailwindcss.svg`, `vite.svg`, `docker.svg`, `postgresql.svg`
 - **Devicon** (`https://devicon.dev`, MIT License): `linkedin.svg` (monochrome plain mark — `simple-icons` v14 dropped LinkedIn), plus full-color sticker marks: `python-color.svg`, `typescript-color.svg`, `react-color.svg`, `nodejs-color.svg`, `threejs-color.svg`, `git-color.svg`, `javascript-color.svg`, `docker-color.svg`, `postgresql-color.svg`, `vscode-color.svg`, `pytorch-color.svg`, `fastapi-color.svg`
 
-## Audio Foley (`/public/audio`, 64 kbps mono MP3)
-| File | Size | Source | License |
-| --- | --- | --- | --- |
-| `click.mp3` | 1.3 KB | Synthesized locally (mechanical key switch transient) | CC0 / Original |
-| `peel.mp3` | 2.7 KB | Synthesized locally (sticky-note adhesive crackle) | CC0 / Original |
-| `rustle.mp3` | 4.3 KB | Synthesized locally (band-passed paper brush) | CC0 / Original |
-| `scanner.mp3` | 8.0 KB | Synthesized locally (stepper motor hum & carriage sweep) | CC0 / Original |
-| `stamp.mp3` | 1.9 KB | Synthesized locally (rubber ink stamp thud) | CC0 / Original |
-| `tear.mp3` | 5.3 KB | Synthesized locally (modulated noise rip) | CC0 / Original |
+## Audio (Procedural Web Audio API — Zero MP3 Bundle)
+- All UI sounds (`click`, `hoverTick`, `copyChime`, `modalOpen`, `badgeSwish`, `rustle`, `peel`, `tear`, `stamp`, `scanner`) are synthesized procedurally at runtime by `src/lib/audio/SoundEngine.ts`.
+- Muted by default on first visit; toggle preference persists in `localStorage` (`jk-sound-muted`).
+- Legacy V1/V2 Foley MP3 files are archived in `docs/archive/audio/` and omitted from production builds.
 
-*Total audio payload: 23.5 KB. You can drop in recorded CC0 WAV/MP3 replacements under the same filenames anytime.*
-
-## User-Provided Assets (`/public/images`)
-- `hero-portrait.png` — Provided by Jagetheswaren K. (1500×2000 transparent PNG, 3,017.7 KB)
-- `hero-portrait-clean.webp` — Derived crop from `hero-portrait.png` removing baked white edge border and bottom-right corner mark (960×1316 alpha WebP, 67.4 KB; original untouched)
-- `portrait-dark.jpg` — Provided by Jagetheswaren K. (410×512 JPG, 22.5 KB)
-- `og-image.jpg` — Derived 1200×630 Open Graph share card composited from `portrait-dark.jpg` (82.8 KB)
-- `id-front.jpg` — Provided by Jagetheswaren K. (832×1248 JPG, 74.2 KB)
-- `id-back.jpg` — Provided by Jagetheswaren K. (832×1248 JPG, 58.1 KB)
-- `id-front-card.webp` — Derived rounded-corner card crop from `id-front.jpg` (720px wide alpha WebP, 36.2 KB; original untouched)
-- `id-back-card.webp` — Derived rounded-corner card crop from `id-back.jpg` (720px wide alpha WebP, 21.6 KB; original untouched)
-- `/public/draco/*` — Three.js Draco glTF decoder (Apache 2.0, copied locally from `three` npm package)
-- `ref-desk.jpg` — Style reference only (never rendered on site)
-- `ref-hero.jpg` — Style reference only (never rendered on site)
-- `ref-id-1.png` — Style reference only (never rendered on site)
-- `ref-id-2.jpg` — Style reference only (never rendered on site)
+## Portraits & Hardware Photography (`/public/images`, `/public/assets`)
+- `public/images/hero-portrait-clean.webp` — Derived cutout WebP from `docs/archive/hero-portrait.png` (960×1316 alpha WebP, 67.4 KB).
+- `public/images/portrait-dark.jpg` — User-provided studio portrait (410×512 JPG, 22.5 KB).
+- `public/images/og-image.jpg` — Derived 1200×630 Open Graph share card composited from `portrait-dark.jpg` (82.8 KB).
+- `public/images/id-front-card.webp` — Derived rounded-corner card crop from `docs/archive/id-front.jpg` (36.2 KB).
+- `public/images/id-back-card.webp` — Derived rounded-corner card crop from `docs/archive/id-back.jpg` (21.6 KB).
+- `public/assets/portraits/about-editorial-{640,1280}.webp` — Generated editorial studio portrait derivatives (full master in `docs/archive/raw/`). See `docs/ASSET_MANIFEST.md`.
+- `public/assets/portraits/work-mono-{640,1280}.webp` — Generated monochrome editorial portrait derivatives (full master in `docs/archive/raw/`). See `docs/ASSET_MANIFEST.md`.
+- `public/assets/hardware/desk-setup-{640,1280,1920}.webp` — Generated hardware desk flat-lay photography derivatives (full master in `docs/archive/raw/`). See `docs/ASSET_MANIFEST.md`.
+- Archived originals & style references (`hero-portrait.png`, `id-front.jpg`, `id-back.jpg`, `ref-*.jpg`, `draco_encoder.js`) live untouched in `docs/archive/` and are excluded from `dist/`.
+- `public/draco/*` — Three.js Draco glTF decoder (Apache 2.0, copied locally from `three` npm package).
 
 ## Fonts (self-hosted via `@fontsource`, SIL Open Font License 1.1)
 - Fraunces (700, 900)
 - Archivo Black (400)
 - Inter (400, 500)
 - JetBrains Mono (400, 500, 700)
+- Space Grotesk (500, 700)
+- IBM Plex Mono (400, 500)
